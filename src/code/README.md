@@ -42,12 +42,12 @@ Total supply is **90,999**. Zero, `1000–9999` and anything above `99999` are i
 | `setBaseURI` | `METADATA_ROLE` | Change the fallback base URI |
 | `freezeCode`, `freezeMetadata` | `METADATA_ROLE` | Permanently lock metadata |
 | `metadata`, `metadataOf`, `hasMetadata`, `tokenURI` | public view | Read metadata |
-| `registry()` | public view | Address allowed to drive org/vault state |
-| `setRegistry` | admin | Set the trusted registry |
 | `codeOrg`, `codeStatus`, `totalOrganisation` | public view | Vault and code status views |
-| `organisationOf`, `organisationSignersOf`, `organisationSigner`, `hasOrgRole` | public view | Organisation views |
-| `createOrganisationFor`, `addOrganisationSignerFor`, `grantOrgRole`, `revokeOrgRole`, `setOrgRoleAdmin`, `setOrganisationVerificationFlag` | registry | Organisation administration on behalf of a user |
-| `vaultCode`, `releaseVaultCode`, `setCodeStatus` | registry | Code custody and lifecycle |
+| `organisationOf`, `organisationSigner`, `hasOrgRole` | public view | Organisation views |
+| `organisationSignersOf` | `ORG_CONTROLLER_ROLE` | All Ed25519 signers of an organisation |
+| `createOrganisation`, `addOrganisationSigner`, `grantOrgRole`, `revokeOrgRole`, `setOrgRoleAdmin`, `lockOrgRole`, `unlockOrgRole`, `setOrganisationVerificationFlag` | `msg.sender` + org roles | Organisation administration |
+| `vaultCode` | token owner + `ORG_UPDATER_ROLE` | Vault a code into an organisation |
+| `releaseVaultCode`, `setCodeStatus` | org roles | Code custody and lifecycle |
 | `grantConstrictRole` | admin | Grant a sibling contract a capability by interface id |
 | `setProviderCodeStatus` | constrict role | Set status from a granted sibling contract |
 | `beginDefaultAdminTransfer`, `acceptDefaultAdminTransfer`, `grantRole`, `revokeRole`, `renounceRole` | admin / role admin | OpenZeppelin access control |
@@ -59,7 +59,7 @@ Errors and events for the metadata surface are declared in `IClueCode`, for the 
 
 - Each code may have stored metadata: name, description, image, external URL and extra traits.
 - `tokenURI` prefers the stored JSON when present. A code without stored metadata falls back to `baseURI + canonical(code)` when a base URI is set, otherwise to generated on-chain JSON.
-- Grade and Digits traits are always derived from the token id and cannot be overridden.
+- Grade and digits are derived from the token id. The generated JSON is compact: `{"name":…,"description":…,"image":…,"url":…,"attributes":{"grade":"S","digits":2,"traits":[["key","value"],…]}}`; optional fields are omitted when empty.
 - `freezeCode(code)` locks one code; `freezeMetadata()` locks every code and the base URI. Both are permanent.
 - `setBaseURI` emits `BatchMetadataUpdate(1, MAX_SUPPLY)` so indexers can refresh existing tokens.
 
@@ -67,20 +67,20 @@ Errors and events for the metadata surface are declared in `IClueCode`, for the 
 
 | Role / capability | Holder | Can do |
 | --- | --- | --- |
-| `DEFAULT_ADMIN_ROLE` | multisig | Grant/revoke roles, set the registry, grant constrict roles. Two-step delayed admin transfer |
+| `DEFAULT_ADMIN_ROLE` | multisig | Grant/revoke roles and grant constrict roles. Two-step delayed admin transfer |
 | `MINTER_ROLE` | genesis distributor | `mint`, `mintBatch`, `mintWithMetadata` |
 | `METADATA_ROLE` | metadata operator | Set/clear metadata, set base URI, freeze metadata |
-| `registry` address | ClueRegistry | Create organisations, manage org roles/signers, vault/release codes and set status |
+| Org roles (`ORG_ADMIN_ROLE`, `ORG_CONTROLLER_ROLE`, `ORG_UPDATER_ROLE`) | creator and grantees | Manage signers/roles, vault/release codes and set status for that organisation |
 | Constrict role for `IClueProviderCode` | granted sibling | `setProviderCodeStatus` |
 
 ## Organisation / vault model
 
-- `createOrganisationFor` creates an organisation and gives the initiator the default admin, controller and updater roles.
-- Ed25519 signers are append-only. `organisationSigner` returns the first signer; `organisationSignersOf` returns all of them.
-- `verificationFlag` mirrors the backend `Organisation.VerificationFlag` and is set by an org admin through the registry.
-- Role admins default to the org admin role. An org admin may delegate a role's admin, or permanently lock it with `ClueOrgRoles.NO_ROLE_ADMIN`.
+- `createOrganisation` creates an organisation and gives `msg.sender` the admin, controller and updater roles.
+- Ed25519 signers are append-only and are not stored in `Organisation`. `organisationSigner` returns the first signer (public); `organisationSignersOf` returns all of them and requires `ORG_CONTROLLER_ROLE`. `addOrganisationSigner` requires `hasOrgRole(orgId, ORG_ADMIN_ROLE, msg.sender)`.
+- `verificationFlag` mirrors the backend `Organisation.VerificationFlag` and is set directly by an org admin.
+- Role admins default to the org admin role. An org admin may delegate a role's admin, lock it with `lockOrgRole`, and restore it with `unlockOrgRole`. While locked (admin role set to `NO_ROLE_ADMIN`), grants/revokes of that role revert.
 - `CodeStatus` moves between `Open` (not vaulted), `Stateless`, `Active` and `Archived`. `Open` is set only by the release path.
-- `registry` is the only address allowed to call organisation/vault mutations; it forwards the original caller explicitly for role checks.
+- Every mutation uses `msg.sender`; there is no registry address or forwarded caller to configure.
 
 ## Genesis and lock-down
 
@@ -88,25 +88,25 @@ Errors and events for the metadata surface are declared in `IClueCode`, for the 
 2. Mint all 99 + 900 + 90,000 codes in batches.
 3. Verify `totalMinted() == 90999` and spot-check `ownerOf` and `canonical`.
 4. Distribute codes with ordinary ERC-721 transfers, or hold them for sale.
-5. Set the registry with `setRegistry(registryAddress)`.
+5. Optionally grant a sibling contract a constrict role for `setProviderCodeStatus`.
 6. Renounce roles when done:
    - minter: `renounceRole(MINTER_ROLE, minter)`;
    - metadata operator: `renounceRole(METADATA_ROLE, account)`;
    - admin: `beginDefaultAdminTransfer(address(0))`, wait out the delay, then `renounceRole(DEFAULT_ADMIN_ROLE, admin)`.
-7. Confirm no role holder can mint, change metadata or change the registry.
+7. Confirm no role holder can mint, change metadata or grant constrict roles.
 
 Renouncing `MINTER_ROLE` alone is not enough, because the admin could grant it again. `acceptDefaultAdminTransfer` cannot hand the admin role to the zero address; the delayed `renounceRole` above is the correct path.
 
 ## Interaction with ClueRegistry
 
-The registry is the only contract that treats a Provider Code specially:
+`ClueCode` owns the organisation/vault state and authorises `msg.sender` directly; no registry address is wired into it.
 
-- **Vault:** the registry checks the owner and transfers the token into this contract. No separate ERC-721 approval is needed because the registry forwards the owning caller.
-- **Status:** the registry drives `Stateless → Active → Archived` and back through `setCodeStatus`; a granted constrict sibling can also set status.
-- **Release:** the registry returns the token with an internal transfer, and only while the code is `Stateless`.
+- **Vault:** the token owner calls `vaultCode(code, orgId)` and must hold `ORG_UPDATER_ROLE` in that organisation. Internal `_transfer` moves the token into this contract, so no ERC-721 approval is needed.
+- **Status:** an organisation role holder calls `setCodeStatus`; a constrict-role sibling can also call `setProviderCodeStatus`.
+- **Release:** an organisation role holder calls `releaseVaultCode`; internal `_transfer` returns the token only while the code is `Stateless`.
 - **Resolve:** the registry reads `codeStatus` and the organisation signer to build the on-chain anchor; ownership alone gives no signing authority.
 
-Internal `_transfer` is used for vaulting and release, so no receiver callback runs during registry-driven custody changes.
+No receiver callback runs during vaulting or release because internal `_transfer` is used.
 
 ## Test vectors
 
@@ -131,8 +131,8 @@ Hardhat tests are still to be added under `../../test/`.
 ## Open items
 
 - Hardhat tests for grade/canonical, metadata freeze, org roles/signers, vault/release and ERC-165.
-- Registry-side wiring: `setRegistry` must be called after deployment, and the registry must satisfy the constrict interface if it needs to set code status.
-- Final metadata image strategy; deployed bytecode is close to the EIP-170 limit.
+- If a sibling contract needs to set code status, grant it the constrict role for `IClueProviderCode`; there is no registry address to wire.
+- Final metadata image strategy. Deployed bytecode is 23,590 bytes, under the 24,576-byte EIP-170 limit (986 bytes headroom).
 - Maximum batch size on the chosen L2.
 - Royalties (ERC-2981). The default is none.
 - Audit scope and timing.

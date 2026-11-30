@@ -25,9 +25,8 @@ import {IClueRegistry} from "../registry/IClueRegistry.sol";
  *
  * Organisation / vault model
  *  - Organisation, role and code-vault state live in {ClueCodeOrganisation}, inherited
- *    below, so there is a single source of truth. The trusted registry holds a typed
- *    reference and drives the state-changing functions on behalf of users, forwarding
- *    the original caller explicitly.
+ *    below, so there is a single source of truth. Callers act as themselves: mutations
+ *    authorise `msg.sender` against organisation roles or token ownership.
  *
  * NOTE: reference implementation, not audited.
  */
@@ -252,59 +251,45 @@ contract ClueCode is
 
     // JSON builder
 
+    /// @dev Compact JSON: optional image/url, then a small attributes object with
+    ///      traits encoded as [key, value] pairs.
     function _json(uint256 code) private view returns (string memory) {
         Grade g = gradeOf(code);
         string memory c = canonical(code);
         CodeMetadata storage m = _metadata[code];
 
-        string memory name = bytes(m.name).length != 0
-            ? m.name
-            : string.concat("Clue Provider Code ", c);
-        string memory desc = bytes(m.description).length != 0
-            ? m.description
-            : "A Provider Code of the Clue Protocol.";
-
-        string memory head = string.concat(
-            '{"name":"', _esc(name), '","description":"', _esc(desc), '"'
+        string memory out = string.concat(
+            '{"name":"',
+            _esc(bytes(m.name).length != 0 ? m.name : string.concat("Clue Provider Code ", c)),
+            '","description":"',
+            _esc(bytes(m.description).length != 0 ? m.description : "A Provider Code of the Clue Protocol."),
+            '"'
         );
-
-        string memory mid = "";
         if (bytes(m.image).length != 0) {
-            mid = string.concat(',"image":"', _esc(m.image), '"');
+            out = string.concat(out, ',"image":"', _esc(m.image), '"');
         }
         if (bytes(m.externalUrl).length != 0) {
-            mid = string.concat(mid, ',"external_url":"', _esc(m.externalUrl), '"');
+            out = string.concat(out, ',"url":"', _esc(m.externalUrl), '"');
         }
 
-        return string.concat(head, mid, ',"attributes":', _attributes(c, g, m), "}");
-    }
-
-    function _attributes(string memory c, Grade g, CodeMetadata storage m)
-        private
-        view
-        returns (string memory out)
-    {
+        string memory grade = g == Grade.S ? "S" : (g == Grade.A ? "A" : "B");
         out = string.concat(
-            '[{"trait_type":"Grade","value":"', _gradeName(g), '"},',
-            '{"trait_type":"Digits","display_type":"number","value":',
+            out,
+            ',"attributes":{"grade":"',
+            grade,
+            '","digits":',
             Strings.toString(bytes(c).length),
-            "}"
+            ',"traits":['
         );
+
         uint256 n = m.traits.length;
         for (uint256 i; i < n; ++i) {
-            out = string.concat(out, _traitJson(m.traits[i]));
+            Trait storage t = m.traits[i];
+            if (i != 0) out = string.concat(out, ",");
+            out = string.concat(out, '["', _esc(t.traitType), '","', _esc(t.value), '"]');
         }
-        out = string.concat(out, "]");
-    }
 
-    function _traitJson(Trait storage t) private view returns (string memory) {
-        return string.concat(
-            ',{"trait_type":"', _esc(t.traitType), '","value":"', _esc(t.value), '"}'
-        );
-    }
-
-    function _gradeName(Grade g) private pure returns (string memory) {
-        return g == Grade.S ? "S" : g == Grade.A ? "A" : "B";
+        return string.concat(out, ']}}');
     }
 
     /// @dev JSON string escaping: quote, backslash and control characters.
@@ -338,10 +323,6 @@ contract ClueCode is
     // ------------------------------------------------------------------
     // Hooks for {ClueCodeOrganisation}
     // ------------------------------------------------------------------
-
-    function _checkDefaultAdminRole() internal view override {
-        _checkRole(DEFAULT_ADMIN_ROLE, msg.sender);
-    }
 
     function _codeOwner(uint256 code) internal view override returns (address) {
         return ownerOf(code);

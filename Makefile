@@ -2,21 +2,46 @@
 # ClueCode Smart Contracts — Makefile
 # ============================================================
 # Targets:
-#   make init        – install npm dependencies, create out/ dirs
-#   make compile     – compile Solidity and export out/abi + out/bin
-#   make test        – run the Hardhat test suite
-#   make test-compile – compile test harnesses, emit Go bindings, then drop build output
-#   make test-bindings – export ABI/bin and generate Go bindings in tests/contracts/out
-#   make bindings    – generate Go bindings with abigen (out/go/code)
-#   make clean       – remove build artefacts
-#   make clean-all   – remove build artefacts + node_modules
+#   make help               – list all documented targets
+#   make init               – install npm dependencies, create out/ dirs
+#   make compile            – compile src/code, src/anchor and src/registry
+#   make compile-code       – compile only src/code (+ export ABI/bin)
+#   make compile-anchor     – compile only src/anchor (+ export ABI/bin)
+#   make compile-registry   – compile only src/registry (+ export ABI/bin)
+#   make abi                – re-export ClueCode ABI/bin from existing artefacts
+#   make abi-<group>        – export ABI/bin for code, anchor or registry
+#   make bindings           – generate Go bindings for code and registry
+#   make bindings-code      – generate out/go/code/ClueCode.go
+#   make bindings-registry  – generate out/go/registry/ClueRegistry.go
+#   make go                 – alias for 'bindings'
+#   make test               – alias for 'test-code'
+#   make test-code          – smoke-test the code binding (no RPC needed)
+#   make test-live          – run full code Go suite (requires RPC + deployment)
+#   make clean              – remove generated build artefacts
+#   make clean-abi          – remove out/abi
+#   make clean-bin          – remove out/bin
+#   make clean-bindings     – remove out/go
+#   make clean-all          – clean + remove node_modules
+#   make refresh            – go mod tidy and regenerate directory docs
+#
+# Set EVM_VERSION=<target> to override the Hardhat EVM version (default: paris).
+# Per-group builds use temporary Hardhat configs derived from hardhat.config.ts;
+# cache, artefacts and typechain output live in .hardhat-home/.
+#
+# NOTE: src/anchor is still incomplete (missing imports), so `make compile`
+#       will fail at the anchor step until those sources are fixed.
 # ============================================================
 
 .DEFAULT_GOAL := help
 
-.PHONY: help init compile abi test test-compile test-compile-clean test-bindings bindings clean clean-abi clean-bin clean-bindings clean-all go
+.PHONY: help init compile compile-code compile-anchor compile-registry \
+        abi abi-code abi-anchor abi-registry \
+        go bindings bindings-code bindings-registry test test-code test-live \
+        clean clean-abi clean-bin clean-bindings clean-all refresh
 
 CONTRACT_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+SRC_DIR      := $(CONTRACT_DIR)/src
+OUT_DIR      := $(CONTRACT_DIR)/out
 
 # Writable cache dir for Hardhat (avoids EROFS errors on /home/.local in some envs)
 HARDHAT_HOME := $(CONTRACT_DIR)/.hardhat-home
@@ -25,19 +50,17 @@ HARDHAT_ENV := HARDHAT_DISABLE_TELEMETRY_PROMPT=true \
                XDG_DATA_HOME=$(HARDHAT_HOME) \
                XDG_CONFIG_HOME=$(HARDHAT_HOME)
 
-OUT_DIR      := $(CONTRACT_DIR)/out
-CLUECODE_SRC := $(CONTRACT_DIR)/src/cluecode/ClueCode.sol
-TEST_HARDHAT_CONFIG := $(CONTRACT_DIR)/tests/contracts/hardhat.config.ts
-TEST_CONTRACTS      := ClueCodeVaultTest ClueValidatorsTest
-TEST_OUT_DIR        := $(CONTRACT_DIR)/tests/contracts/out
-TEST_GO_DIR         := $(TEST_OUT_DIR)/go
-TEST_GO_PKG         := testcontracts
-TEST_ARTIFACT_DIR   := $(CONTRACT_DIR)/tests/contracts/artifacts/tests/contracts/registry/src
+# Source groups to build from src/.
+GROUPS := code anchor registry
 
-# abigen settings (Go package / type names for the generated binding)
-GO_DIR  := $(OUT_DIR)/go/code
-GO_PKG  := code
-GO_TYPE := ClueCode
+# Deployable/primary contract per group and the file that declares it.
+CONTRACT_code     := ClueCode
+CONTRACT_anchor   := CluePendingUpdates
+CONTRACT_registry := ClueRegistry
+
+SOURCEFILE_code     := ClueCode
+SOURCEFILE_anchor   := ClueRegistry
+SOURCEFILE_registry := ClueRegistry
 
 # ── Help ─────────────────────────────────────────────────────
 
@@ -48,58 +71,107 @@ help: ## Show this help
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
 		| sort \
-		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
+		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 # ── Dependency installation ──────────────────────────────────
 
 init: ## Install npm dependencies and create out/ dirs
 	@echo "→ Installing npm dependencies..."
-	cd $(CONTRACT_DIR) && npm install 
+	cd $(CONTRACT_DIR) && npm install
 	@echo "→ Setting up out/ directories..."
-	mkdir -p $(OUT_DIR)/abi $(OUT_DIR)/bin
-	@echo "✓ Init complete. Run 'make compile' to build."
+	mkdir -p $(HARDHAT_HOME) $(OUT_DIR)/abi $(OUT_DIR)/bin
+	@echo "✓ Init complete. Run 'make compile' to build all source groups."
 
 # ── Build ────────────────────────────────────────────────────
 
-compile: ## Compile Solidity and export ABI + bytecode
-	@echo "→ Compiling Solidity contracts..."
-	mkdir -p $(HARDHAT_HOME) $(OUT_DIR)/abi $(OUT_DIR)/bin
-	cd $(CONTRACT_DIR) && $(HARDHAT_ENV) npx hardhat compile
-	@$(MAKE) --no-print-directory abi
-	@echo "✓ Compilation done. Artefacts in artifacts/, ABI in out/abi/, bytecode in out/bin/"
+# Each group gets its own Hardhat config (generated from hardhat.config.ts) so
+# that Hardhat only treats that src/<group> directory as the source root while
+# still resolving imports from the other src/ directories and node_modules.
+# Generated configs are removed as soon as the compile finishes.
+compile: $(addprefix compile-,$(GROUPS)) ## Compile code, anchor and registry
 
-abi: ## Export ABI and bytecode from compiled artefacts
-	@echo "→ Exporting ABI and bytecode..."
-	cd $(CONTRACT_DIR) && npx ts-node scripts/export-abi-bin.ts
+compile-code: ## Compile only src/code (deployable ClueCode)
+compile-anchor: ## Compile only src/anchor (incomplete)
+compile-registry: ## Compile only src/registry
+compile-code compile-anchor compile-registry: compile-%: ## Compile src/<group> and export its ABI/bin
+	@echo "→ Compiling src/$* ..."
+	@mkdir -p $(HARDHAT_HOME) $(OUT_DIR)/abi $(OUT_DIR)/bin
+	@printf '%s\n' \
+	  'import base from "./hardhat.config";' \
+	  'import type { HardhatUserConfig } from "hardhat/config";' \
+	  '' \
+	  'const config: HardhatUserConfig = {' \
+	  '  ...base,' \
+	  '  paths: {' \
+	  '    ...base.paths,' \
+	  '    sources: "$(SRC_DIR)/$*",' \
+	  '    cache: "$(HARDHAT_HOME)/cache/$*",' \
+	  '    artifacts: "$(HARDHAT_HOME)/artifacts/$*",' \
+	  '    tests: "./test",' \
+	  '  },' \
+	  '  typechain: { outDir: "$(HARDHAT_HOME)/typechain/$*" },' \
+	  '};' \
+	  'export default config;' > $(CONTRACT_DIR)/.hardhat-$*.config.ts
+	@trap 'rm -f $(CONTRACT_DIR)/.hardhat-$*.config.ts' EXIT; \
+	  cd $(CONTRACT_DIR) && \
+	  $(HARDHAT_ENV) npx hardhat --config .hardhat-$*.config.ts compile
+	@$(MAKE) --no-print-directory abi-$*
+	@echo "✓ src/$* compiled. ABI/bin exported to out/abi and out/bin."
+
+# ── ABI / bytecode export ────────────────────────────────────
+
+abi: abi-code ## Export ClueCode ABI/bin from existing artefacts (legacy alias)
+
+abi-code: ## Export ClueCode ABI/bin from compiled artefacts
+abi-anchor: ## Export CluePendingUpdates ABI/bin from compiled artefacts
+abi-registry: ## Export ClueRegistry ABI/bin from compiled artefacts
+abi-code abi-anchor abi-registry: abi-%: ## Export ABI/bin for src/<group>
+	@ARTIFACT="$(HARDHAT_HOME)/artifacts/$*/src/$*/$(SOURCEFILE_$*).sol/$(CONTRACT_$*).json"; \
+	  test -f "$$ARTIFACT" || { echo "No $* artefact at $$ARTIFACT; run make compile-$* first"; exit 1; }; \
+	  cd $(CONTRACT_DIR) && \
+	  CONTRACT_NAME=$(CONTRACT_$*) \
+	  EXPORT_OUT_DIR=$(OUT_DIR) \
+	  CLUECODE_ARTIFACT="$$ARTIFACT" \
+	  npx ts-node scripts/export-abi-bin.ts
 
 # ── Go bindings (abigen) ─────────────────────────────────────
 
 go: bindings ## Alias for 'bindings'
 
-bindings: compile ## Generate Go bindings with abigen (out/go/code)
+bindings: bindings-code bindings-registry ## Generate Go bindings for code and registry
+
+bindings-code: ## Generate Go bindings for ClueCode (out/go/code)
+bindings-registry: ## Generate Go bindings for ClueRegistry (out/go/registry)
+bindings-code bindings-registry: bindings-%: compile-% ## Generate Go bindings for src/<group>
 	@command -v abigen >/dev/null 2>&1 || (echo "abigen not found: install go-ethereum's abigen"; exit 1)
-	mkdir -p $(GO_DIR)
-	abigen --abi $(OUT_DIR)/abi/$(GO_TYPE).abi \
-	       --bin $(OUT_DIR)/bin/$(GO_TYPE).bin \
-	       --pkg $(GO_PKG) --type $(GO_TYPE) \
-	       --out $(GO_DIR)/$(GO_TYPE).go
-	@echo "✓ Bindings written to out/go/code/$(GO_TYPE).go"
+	mkdir -p $(OUT_DIR)/go/$*
+	abigen --abi $(OUT_DIR)/abi/$(CONTRACT_$*).abi \
+	       --bin $(OUT_DIR)/bin/$(CONTRACT_$*).bin \
+	       --pkg $* --type $(CONTRACT_$*) \
+	       --out $(OUT_DIR)/go/$*/$(CONTRACT_$*).go
+	@echo "✓ Bindings written to out/go/$*/$(CONTRACT_$*).go"
 
+# ── Test (code only — the other groups are still incomplete) ─
 
-# ── Test ─────────────────────────────────────────────────────
+test: test-code ## Alias for 'test-code'
 
-test: ## Run the Hardhat test suite
-	@echo "→ Running Hardhat tests..."
-	mkdir -p $(HARDHAT_HOME)
-	cd $(CONTRACT_DIR) && $(HARDHAT_ENV) npx hardhat test
+# The integration suite needs a funded RPC node and a deploy record, so the
+# default target only compiles the tests against the freshly generated binding.
+test-code: bindings-code ## Verify ClueCode bindings compile (no RPC needed)
+	@echo "→ Verifying ClueCode bindings..."
+	cd $(CONTRACT_DIR) && go test ./tests/... -run '^$$'
+	@echo "✓ ClueCode bindings compile."
+
+test-live: bindings-code ## Run full ClueCode Go suite (requires RPC + deployment)
+	@echo "→ Running ClueCode integration tests..."
+	cd $(CONTRACT_DIR) && go test ./tests/...
 
 # ── Clean ────────────────────────────────────────────────────
 
-clean: ## Remove build artefacts (artifacts/, cache/, out/)
-	@echo "→ Removing build artefacts..."
-	mkdir -p $(HARDHAT_HOME)
-	cd $(CONTRACT_DIR) && $(HARDHAT_ENV) npx hardhat clean
-	rm -rf $(HARDHAT_HOME) $(OUT_DIR)
+clean: ## Remove generated build artefacts
+	@echo "→ Removing generated build artefacts..."
+	rm -rf $(HARDHAT_HOME) $(OUT_DIR)/abi $(OUT_DIR)/bin $(OUT_DIR)/go $(OUT_DIR)/typechain
+	rm -f $(CONTRACT_DIR)/.hardhat-*.config.ts
 	@echo "✓ Clean done."
 
 clean-abi: ## Remove exported ABI (out/abi)
@@ -111,7 +183,7 @@ clean-bin: ## Remove exported bytecode (out/bin)
 clean-bindings: ## Remove generated Go bindings (out/go)
 	rm -rf $(OUT_DIR)/go
 
-clean-all: clean ## Remove build artefacts + node_modules
+clean-all: clean ## Remove generated artefacts + node_modules
 	@echo "→ Removing node_modules..."
 	rm -rf $(CONTRACT_DIR)/node_modules
 	@echo "✓ Full clean done."
@@ -122,4 +194,4 @@ refresh: ## Refresh the Project after Update
 	      -exclude tests/contracts/artifacts -exclude tests/contracts/cache \
 	      -exclude tests/contracts/typechain-types -exclude tests/contracts/out \
 	      -c tests/deploy -c tests/contracts/registry/test/depoly .
-	@echo "Refresh Done ✓ " 
+	@echo "Refresh Done ✓ "

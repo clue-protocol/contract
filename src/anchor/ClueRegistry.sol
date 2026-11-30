@@ -152,7 +152,7 @@ abstract contract CluePendingUpdates is ClueMultiSig, ClueProvider, AccessContro
     mapping(uint32 code => uint32[]) internal _linkedStaticCodes;
 
     // ------------------------------------------------------------------
-    // Organisation / vault forwarding API (state lives in ClueCode)
+    // Organisation / vault API (state lives in ClueCode)
     // ------------------------------------------------------------------
 
     /// @notice Creates an organisation with the caller as its first admin.
@@ -163,16 +163,16 @@ abstract contract CluePendingUpdates is ClueMultiSig, ClueProvider, AccessContro
         orgId = _createOrganisation(name, website, signer);
     }
 
-    /// @dev Forwards organisation creation to {ClueCode} with the original caller.
+    /// @dev Creates the organisation in {ClueCode}; that contract attributes it to msg.sender.
     function _createOrganisation(string calldata name, string calldata website, bytes32 signer)
         internal
         returns (uint256)
     {
-        return _clueCode.createOrganisationFor(msg.sender, name, website, signer);
+        return _clueCode.createOrganisation(name, website, signer);
     }
 
     function addOrganisationSigner(uint256 orgId, bytes32 signer) external {
-        _clueCode.addOrganisationSignerFor(orgId, signer, msg.sender);
+        _clueCode.addOrganisationSigner(orgId, signer);
     }
 
     function organisationSignersOf(uint256 orgId) external view returns (bytes32[] memory) {
@@ -205,7 +205,7 @@ abstract contract CluePendingUpdates is ClueMultiSig, ClueProvider, AccessContro
 
     /// @notice Vaults a code the caller owns into `orgId`.
     function activateVaultCode(uint32 code, uint256 orgId) external {
-        _clueCode.vaultCode(code, orgId, msg.sender);
+        _clueCode.vaultCode(code, orgId);
     }
 
     /// @notice Releases a vaulted code, clearing registry-owned state first.
@@ -215,12 +215,12 @@ abstract contract CluePendingUpdates is ClueMultiSig, ClueProvider, AccessContro
         uint256 orgId = _codeOrg(code);
         if (orgId == 0) revert CodeNotVaulted(code);
         _cleanupCodeOnRelease(code, orgId);
-        _clueCode.releaseVaultCode(code, receiver, msg.sender);
+        _clueCode.releaseVaultCode(code, receiver);
     }
 
     /// @notice Creates an organisation, vaults `code` into it, registers a validator,
     ///         and links that validator to the code in one transaction.
-    /// @dev The caller becomes the organisation's admin/initiator and the validator's
+    /// @dev The creator becomes the organisation's admin and the validator's
     ///      account/authorizer. The organisation name is also used as the validator name.
     ///      The caller must own the ClueCode token `code`; the transfer reverts otherwise.
     /// @param code                 The uint32 token ID to vault.
@@ -238,8 +238,8 @@ abstract contract CluePendingUpdates is ClueMultiSig, ClueProvider, AccessContro
         string calldata validatorDescription
     ) external nonReentrant returns (uint256 orgId, uint256 validatorId) {
         orgId = _createOrganisation(orgName, website, signer);
-        // The creator already holds the controller and updater roles from {createOrganisationFor}.
-        _clueCode.vaultCode(code, orgId, msg.sender);
+        // The creator already holds the controller and updater roles from {createOrganisation}.
+        _clueCode.vaultCode(code, orgId);
 
         validatorId = _registerValidator(orgName, validatorDescription, msg.sender);
         _linkValidatorToCode(code, validatorId);

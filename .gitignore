@@ -1,4 +1,5 @@
 node_modules/
+.hardhat-home/
 vendor
 tests/.env
 tests/deploy

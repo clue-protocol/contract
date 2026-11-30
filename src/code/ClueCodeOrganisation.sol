@@ -6,27 +6,22 @@ import {IClueProviderCode, ClueOrgRoles} from "./IClueProviderCode.sol";
 
 /**
  * @title ClueCodeOrganisation
- * @notice Organisation/vault state and registry-driven mutations for Provider Codes.
+ * @notice Organisation/vault state for Provider Codes. Callers act as themselves:
+ *         every mutation authorises `msg.sender` against the organisation's roles
+ *         or against token ownership. No registry forwarding is involved.
  *
- * This module is kept separate from the code (ERC-721, grade, canonical form and
- * metadata) implemented by {ClueCode}. The trusted registry holds a typed reference
- * to this contract and drives the state-changing functions on behalf of users,
- * forwarding the original caller explicitly.
- *
- * @dev Abstract: the concrete contract supplies the default-admin role check and
- *      the ERC-721 ownership/transfer primitives used by the vault.
+ * @dev Abstract: the concrete contract supplies the ERC-721 ownership/transfer
+ *      primitives used by the vault.
  *
  * NOTE: reference implementation, not audited.
  */
 abstract contract ClueCodeOrganisation is IClueProviderCode {
-    /// @notice Registry allowed to drive organisation/vault state on behalf of users.
-    address public registry;
-
     // --- Organisation / vault state ---
 
     struct OrgRoleData {
         mapping(address account => bool) hasRole;
         bytes32 adminRole;
+        bytes32 unlockedAdminRole; // admin role restored by {unlockOrgRole}
     }
 
     uint256 internal _nextOrgId;
@@ -58,9 +53,6 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
     // Hooks supplied by the concrete code contract
     // ------------------------------------------------------------------
 
-    /// @dev Reverts unless `msg.sender` holds the contract's default admin role.
-    function _checkDefaultAdminRole() internal view virtual;
-
     /// @dev Returns the owner of the Provider Code token.
     function _codeOwner(uint256 code) internal view virtual returns (address);
 
@@ -68,30 +60,38 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
     function _transferCode(address from, address to, uint256 code) internal virtual;
 
     // ------------------------------------------------------------------
-    // Modifiers and registry wiring
+    // Modifiers
     // ------------------------------------------------------------------
-
-    modifier onlyRegistry() {
-        if (msg.sender != registry) revert NotRegistry(msg.sender);
-        _;
-    }
 
     modifier onlyExistingOrg(uint256 orgId) {
         if (orgId == 0 || orgId > _nextOrgId) revert OrganisationNotFound(orgId);
         _;
     }
 
-    modifier onlyAdmin() {
-        _checkDefaultAdminRole();
+    modifier onlyOrgAdmin(uint256 orgId) {
+        if (!hasOrgRole(orgId, ClueOrgRoles.ORG_ADMIN_ROLE, msg.sender)) {
+            revert UnauthorizedOrgRole(orgId, ClueOrgRoles.ORG_ADMIN_ROLE, msg.sender);
+        }
         _;
     }
 
-    /// @notice Sets the registry contract that may drive organisation/vault state.
-    /// @dev Admin only. Set once after the registry is deployed.
-    function setRegistry(address newRegistry) external onlyAdmin {
-        if (newRegistry == address(0)) revert InvalidRegistry();
-        registry = newRegistry;
-        emit RegistrySet(newRegistry);
+    /// @dev Caller must hold one of the three roles of the organisation that vaulted `code`.
+    modifier onlyOrgController(uint256 orgId) {
+        if (!hasOrgRole(orgId, ClueOrgRoles.ORG_CONTROLLER_ROLE, msg.sender)) {
+            revert UnauthorizedOrgRole(orgId, ClueOrgRoles.ORG_CONTROLLER_ROLE, msg.sender);
+        }
+        _;
+    }
+
+    modifier onlyCodeActor(uint32 code) {
+        uint256 orgId = _codeOrg[code];
+        if (orgId == 0) revert CodeNotVaulted(code);
+        if (
+            !hasOrgRole(orgId, ClueOrgRoles.ORG_ADMIN_ROLE, msg.sender)
+                && !hasOrgRole(orgId, ClueOrgRoles.ORG_CONTROLLER_ROLE, msg.sender)
+                && !hasOrgRole(orgId, ClueOrgRoles.ORG_UPDATER_ROLE, msg.sender)
+        ) revert UnauthorizedOrgRole(orgId, bytes32(0), msg.sender);
+        _;
     }
 
     // ------------------------------------------------------------------
@@ -125,19 +125,10 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
         view
         override
         onlyExistingOrg(orgId)
+        onlyOrgController(orgId)
         returns (bytes32[] memory)
     {
         return _organisationSigners[orgId];
-    }
-
-    function organisationSigner(uint256 orgId)
-        public
-        view
-        override
-        onlyExistingOrg(orgId)
-        returns (bytes32)
-    {
-        return _organisations[orgId].signer;
     }
 
     function hasOrgRole(uint256 orgId, bytes32 role, address account)
@@ -150,16 +141,15 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
     }
 
     // ------------------------------------------------------------------
-    // Registry-only mutations
+    // Organisation / vault mutations (msg.sender is always the actor)
     // ------------------------------------------------------------------
 
-    /// @dev Creates an organisation with `initiator` as its first admin.
-    function createOrganisationFor(
-        address initiator,
-        string calldata name,
-        string calldata website,
-        bytes32 signer
-    ) external override onlyRegistry returns (uint256 orgId) {
+    /// @dev Creates an organisation with `msg.sender` as its first admin.
+    function createOrganisation(string calldata name, string calldata website, bytes32 signer)
+        external
+        override
+        returns (uint256 orgId)
+    {
         if (signer == bytes32(0)) revert InvalidSigner();
         if (_nextOrgId >= type(uint64).max) revert InvalidOrganisation(_nextOrgId);
 
@@ -171,32 +161,27 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
             name: name,
             status: OrgStatus.Active,
             website: website,
-            signer: signer,
             verificationFlag: 0
         });
         _organisationSigners[orgId].push(signer);
 
         // The creator is the organisation's admin and also holds the two operational roles.
-        // Granting them here avoids extra registry -> ClueCode round trips at vault time.
-        _roles[orgId][ClueOrgRoles.ORG_ADMIN_ROLE].hasRole[initiator] = true;
-        _roles[orgId][ClueOrgRoles.ORG_CONTROLLER_ROLE].hasRole[initiator] = true;
-        _roles[orgId][ClueOrgRoles.ORG_UPDATER_ROLE].hasRole[initiator] = true;
+        _roles[orgId][ClueOrgRoles.ORG_ADMIN_ROLE].hasRole[msg.sender] = true;
+        _roles[orgId][ClueOrgRoles.ORG_CONTROLLER_ROLE].hasRole[msg.sender] = true;
+        _roles[orgId][ClueOrgRoles.ORG_UPDATER_ROLE].hasRole[msg.sender] = true;
         _roles[orgId][ClueOrgRoles.ORG_CONTROLLER_ROLE].adminRole = ClueOrgRoles.ORG_ADMIN_ROLE;
         _roles[orgId][ClueOrgRoles.ORG_UPDATER_ROLE].adminRole = ClueOrgRoles.ORG_ADMIN_ROLE;
 
-        emit OrganisationCreated(orgId, initiator, name, website, signer);
+        emit OrganisationCreated(orgId, msg.sender, name, website, signer);
     }
 
-    /// @dev Adds an Ed25519 signer. Only an admin of `orgId` may do so.
-    function addOrganisationSignerFor(uint256 orgId, bytes32 signer, address sender)
+    /// @dev Adds an Ed25519 signer. `msg.sender` must hold ORG_ADMIN_ROLE in `orgId`.
+    function addOrganisationSigner(uint256 orgId, bytes32 signer)
         external
         override
-        onlyRegistry
         onlyExistingOrg(orgId)
+        onlyOrgAdmin(orgId)
     {
-        if (!_roles[orgId][ClueOrgRoles.ORG_ADMIN_ROLE].hasRole[sender]) {
-            revert UnauthorizedOrgRole(orgId, ClueOrgRoles.ORG_ADMIN_ROLE, sender);
-        }
         if (signer == bytes32(0)) revert InvalidOrganisationSigner(orgId, signer);
 
         bytes32[] storage signers = _organisationSigners[orgId];
@@ -205,50 +190,69 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
             if (signers[i] == signer) revert OrganisationSignerAlreadyAdded(orgId, signer);
         }
         signers.push(signer);
-        emit OrganisationSignerAdded(orgId, signer, sender);
+        emit OrganisationSignerAdded(orgId, signer, msg.sender);
     }
 
-    /// @dev Sets the verification flag of `orgId`. Only an org admin may do so. The flag
-    ///      mirrors the backend Organisation.VerificationFlag field and is informational.
-    function setOrganisationVerificationFlag(uint256 orgId, uint32 flag, address sender)
+    /// @dev Sets the verification flag of `orgId`. ORG_ADMIN_ROLE only.
+    function setOrganisationVerificationFlag(uint256 orgId, uint32 flag)
         external
         override
-        onlyRegistry
         onlyExistingOrg(orgId)
+        onlyOrgAdmin(orgId)
     {
-        if (!_roles[orgId][ClueOrgRoles.ORG_ADMIN_ROLE].hasRole[sender]) {
-            revert UnauthorizedOrgRole(orgId, ClueOrgRoles.ORG_ADMIN_ROLE, sender);
-        }
         _organisations[orgId].verificationFlag = flag;
-        emit OrganisationVerificationFlagSet(orgId, flag, sender);
+        emit OrganisationVerificationFlagSet(orgId, flag, msg.sender);
     }
 
-    /// @dev Sets the admin role of `role` in `orgId`. An org admin may delegate or lock a
-    ///      role. The admin role itself cannot be changed, and a locked role stays locked.
-    function setOrgRoleAdmin(uint256 orgId, bytes32 role, bytes32 adminRole, address sender)
+    /// @dev Sets the admin role of `role` in `orgId`. ORG_ADMIN_ROLE only.
+    ///      A locked role cannot be changed until it is unlocked.
+    function setOrgRoleAdmin(uint256 orgId, bytes32 role, bytes32 adminRole)
         external
         override
-        onlyRegistry
         onlyExistingOrg(orgId)
+        onlyOrgAdmin(orgId)
     {
-        if (!_roles[orgId][ClueOrgRoles.ORG_ADMIN_ROLE].hasRole[sender]) {
-            revert UnauthorizedOrgRole(orgId, ClueOrgRoles.ORG_ADMIN_ROLE, sender);
-        }
         if (role == ClueOrgRoles.ORG_ADMIN_ROLE) revert RoleLocked(orgId, role);
 
         OrgRoleData storage roleData = _roles[orgId][role];
         if (roleData.adminRole == ClueOrgRoles.NO_ROLE_ADMIN) revert RoleLocked(orgId, role);
 
         roleData.adminRole = adminRole;
-        emit OrgRoleAdminSet(orgId, role, adminRole, sender);
+        emit OrgRoleAdminSet(orgId, role, adminRole, msg.sender);
     }
 
-    /// @dev Grants `role` in `orgId` to `account`, with `sender` as the authorising caller.
-    function grantOrgRole(uint256 orgId, bytes32 role, address account, address sender)
+    /// @dev Locks `role` so it cannot be granted (or revoked) until {unlockOrgRole}.
+    function lockOrgRole(uint256 orgId, bytes32 role)
         external
         override
-        onlyRegistry
+        onlyExistingOrg(orgId)
+        onlyOrgAdmin(orgId)
     {
+        OrgRoleData storage roleData = _roles[orgId][role];
+        if (roleData.adminRole == ClueOrgRoles.NO_ROLE_ADMIN) revert RoleAlreadyLocked(orgId, role);
+
+        roleData.unlockedAdminRole = roleData.adminRole;
+        roleData.adminRole = ClueOrgRoles.NO_ROLE_ADMIN;
+        emit OrgRoleLocked(orgId, role, msg.sender);
+    }
+
+    /// @dev Restores the admin role that `role` had before it was locked.
+    function unlockOrgRole(uint256 orgId, bytes32 role)
+        external
+        override
+        onlyExistingOrg(orgId)
+        onlyOrgAdmin(orgId)
+    {
+        OrgRoleData storage roleData = _roles[orgId][role];
+        if (roleData.adminRole != ClueOrgRoles.NO_ROLE_ADMIN) revert RoleNotLocked(orgId, role);
+
+        roleData.adminRole = roleData.unlockedAdminRole;
+        roleData.unlockedAdminRole = bytes32(0);
+        emit OrgRoleUnlocked(orgId, role, msg.sender);
+    }
+
+    /// @dev Grants `role` in `orgId` to `account`; `msg.sender` must hold its admin role.
+    function grantOrgRole(uint256 orgId, bytes32 role, address account) external override {
         if (orgId == 0 || orgId > _nextOrgId) revert InvalidOrganisation(orgId);
 
         OrgRoleData storage roleData = _roles[orgId][role];
@@ -256,17 +260,15 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
         if (adminRole == ClueOrgRoles.NO_ROLE_ADMIN) revert RoleLocked(orgId, role);
 
         bytes32 effectiveAdmin = adminRole == bytes32(0) ? ClueOrgRoles.ORG_ADMIN_ROLE : adminRole;
-        if (!_roles[orgId][effectiveAdmin].hasRole[sender]) revert MissingOrgRole(orgId, effectiveAdmin, sender);
+        if (!hasOrgRole(orgId, effectiveAdmin, msg.sender)) {
+            revert MissingOrgRole(orgId, effectiveAdmin, msg.sender);
+        }
 
-        _grantOrgRole(orgId, role, account, sender);
+        _grantOrgRole(orgId, role, account, msg.sender);
     }
 
-    /// @dev Revokes `role` in `orgId` from `account`, with `sender` as the authorising caller.
-    function revokeOrgRole(uint256 orgId, bytes32 role, address account, address sender)
-        external
-        override
-        onlyRegistry
-    {
+    /// @dev Revokes `role` in `orgId` from `account`; `msg.sender` must hold its admin role.
+    function revokeOrgRole(uint256 orgId, bytes32 role, address account) external override {
         if (orgId == 0 || orgId > _nextOrgId) revert InvalidOrganisation(orgId);
 
         OrgRoleData storage roleData = _roles[orgId][role];
@@ -274,12 +276,13 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
         if (adminRole == ClueOrgRoles.NO_ROLE_ADMIN) revert RoleLocked(orgId, role);
 
         bytes32 effectiveAdmin = adminRole == bytes32(0) ? ClueOrgRoles.ORG_ADMIN_ROLE : adminRole;
-        if (!_roles[orgId][effectiveAdmin].hasRole[sender]) revert MissingOrgRole(orgId, effectiveAdmin, sender);
+        if (!hasOrgRole(orgId, effectiveAdmin, msg.sender)) {
+            revert MissingOrgRole(orgId, effectiveAdmin, msg.sender);
+        }
 
-        OrgRoleData storage target = _roles[orgId][role];
-        if (target.hasRole[account]) {
-            target.hasRole[account] = false;
-            emit OrgRoleRevoked(orgId, role, account, sender);
+        if (roleData.hasRole[account]) {
+            roleData.hasRole[account] = false;
+            emit OrgRoleRevoked(orgId, role, account, msg.sender);
         }
     }
 
@@ -291,38 +294,30 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
         }
     }
 
-    /// @dev Vaults `code` into `orgId` on behalf of `initiator`, who must own the token.
-    ///      The token is transferred internally to this contract; no separate approval is
-    ///      required because the caller of the registry is the token owner.
-    function vaultCode(uint32 code, uint256 orgId, address initiator) external override onlyRegistry {
+    /// @dev Vaults `code` into `orgId`. `msg.sender` must be an ORG_UPDATER_ROLE holder
+    ///      and the owner of the Provider Code token.
+    function vaultCode(uint32 code, uint256 orgId) external override {
         if (orgId == 0 || orgId > _nextOrgId) revert InvalidOrganisation(orgId);
-        if (!_roles[orgId][ClueOrgRoles.ORG_UPDATER_ROLE].hasRole[initiator]) {
-            revert MissingOrgRole(orgId, ClueOrgRoles.ORG_UPDATER_ROLE, initiator);
+        if (!hasOrgRole(orgId, ClueOrgRoles.ORG_UPDATER_ROLE, msg.sender)) {
+            revert MissingOrgRole(orgId, ClueOrgRoles.ORG_UPDATER_ROLE, msg.sender);
         }
 
         uint256 currentOrg = _codeOrg[code];
         if (currentOrg != 0) revert CodeAlreadyVaulted(code, currentOrg);
-        if (_codeOwner(code) != initiator) revert NotCodeOwner(code, initiator);
+        if (_codeOwner(code) != msg.sender) revert NotCodeOwner(code, msg.sender);
 
         _codeOrg[code] = orgId;
-        emit CodeVaulted(code, orgId, initiator);
+        emit CodeVaulted(code, orgId, msg.sender);
 
-        _transferCode(initiator, address(this), uint256(code));
+        _transferCode(msg.sender, address(this), uint256(code));
     }
 
-    /// @dev Releases a Stateless code to `receiver`. The registry must have cleaned up its
-    ///      own validator/provider state before calling this function.
-    function releaseVaultCode(uint32 code, address receiver, address sender) external override onlyRegistry {
+    /// @dev Releases a Stateless code to `receiver`. `msg.sender` must hold one of the
+    ///      organisation's admin/controller/updater roles.
+    function releaseVaultCode(uint32 code, address receiver) external override onlyCodeActor(code) {
         if (receiver == address(0)) revert ReceiverZeroAddress();
 
         uint256 orgId = _codeOrg[code];
-        if (orgId == 0) revert CodeNotVaulted(code);
-
-        if (
-            !_roles[orgId][ClueOrgRoles.ORG_ADMIN_ROLE].hasRole[sender]
-                && !_roles[orgId][ClueOrgRoles.ORG_CONTROLLER_ROLE].hasRole[sender]
-                && !_roles[orgId][ClueOrgRoles.ORG_UPDATER_ROLE].hasRole[sender]
-        ) revert UnauthorizedOrgRole(orgId, bytes32(0), sender);
 
         CodeStatus current = _codeStatus[code];
         if (current != CodeStatus.Stateless) revert CodeNotStateless(code, current);
@@ -334,13 +329,8 @@ abstract contract ClueCodeOrganisation is IClueProviderCode {
         _transferCode(address(this), receiver, uint256(code));
     }
 
-    /// @notice Sets the status of a vaulted code on behalf of the registry.
-    function setCodeStatus(uint32 code, CodeStatus newStatus) external override onlyRegistry {
-        _setCodeStatus(code, newStatus);
-    }
-
     /// @dev Shared status write. Open is reachable only via release. Callers are
-    ///      gated by the registry or by {ClueConstrict} in the concrete contract.
+    ///      gated by organisation roles or by {ClueConstrict} in the concrete contract.
     function _setCodeStatus(uint32 code, CodeStatus newStatus) internal {
         if (newStatus == CodeStatus.Open) revert CannotSetOpenViaStatus(code);
         _codeStatus[code] = newStatus;
