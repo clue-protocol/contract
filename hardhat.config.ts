@@ -17,7 +17,10 @@ const config: HardhatUserConfig = {
     version: "0.8.24",
     settings: {
       evmVersion,
-      optimizer: { enabled: true, runs: 200 },
+      // viaIR with runs: 50 keeps the build under the 24,576-byte EIP-170 limit
+      // while favouring deployment size over runtime gas.
+      optimizer: { enabled: true, runs: 50 },
+      viaIR: true,
     },
   },
   paths: {

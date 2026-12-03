@@ -2,6 +2,11 @@
   {
     "inputs": [
       {
+        "internalType": "contract IClueEntities",
+        "name": "entities_",
+        "type": "address"
+      },
+      {
         "internalType": "address",
         "name": "admin",
         "type": "address"
@@ -125,12 +130,23 @@
   {
     "inputs": [
       {
+        "internalType": "uint256",
+        "name": "code",
+        "type": "uint256"
+      }
+    ],
+    "name": "CodeNotMinted",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "uint32",
         "name": "code",
         "type": "uint32"
       },
       {
-        "internalType": "enum IClueProviderCode.CodeStatus",
+        "internalType": "enum IClueTreasury.CodeStatus",
         "name": "current",
         "type": "uint8"
       }
@@ -217,6 +233,22 @@
       }
     ],
     "name": "ConstrictMissingRole",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes4",
+        "name": "interfaceId",
+        "type": "bytes4"
+      },
+      {
+        "internalType": "address",
+        "name": "account",
+        "type": "address"
+      }
+    ],
+    "name": "ConstrictRoleNotGranted",
     "type": "error"
   },
   {
@@ -330,6 +362,27 @@
   {
     "inputs": [
       {
+        "internalType": "uint32",
+        "name": "code",
+        "type": "uint32"
+      },
+      {
+        "internalType": "enum IClueTreasury.CodeStatus",
+        "name": "current",
+        "type": "uint8"
+      },
+      {
+        "internalType": "enum IClueTreasury.CodeStatus",
+        "name": "next",
+        "type": "uint8"
+      }
+    ],
+    "name": "InvalidCodeStatusTransition",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "address",
         "name": "sender",
         "type": "address"
@@ -339,30 +392,8 @@
     "type": "error"
   },
   {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      }
-    ],
-    "name": "InvalidOrganisation",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      }
-    ],
-    "name": "InvalidOrganisationSigner",
+    "inputs": [],
+    "name": "InvalidEntitiesAddress",
     "type": "error"
   },
   {
@@ -374,11 +405,6 @@
       }
     ],
     "name": "InvalidProviderCode",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "InvalidSigner",
     "type": "error"
   },
   {
@@ -434,78 +460,19 @@
         "internalType": "uint256",
         "name": "orgId",
         "type": "uint256"
-      }
-    ],
-    "name": "OrganisationNotFound",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
       },
       {
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
+        "internalType": "enum IClueOrganisation.OrgStatus",
+        "name": "status",
+        "type": "uint8"
       }
     ],
-    "name": "OrganisationSignerAlreadyAdded",
+    "name": "OrganisationNotActive",
     "type": "error"
   },
   {
     "inputs": [],
-    "name": "ReceiverZeroAddress",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      }
-    ],
-    "name": "RoleAlreadyLocked",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      }
-    ],
-    "name": "RoleLocked",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      }
-    ],
-    "name": "RoleNotLocked",
+    "name": "ReentrancyGuardReentrantCall",
     "type": "error"
   },
   {
@@ -522,27 +489,6 @@
       }
     ],
     "name": "SafeCastOverflowedUintDowncast",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "UnauthorizedOrgRole",
     "type": "error"
   },
   {
@@ -676,7 +622,7 @@
       },
       {
         "indexed": false,
-        "internalType": "enum IClueProviderCode.CodeStatus",
+        "internalType": "enum IClueTreasury.CodeStatus",
         "name": "newStatus",
         "type": "uint8"
       }
@@ -726,6 +672,25 @@
       }
     ],
     "name": "ConstrictGranted",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes4",
+        "name": "interfaceId",
+        "type": "bytes4"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "account",
+        "type": "address"
+      }
+    ],
+    "name": "ConstrictRevoked",
     "type": "event"
   },
   {
@@ -827,236 +792,6 @@
       }
     ],
     "name": "MetadataUpdate",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "adminRole",
-        "type": "bytes32"
-      },
-      {
-        "indexed": false,
-        "internalType": "address",
-        "name": "sender",
-        "type": "address"
-      }
-    ],
-    "name": "OrgRoleAdminSet",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      },
-      {
-        "indexed": false,
-        "internalType": "address",
-        "name": "sender",
-        "type": "address"
-      }
-    ],
-    "name": "OrgRoleGranted",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "sender",
-        "type": "address"
-      }
-    ],
-    "name": "OrgRoleLocked",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      },
-      {
-        "indexed": false,
-        "internalType": "address",
-        "name": "sender",
-        "type": "address"
-      }
-    ],
-    "name": "OrgRoleRevoked",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "sender",
-        "type": "address"
-      }
-    ],
-    "name": "OrgRoleUnlocked",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "creator",
-        "type": "address"
-      },
-      {
-        "indexed": false,
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      },
-      {
-        "indexed": false,
-        "internalType": "string",
-        "name": "website",
-        "type": "string"
-      },
-      {
-        "indexed": false,
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      }
-    ],
-    "name": "OrganisationCreated",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "sender",
-        "type": "address"
-      }
-    ],
-    "name": "OrganisationSignerAdded",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": false,
-        "internalType": "uint32",
-        "name": "flag",
-        "type": "uint32"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "sender",
-        "type": "address"
-      }
-    ],
-    "name": "OrganisationVerificationFlagSet",
     "type": "event"
   },
   {
@@ -1219,21 +954,21 @@
     "type": "function"
   },
   {
-    "inputs": [
+    "inputs": [],
+    "name": "allVaultCodes",
+    "outputs": [
       {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
+        "internalType": "uint32[]",
+        "name": "codes",
+        "type": "uint32[]"
       },
       {
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
+        "internalType": "uint32",
+        "name": "total",
+        "type": "uint32"
       }
     ],
-    "name": "addOrganisationSigner",
-    "outputs": [],
-    "stateMutability": "nonpayable",
+    "stateMutability": "view",
     "type": "function"
   },
   {
@@ -1352,6 +1087,19 @@
     "type": "function"
   },
   {
+    "inputs": [],
+    "name": "clueEntities",
+    "outputs": [
+      {
+        "internalType": "contract IClueEntities",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
     "inputs": [
       {
         "internalType": "uint256",
@@ -1400,41 +1148,12 @@
     "name": "codeStatus",
     "outputs": [
       {
-        "internalType": "enum IClueProviderCode.CodeStatus",
+        "internalType": "enum IClueTreasury.CodeStatus",
         "name": "",
         "type": "uint8"
       }
     ],
     "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      },
-      {
-        "internalType": "string",
-        "name": "website",
-        "type": "string"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      }
-    ],
-    "name": "createOrganisation",
-    "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      }
-    ],
-    "stateMutability": "nonpayable",
     "type": "function"
   },
   {
@@ -1574,29 +1293,6 @@
   {
     "inputs": [
       {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "grantOrgRole",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
         "internalType": "bytes32",
         "name": "role",
         "type": "bytes32"
@@ -1621,35 +1317,6 @@
       }
     ],
     "name": "hasMetadata",
-    "outputs": [
-      {
-        "internalType": "bool",
-        "name": "",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "hasOrgRole",
     "outputs": [
       {
         "internalType": "bool",
@@ -1744,24 +1411,6 @@
       }
     ],
     "stateMutability": "pure",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      }
-    ],
-    "name": "lockOrgRole",
-    "outputs": [],
-    "stateMutability": "nonpayable",
     "type": "function"
   },
   {
@@ -1979,7 +1628,7 @@
       },
       {
         "internalType": "uint256",
-        "name": "",
+        "name": "tokenId",
         "type": "uint256"
       },
       {
@@ -2007,77 +1656,12 @@
         "type": "uint256"
       }
     ],
-    "name": "organisationOf",
+    "name": "organisationVaultCodes",
     "outputs": [
       {
-        "components": [
-          {
-            "internalType": "uint64",
-            "name": "id",
-            "type": "uint64"
-          },
-          {
-            "internalType": "string",
-            "name": "name",
-            "type": "string"
-          },
-          {
-            "internalType": "enum IClueProviderCode.OrgStatus",
-            "name": "status",
-            "type": "uint8"
-          },
-          {
-            "internalType": "string",
-            "name": "website",
-            "type": "string"
-          },
-          {
-            "internalType": "uint32",
-            "name": "verificationFlag",
-            "type": "uint32"
-          }
-        ],
-        "internalType": "struct IClueProviderCode.Organisation",
+        "internalType": "uint32[]",
         "name": "",
-        "type": "tuple"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      }
-    ],
-    "name": "organisationSigner",
-    "outputs": [
-      {
-        "internalType": "bytes32",
-        "name": "",
-        "type": "bytes32"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      }
-    ],
-    "name": "organisationSignersOf",
-    "outputs": [
-      {
-        "internalType": "bytes32[]",
-        "name": "",
-        "type": "bytes32[]"
+        "type": "uint32[]"
       }
     ],
     "stateMutability": "view",
@@ -2157,11 +1741,6 @@
         "internalType": "uint32",
         "name": "code",
         "type": "uint32"
-      },
-      {
-        "internalType": "address",
-        "name": "receiver",
-        "type": "address"
       }
     ],
     "name": "releaseVaultCode",
@@ -2190,14 +1769,9 @@
   {
     "inputs": [
       {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
+        "internalType": "bytes4",
+        "name": "interfaceId",
+        "type": "bytes4"
       },
       {
         "internalType": "address",
@@ -2205,7 +1779,7 @@
         "type": "address"
       }
     ],
-    "name": "revokeOrgRole",
+    "name": "revokeConstrictRole",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -2325,7 +1899,7 @@
         "type": "uint32"
       },
       {
-        "internalType": "enum IClueProviderCode.CodeStatus",
+        "internalType": "enum IClueTreasury.CodeStatus",
         "name": "newStatus",
         "type": "uint8"
       }
@@ -2452,65 +2026,6 @@
   {
     "inputs": [
       {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "adminRole",
-        "type": "bytes32"
-      }
-    ],
-    "name": "setOrgRoleAdmin",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "uint32",
-        "name": "flag",
-        "type": "uint32"
-      }
-    ],
-    "name": "setOrganisationVerificationFlag",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      },
-      {
-        "internalType": "enum IClueProviderCode.CodeStatus",
-        "name": "newStatus",
-        "type": "uint8"
-      }
-    ],
-    "name": "setProviderCodeStatus",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
         "internalType": "bytes4",
         "name": "id",
         "type": "bytes4"
@@ -2573,19 +2088,6 @@
     "type": "function"
   },
   {
-    "inputs": [],
-    "name": "totalOrganisation",
-    "outputs": [
-      {
-        "internalType": "uint248",
-        "name": "",
-        "type": "uint248"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
     "inputs": [
       {
         "internalType": "address",
@@ -2604,24 +2106,6 @@
       }
     ],
     "name": "transferFrom",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      }
-    ],
-    "name": "unlockOrgRole",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"

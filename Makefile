@@ -4,18 +4,20 @@
 # Targets:
 #   make help               – list all documented targets
 #   make init               – install npm dependencies, create out/ dirs
-#   make compile            – compile src/code, src/anchor and src/registry
+#   make compile            – compile src/code, src/entities, src/anchor and src/registry
 #   make compile-code       – compile only src/code (+ export ABI/bin)
+#   make compile-entities   – compile only src/entities (+ export ABI/bin)
 #   make compile-anchor     – compile only src/anchor (+ export ABI/bin)
 #   make compile-registry   – compile only src/registry (+ export ABI/bin)
 #   make abi                – re-export ClueCode ABI/bin from existing artefacts
-#   make abi-<group>        – export ABI/bin for code, anchor or registry
-#   make bindings           – generate Go bindings for code and registry
+#   make abi-<group>        – export ABI/bin for code, entities, anchor or registry
+#   make bindings           – generate Go bindings for code, entities and registry
 #   make bindings-code      – generate out/go/code/ClueCode.go
+#   make bindings-entities  – generate out/go/entities/ClueEntities.go
 #   make bindings-registry  – generate out/go/registry/ClueRegistry.go
 #   make go                 – alias for 'bindings'
 #   make test               – alias for 'test-code'
-#   make test-code          – smoke-test the code binding (no RPC needed)
+#   make test-code          – smoke-test code + entities bindings (no RPC needed)
 #   make test-live          – run full code Go suite (requires RPC + deployment)
 #   make clean              – remove generated build artefacts
 #   make clean-abi          – remove out/abi
@@ -34,9 +36,9 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help init compile compile-code compile-anchor compile-registry \
-        abi abi-code abi-anchor abi-registry \
-        go bindings bindings-code bindings-registry test test-code test-live \
+.PHONY: help init compile compile-code compile-entities compile-anchor compile-registry \
+        abi abi-code abi-entities abi-anchor abi-registry \
+        go bindings bindings-code bindings-entities bindings-registry test test-code test-live \
         clean clean-abi clean-bin clean-bindings clean-all refresh
 
 CONTRACT_DIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
@@ -51,16 +53,18 @@ HARDHAT_ENV := HARDHAT_DISABLE_TELEMETRY_PROMPT=true \
                XDG_CONFIG_HOME=$(HARDHAT_HOME)
 
 # Source groups to build from src/.
-GROUPS := code anchor registry
+GROUPS := code entities anchor registry
 
 # Deployable/primary contract per group and the file that declares it.
-CONTRACT_code     := ClueCode
-CONTRACT_anchor   := CluePendingUpdates
-CONTRACT_registry := ClueRegistry
+CONTRACT_code         := ClueCode
+CONTRACT_entities     := ClueEntities
+CONTRACT_anchor       := CluePendingUpdates
+CONTRACT_registry     := ClueRegistry
 
-SOURCEFILE_code     := ClueCode
-SOURCEFILE_anchor   := ClueRegistry
-SOURCEFILE_registry := ClueRegistry
+SOURCEFILE_code         := ClueCode
+SOURCEFILE_entities     := ClueEntities
+SOURCEFILE_anchor       := ClueRegistry
+SOURCEFILE_registry     := ClueRegistry
 
 # ── Help ─────────────────────────────────────────────────────
 
@@ -88,12 +92,13 @@ init: ## Install npm dependencies and create out/ dirs
 # that Hardhat only treats that src/<group> directory as the source root while
 # still resolving imports from the other src/ directories and node_modules.
 # Generated configs are removed as soon as the compile finishes.
-compile: $(addprefix compile-,$(GROUPS)) ## Compile code, anchor and registry
+compile: $(addprefix compile-,$(GROUPS)) ## Compile code, entities, anchor and registry
 
 compile-code: ## Compile only src/code (deployable ClueCode)
+compile-entities: ## Compile only src/entities (deployable ClueEntities)
 compile-anchor: ## Compile only src/anchor (incomplete)
 compile-registry: ## Compile only src/registry
-compile-code compile-anchor compile-registry: compile-%: ## Compile src/<group> and export its ABI/bin
+compile-code compile-entities compile-anchor compile-registry: compile-%: ## Compile src/<group> and export its ABI/bin
 	@echo "→ Compiling src/$* ..."
 	@mkdir -p $(HARDHAT_HOME) $(OUT_DIR)/abi $(OUT_DIR)/bin
 	@printf '%s\n' \
@@ -123,9 +128,10 @@ compile-code compile-anchor compile-registry: compile-%: ## Compile src/<group> 
 abi: abi-code ## Export ClueCode ABI/bin from existing artefacts (legacy alias)
 
 abi-code: ## Export ClueCode ABI/bin from compiled artefacts
+abi-entities: ## Export ClueEntities ABI/bin from compiled artefacts
 abi-anchor: ## Export CluePendingUpdates ABI/bin from compiled artefacts
 abi-registry: ## Export ClueRegistry ABI/bin from compiled artefacts
-abi-code abi-anchor abi-registry: abi-%: ## Export ABI/bin for src/<group>
+abi-code abi-entities abi-anchor abi-registry: abi-%: ## Export ABI/bin for src/<group>
 	@ARTIFACT="$(HARDHAT_HOME)/artifacts/$*/src/$*/$(SOURCEFILE_$*).sol/$(CONTRACT_$*).json"; \
 	  test -f "$$ARTIFACT" || { echo "No $* artefact at $$ARTIFACT; run make compile-$* first"; exit 1; }; \
 	  cd $(CONTRACT_DIR) && \
@@ -138,11 +144,12 @@ abi-code abi-anchor abi-registry: abi-%: ## Export ABI/bin for src/<group>
 
 go: bindings ## Alias for 'bindings'
 
-bindings: bindings-code bindings-registry ## Generate Go bindings for code and registry
+bindings: bindings-code bindings-entities bindings-registry ## Generate Go bindings for code, entities and registry
 
 bindings-code: ## Generate Go bindings for ClueCode (out/go/code)
+bindings-entities: ## Generate Go bindings for ClueEntities (out/go/entities)
 bindings-registry: ## Generate Go bindings for ClueRegistry (out/go/registry)
-bindings-code bindings-registry: bindings-%: compile-% ## Generate Go bindings for src/<group>
+bindings-code bindings-entities bindings-registry: bindings-%: compile-% ## Generate Go bindings for src/<group>
 	@command -v abigen >/dev/null 2>&1 || (echo "abigen not found: install go-ethereum's abigen"; exit 1)
 	mkdir -p $(OUT_DIR)/go/$*
 	abigen --abi $(OUT_DIR)/abi/$(CONTRACT_$*).abi \
@@ -157,12 +164,12 @@ test: test-code ## Alias for 'test-code'
 
 # The integration suite needs a funded RPC node and a deploy record, so the
 # default target only compiles the tests against the freshly generated binding.
-test-code: bindings-code ## Verify ClueCode bindings compile (no RPC needed)
-	@echo "→ Verifying ClueCode bindings..."
+test-code: bindings-code bindings-entities ## Verify generated bindings compile (no RPC needed)
+	@echo "→ Verifying code + entities bindings..."
 	cd $(CONTRACT_DIR) && go test ./tests/... -run '^$$'
-	@echo "✓ ClueCode bindings compile."
+	@echo "✓ Code + entities bindings compile."
 
-test-live: bindings-code ## Run full ClueCode Go suite (requires RPC + deployment)
+test-live: bindings-code bindings-entities ## Run full ClueCode Go suite (requires RPC + deployment)
 	@echo "→ Running ClueCode integration tests..."
 	cd $(CONTRACT_DIR) && go test ./tests/...
 

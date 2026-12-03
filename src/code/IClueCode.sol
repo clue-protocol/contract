@@ -6,11 +6,12 @@ import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 /**
  * @title IClueCode - Provider Code NFT
  * @notice Interface of the ClueCode ERC-721 (Provider Code ownership).
- *         ClueCode stores ownership, grade, canonical form and lockable metadata.
- *         Organisation/vault state is declared in {IClueProviderCode}; capacity,
- *         zones and partitions still live in ClueRegistry. `supportsInterface` is
- *         inherited from IERC721; role administration is inherited from
- *         OpenZeppelin AccessControl in the implementation.
+ *         ClueCode stores ownership, grade, canonical form and lockable metadata only.
+ *         Organisation state is in {IClueOrganisation}; custody and code status are
+ *         implemented by this contract through {IClueTreasury}; capacity, zones and
+ *         partitions live in ClueRegistry.
+ *         `supportsInterface` is inherited from IERC721; role administration is inherited
+ *         from OpenZeppelin AccessControl in the implementation.
  */
 interface IClueCode is IERC721 {
     enum Grade {
@@ -45,6 +46,7 @@ interface IClueCode is IERC721 {
     // Errors
 
     error CodeAlreadyMinted(uint256 code);
+    error CodeNotMinted(uint256 code);
     error InvalidProviderCode(uint256 code);
     error MetadataIsFrozen();
     error CodeMetadataIsFrozen(uint256 code);

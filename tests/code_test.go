@@ -18,6 +18,7 @@ import (
 
 	"github.com/brianvoe/gofakeit/v6"
 	cluecode "github.com/clue-protocol/contract/out/go/code"
+	clueentities "github.com/clue-protocol/contract/out/go/entities"
 	ethereum "github.com/ethereum/go-ethereum"
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
@@ -206,7 +207,23 @@ func TestDeploy(t *testing.T) {
 	require.NoError(t, err)
 	auth.Context = ctx
 
-	address, tx, instance, err := cluecode.DeployClueCode(auth, cl, dc.Admin, dc.AdminDelay, dc.Minter, dc.InitialURI)
+	entitiesAddress, entitiesTx, _, err := clueentities.DeployClueEntities(
+		auth, cl, dc.Admin, dc.AdminDelay,
+	)
+	require.NoError(t, err, "DeployClueEntities")
+
+	entitiesReceipt, err := bind.WaitMined(ctx, cl, entitiesTx)
+	require.NoError(t, err, "wait for entities deployment %s", entitiesTx.Hash())
+	require.Equal(t, types.ReceiptStatusSuccessful, entitiesReceipt.Status,
+		"entities deployment %s reverted", entitiesTx.Hash())
+	require.Equal(t, entitiesAddress, entitiesReceipt.ContractAddress,
+		"entities receipt address != returned address")
+	t.Logf("ClueEntities deployed at %s (tx %s, block %s, gas %d)",
+		entitiesAddress, entitiesTx.Hash(), entitiesReceipt.BlockNumber, entitiesReceipt.GasUsed)
+
+	address, tx, instance, err := cluecode.DeployClueCode(
+		auth, cl, entitiesAddress, dc.Admin, dc.AdminDelay, dc.Minter, dc.InitialURI,
+	)
 	require.NoError(t, err, "DeployClueCode")
 
 	receipt, err := bind.WaitMined(ctx, cl, tx)
@@ -215,6 +232,10 @@ func TestDeploy(t *testing.T) {
 	require.Equal(t, address, receipt.ContractAddress, "receipt address != returned address")
 	t.Logf("ClueCode deployed at %s (tx %s, block %s, gas %d)",
 		address, tx.Hash(), receipt.BlockNumber, receipt.GasUsed)
+
+	linkedEntities, err := instance.ClueEntities(nil)
+	require.NoError(t, err, "read ClueCode.clueEntities")
+	require.Equal(t, entitiesAddress, linkedEntities, "ClueCode entities address mismatch")
 
 	verifyDeployment(t, dc, instance)
 
@@ -238,6 +259,7 @@ func TestDeploy(t *testing.T) {
 			"chainId":          dc.ChainID.String(),
 			"rpc":              dc.RPCURL,
 			"contract address": address.Hex(),
+			"entities address": entitiesAddress.Hex(),
 			// "address" is the key loadConfig reads (deployRecord.Address).
 			"address":       address.Hex(),
 			"transactionId": tx.Hash().Hex(),

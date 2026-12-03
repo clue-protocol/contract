@@ -20,9 +20,10 @@ import {ClueAuthorizer} from "../zlibs/authorizers/ClueAuthorizer.sol";
  *         contract takes it as given. Binding the position into the leaf means the same
  *         account hash at another position is a different leaf. See {_hashLeaf}.
  *
- *      2. The record. One map, `leaf => registered`, append-only. Reads are open to
- *         everyone; writes are restricted to the set of contract authorizers:
- *           - A leaf is added with {registerLeaf}, {registerLeaves} or {registerAccounts}.
+ *      2. The record. One map, `leaf => Leaf { exists, position }`, append-only. Reads are
+ *         open to everyone; writes are restricted to the set of contract authorizers:
+ *           - A leaf is added with {registerLeaf}, {registerLeaves} or {registerAccounts},
+ *             each of which records the leaf's position in the SMT.
  *           - There is no function that removes or clears a leaf, so a registered leaf stays
  *             registered forever.
  *           - Registration is open only to an address marked as an authorizer; every read is
@@ -103,10 +104,32 @@ abstract contract ClueAccounts is ClueAuthorizer {
         uint64 position;       // Position of the account in the SMT (Account.TreePosition)
     }
 
+    /// @notice Account supplied with a confirmed update. Unlike {AccountLeaf}, the leaf is
+    ///         carried and must equal `_hashLeaf(position, accountHash)`.
+    struct Account {
+        bytes32 accountHash;   // Hash of the account (Account.Hash)
+        bytes32 leaf;          // keccak256(abi.encodePacked(uint64 position, accountHash))
+        uint64 position;       // Position of the account in the SMT (Account.TreePosition)
+    }
+
+    /// @notice Stored record of a registered leaf: whether it exists and where it sits in
+    ///         the SMT. The leaf hash itself is the mapping key.
+    struct Leaf {
+        bool exists;
+        bytes32 leaf;
+        uint64 position;
+    }
+
+    /// @notice A leaf hash and its SMT position, as supplied for batch registration.
+    struct LeafRegistration {
+        bytes32 leaf;
+        uint64 position;
+    }
+
     // Storage
 
-    /// @dev Leaf hash => true once registered. Never set back to false.
-    mapping(bytes32 => bool) internal _registered;
+    /// @dev Leaf hash => record. Never cleared once `exists` is true.
+    mapping(bytes32 => Leaf) internal _registered;
 
     // Errors
 
@@ -115,6 +138,15 @@ abstract contract ClueAccounts is ClueAuthorizer {
 
     /// @dev An account with a zero hash cannot be registered.
     error ZeroAccountHash();
+
+    /// @dev The carried leaf does not match `_hashLeaf(position, accountHash)`.
+    error AccountLeafMismatch(uint64 position, bytes32 accountHash, bytes32 leaf);
+
+    /// @dev The same leaf appears more than once in one update batch.
+    error DuplicateAccountLeaf(bytes32 leaf);
+
+    /// @dev The account position is outside the serial-mappable range.
+    error InvalidAccountPosition(uint64 position);
 
     /// @dev A leaf is not registered. Reverted by {_requireRegistered}.
     error LeafNotRegistered(bytes32 leaf);
@@ -143,6 +175,12 @@ abstract contract ClueAccounts is ClueAuthorizer {
 
     /// @notice Returns true if `leaf` has been registered.
     function isRegistered(bytes32 leaf) external view returns (bool) {
+        return _registered[leaf].exists;
+    }
+
+    /// @notice Full stored record of `leaf`: existence and SMT position. An unknown leaf
+    ///         returns `{exists: false, position: 0}`.
+    function registeredLeaf(bytes32 leaf) external view returns (Leaf memory) {
         return _registered[leaf];
     }
 
@@ -163,7 +201,7 @@ abstract contract ClueAccounts is ClueAuthorizer {
         results = new bool[](n);
         allRegistered = n != 0;
         for (uint256 i; i < n; ++i) {
-            bool ok = _registered[leaves[i]];
+            bool ok = _registered[leaves[i]].exists;
             results[i] = ok;
             if (!ok) allRegistered = false;
         }
@@ -212,15 +250,15 @@ abstract contract ClueAccounts is ClueAuthorizer {
 
     // External: registration (Authorizer only)
 
-    /// @notice Registers one leaf. Reverts on the zero hash. A leaf that is already
-    ///         registered is left as it is and emits nothing.
-    function registerLeaf(bytes32 leaf) external onlyAuthorizer {
-        _registerLeaf(leaf);
+    /// @notice Registers one leaf at `position`. Reverts on the zero hash. A leaf that is
+    ///         already registered is left as it is and emits nothing.
+    function registerLeaf(bytes32 leaf, uint64 position) external onlyAuthorizer {
+        _registerLeaf(leaf, position);
     }
 
     /// @notice Registers a batch of leaves the authorizer already trusts. Reverts on an
     ///         empty batch or on the zero hash; duplicates are skipped.
-    function registerLeaves(bytes32[] calldata leaves) external onlyAuthorizer {
+    function registerLeaves(LeafRegistration[] calldata leaves) external onlyAuthorizer {
         _registerLeaves(leaves);
     }
 
@@ -234,7 +272,7 @@ abstract contract ClueAccounts is ClueAuthorizer {
 
     /// @dev Reverts with {LeafNotRegistered} unless `leaf` is registered.
     function _requireRegistered(bytes32 leaf) internal view {
-        if (!_registered[leaf]) revert LeafNotRegistered(leaf);
+        if (!_registered[leaf].exists) revert LeafNotRegistered(leaf);
     }
 
     // Internal: registration
@@ -242,11 +280,12 @@ abstract contract ClueAccounts is ClueAuthorizer {
     /// @dev Registers one leaf without a proof. Reverts on the zero hash. A leaf that is
     ///      already registered is left as it is and emits nothing. Build the leaf with
     ///      {_hashLeaf}.
+    /// @param position SMT position recorded with the leaf.
     /// @return added True if the leaf was new.
-    function _registerLeaf(bytes32 leaf) internal returns (bool added) {
+    function _registerLeaf(bytes32 leaf, uint64 position) internal returns (bool added) {
         if (leaf == bytes32(0)) revert ZeroLeaf();
-        if (_registered[leaf]) return false;
-        _registered[leaf] = true;
+        if (_registered[leaf].exists) return false;
+        _registered[leaf] = Leaf({exists: true, leaf: leaf, position: position});
         emit LeafRegistered(leaf);
         return true;
     }
@@ -256,11 +295,11 @@ abstract contract ClueAccounts is ClueAuthorizer {
     ///      hash; a leaf that is already registered is skipped, so a repeat never blocks a
     ///      batch.
     /// @return added Number of leaves that were new.
-    function _registerLeaves(bytes32[] memory leaves) internal returns (uint256 added) {
+    function _registerLeaves(LeafRegistration[] memory leaves) internal returns (uint256 added) {
         uint256 n = leaves.length;
         _requireNonEmpty(n);
         for (uint256 i; i < n; ++i) {
-            if (_registerLeaf(leaves[i])) ++added;
+            if (_registerLeaf(leaves[i].leaf, leaves[i].position)) ++added;
         }
     }
 
@@ -277,7 +316,31 @@ abstract contract ClueAccounts is ClueAuthorizer {
         _requireNonEmpty(n);
         for (uint256 i; i < n; ++i) {
             if (accounts[i].accountHash == bytes32(0)) revert ZeroAccountHash();
-            _registerLeaf(_hashLeaf(accounts[i].position, accounts[i].accountHash));
+            _registerLeaf(_hashLeaf(accounts[i].position, accounts[i].accountHash), accounts[i].position);
+        }
+    }
+
+    /**
+     * @dev Registers accounts that carry their leaf. Each leaf is re-derived from
+     *      `position` and `accountHash` and must match, so a caller cannot register a
+     *      leaf that does not commit to the claimed account. Reverts on an empty batch
+     *      or a zero account hash; repeats within the batch are skipped.
+     */
+    function _registerVerifiedAccounts(Account[] memory accounts) internal returns (uint256 added) {
+        uint256 n = accounts.length;
+        _requireNonEmpty(n);
+        for (uint256 i; i < n; ++i) {
+            bytes32 leaf = _verifyAccount(accounts[i]);
+            if (_registerLeaf(leaf, accounts[i].position)) ++added;
+        }
+    }
+
+    /// @dev Validates a supplied account and returns the verified leaf hash.
+    function _verifyAccount(Account memory account) internal pure returns (bytes32 leaf) {
+        if (account.accountHash == bytes32(0)) revert ZeroAccountHash();
+        leaf = _hashLeaf(account.position, account.accountHash);
+        if (leaf != account.leaf) {
+            revert AccountLeafMismatch(account.position, account.accountHash, account.leaf);
         }
     }
 
@@ -301,7 +364,7 @@ abstract contract ClueAccounts is ClueAuthorizer {
     ///      read before any tree hashing, so an unknown leaf fails cheaply.
     function _checkProof(bytes32 root, LeafProof memory p) internal view virtual returns (LeafCheck) {
         if (p.accountHash == bytes32(0)) return LeafCheck.EmptyLeaf;
-        if (!_registered[_hashLeaf(p.position, p.accountHash)]) return LeafCheck.NotRegistered;
+        if (!_registered[_hashLeaf(p.position, p.accountHash)].exists) return LeafCheck.NotRegistered;
         return _checkProofOnly(root, p);
     }
 

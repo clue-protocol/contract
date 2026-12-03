@@ -64,4 +64,16 @@ abstract contract ClueConstrict is IClueConstrict {
         _constrictRoles[interfaceId][account] = true;
         emit ConstrictGranted(interfaceId, account);
     }
+
+    /// @notice Revokes the constrict role of a registered interface type from `account`.
+    /// @dev Reverts when `account` does not currently hold the role, so a mistyped
+    ///      revocation cannot silently succeed.
+    function revokeConstrict(bytes4 interfaceId, address account) internal {
+        if (!_constrictRoles[interfaceId][account]) {
+            revert ConstrictRoleNotGranted(interfaceId, account);
+        }
+
+        _constrictRoles[interfaceId][account] = false;
+        emit ConstrictRevoked(interfaceId, account);
+    }
 }

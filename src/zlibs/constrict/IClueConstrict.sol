@@ -17,9 +17,11 @@ interface IClueConstrict {
     error ConstrictZeroAddress();
     error ConstrictInterfaceNotSupported(bytes4 interfaceId, address account);
     error ConstrictMissingRole(bytes4 interfaceId, address account);
+    error ConstrictRoleNotGranted(bytes4 interfaceId, address account);
 
     // Events
 
     event ContractInterfaceRegistered(bytes4 indexed interfaceId, string name);
     event ConstrictGranted(bytes4 indexed interfaceId, address indexed account);
+    event ConstrictRevoked(bytes4 indexed interfaceId, address indexed account);
 }

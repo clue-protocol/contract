@@ -44,19 +44,10 @@ type IClueCodeTrait struct {
 	Value     string
 }
 
-// IClueProviderCodeOrganisation is an auto generated low-level Go binding around an user-defined struct.
-type IClueProviderCodeOrganisation struct {
-	Id               uint64
-	Name             string
-	Status           uint8
-	Website          string
-	VerificationFlag uint32
-}
-
 // ClueCodeMetaData contains all meta data concerning the ClueCode contract.
 var ClueCodeMetaData = &bind.MetaData{
-	ABI: "[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"admin\",\"type\":\"address\"},{\"internalType\":\"uint48\",\"name\":\"adminDelay\",\"type\":\"uint48\"},{\"internalType\":\"address\",\"name\":\"minter\",\"type\":\"address\"},{\"internalType\":\"string\",\"name\":\"initialURI\",\"type\":\"string\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"AccessControlBadConfirmation\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint48\",\"name\":\"schedule\",\"type\":\"uint48\"}],\"name\":\"AccessControlEnforcedDefaultAdminDelay\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"AccessControlEnforcedDefaultAdminRules\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"defaultAdmin\",\"type\":\"address\"}],\"name\":\"AccessControlInvalidDefaultAdmin\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"neededRole\",\"type\":\"bytes32\"}],\"name\":\"AccessControlUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"}],\"name\":\"CannotSetOpenViaStatus\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"CodeAlreadyMinted\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"uint256\",\"name\":\"existingOrgId\",\"type\":\"uint256\"}],\"name\":\"CodeAlreadyVaulted\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"CodeMetadataIsFrozen\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"enumIClueProviderCode.CodeStatus\",\"name\":\"current\",\"type\":\"uint8\"}],\"name\":\"CodeNotStateless\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"}],\"name\":\"CodeNotVaulted\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ConstrictEmptyName\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"}],\"name\":\"ConstrictInterfaceAlreadyRegistered\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"}],\"name\":\"ConstrictInterfaceNotRegistered\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"ConstrictInterfaceNotSupported\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"}],\"name\":\"ConstrictInvalidInterfaceId\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"ConstrictMissingRole\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ConstrictZeroAddress\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"ERC721IncorrectOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"ERC721InsufficientApproval\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"approver\",\"type\":\"address\"}],\"name\":\"ERC721InvalidApprover\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"}],\"name\":\"ERC721InvalidOperator\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"ERC721InvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"}],\"name\":\"ERC721InvalidReceiver\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"ERC721InvalidSender\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"ERC721NonexistentToken\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"InvalidERC721Sender\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"}],\"name\":\"InvalidOrganisation\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"signer\",\"type\":\"bytes32\"}],\"name\":\"InvalidOrganisationSigner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"InvalidProviderCode\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidSigner\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"LengthMismatch\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MetadataIsFrozen\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"adminRole\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"MissingOrgRole\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"}],\"name\":\"NotCodeOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"}],\"name\":\"OrganisationNotFound\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"signer\",\"type\":\"bytes32\"}],\"name\":\"OrganisationSignerAlreadyAdded\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ReceiverZeroAddress\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"}],\"name\":\"RoleAlreadyLocked\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"}],\"name\":\"RoleLocked\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"}],\"name\":\"RoleNotLocked\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint8\",\"name\":\"bits\",\"type\":\"uint8\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"SafeCastOverflowedUintDowncast\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"UnauthorizedOrgRole\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"approved\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"Approval\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"approved\",\"type\":\"bool\"}],\"name\":\"ApprovalForAll\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"string\",\"name\":\"newBaseURI\",\"type\":\"string\"}],\"name\":\"BaseURIUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"_fromTokenId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"_toTokenId\",\"type\":\"uint256\"}],\"name\":\"BatchMetadataUpdate\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"CodeMetadataFrozen\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"}],\"name\":\"CodeReleased\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"indexed\":false,\"internalType\":\"enumIClueProviderCode.CodeStatus\",\"name\":\"newStatus\",\"type\":\"uint8\"}],\"name\":\"CodeStatusSet\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"initiator\",\"type\":\"address\"}],\"name\":\"CodeVaulted\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"ConstrictGranted\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"indexed\":false,\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"}],\"name\":\"ContractInterfaceRegistered\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"DefaultAdminDelayChangeCanceled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint48\",\"name\":\"newDelay\",\"type\":\"uint48\"},{\"indexed\":false,\"internalType\":\"uint48\",\"name\":\"effectSchedule\",\"type\":\"uint48\"}],\"name\":\"DefaultAdminDelayChangeScheduled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"DefaultAdminTransferCanceled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newAdmin\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint48\",\"name\":\"acceptSchedule\",\"type\":\"uint48\"}],\"name\":\"DefaultAdminTransferScheduled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"MetadataFrozen\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"MetadataSet\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"_tokenId\",\"type\":\"uint256\"}],\"name\":\"MetadataUpdate\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"adminRole\",\"type\":\"bytes32\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"OrgRoleAdminSet\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"OrgRoleGranted\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"OrgRoleLocked\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"OrgRoleRevoked\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"OrgRoleUnlocked\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"creator\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"indexed\":false,\"internalType\":\"string\",\"name\":\"website\",\"type\":\"string\"},{\"indexed\":false,\"internalType\":\"bytes32\",\"name\":\"signer\",\"type\":\"bytes32\"}],\"name\":\"OrganisationCreated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"signer\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"OrganisationSignerAdded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint32\",\"name\":\"flag\",\"type\":\"uint32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"OrganisationVerificationFlagSet\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"previousAdminRole\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"newAdminRole\",\"type\":\"bytes32\"}],\"name\":\"RoleAdminChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"RoleGranted\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"RoleRevoked\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"Transfer\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"DEFAULT_ADMIN_ROLE\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MAX_SUPPLY\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"METADATA_ROLE\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MINTER_ROLE\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"acceptDefaultAdminTransfer\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"signer\",\"type\":\"bytes32\"}],\"name\":\"addOrganisationSigner\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"approve\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"balanceOf\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"baseURI\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newAdmin\",\"type\":\"address\"}],\"name\":\"beginDefaultAdminTransfer\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"cancelDefaultAdminTransfer\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"canonical\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint48\",\"name\":\"newDelay\",\"type\":\"uint48\"}],\"name\":\"changeDefaultAdminDelay\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"clearMetadata\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"codeFrozen\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"}],\"name\":\"codeOrg\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"}],\"name\":\"codeStatus\",\"outputs\":[{\"internalType\":\"enumIClueProviderCode.CodeStatus\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"website\",\"type\":\"string\"},{\"internalType\":\"bytes32\",\"name\":\"signer\",\"type\":\"bytes32\"}],\"name\":\"createOrganisation\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"defaultAdmin\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"defaultAdminDelay\",\"outputs\":[{\"internalType\":\"uint48\",\"name\":\"\",\"type\":\"uint48\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"defaultAdminDelayIncreaseWait\",\"outputs\":[{\"internalType\":\"uint48\",\"name\":\"\",\"type\":\"uint48\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"freezeCode\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"freezeMetadata\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"getApproved\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"}],\"name\":\"getRoleAdmin\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"gradeOf\",\"outputs\":[{\"internalType\":\"enumIClueCode.Grade\",\"name\":\"g\",\"type\":\"uint8\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"grantConstrictRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"grantOrgRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"grantRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"hasMetadata\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"hasOrgRole\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"hasRole\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"}],\"name\":\"isApprovedForAll\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"isMinted\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"isValidCode\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"}],\"name\":\"lockOrgRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"metadata\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"metadataFrozen\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"metadataOf\",\"outputs\":[{\"components\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"externalUrl\",\"type\":\"string\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"traitType\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"value\",\"type\":\"string\"}],\"internalType\":\"structIClueCode.Trait[]\",\"name\":\"traits\",\"type\":\"tuple[]\"}],\"internalType\":\"structIClueCode.CodeMetadata\",\"name\":\"\",\"type\":\"tuple\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"mint\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256[]\",\"name\":\"codes\",\"type\":\"uint256[]\"}],\"name\":\"mintBatch\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"externalUrl\",\"type\":\"string\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"traitType\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"value\",\"type\":\"string\"}],\"internalType\":\"structIClueCode.Trait[]\",\"name\":\"traits\",\"type\":\"tuple[]\"}],\"internalType\":\"structIClueCode.CodeMetadata\",\"name\":\"md\",\"type\":\"tuple\"}],\"name\":\"mintWithMetadata\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"name\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"\",\"type\":\"bytes\"}],\"name\":\"onERC721Received\",\"outputs\":[{\"internalType\":\"bytes4\",\"name\":\"\",\"type\":\"bytes4\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"}],\"name\":\"organisationOf\",\"outputs\":[{\"components\":[{\"internalType\":\"uint64\",\"name\":\"id\",\"type\":\"uint64\"},{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"enumIClueProviderCode.OrgStatus\",\"name\":\"status\",\"type\":\"uint8\"},{\"internalType\":\"string\",\"name\":\"website\",\"type\":\"string\"},{\"internalType\":\"uint32\",\"name\":\"verificationFlag\",\"type\":\"uint32\"}],\"internalType\":\"structIClueProviderCode.Organisation\",\"name\":\"\",\"type\":\"tuple\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"}],\"name\":\"organisationSigner\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"}],\"name\":\"organisationSignersOf\",\"outputs\":[{\"internalType\":\"bytes32[]\",\"name\":\"\",\"type\":\"bytes32[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"ownerOf\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pendingDefaultAdmin\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"newAdmin\",\"type\":\"address\"},{\"internalType\":\"uint48\",\"name\":\"schedule\",\"type\":\"uint48\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pendingDefaultAdminDelay\",\"outputs\":[{\"internalType\":\"uint48\",\"name\":\"newDelay\",\"type\":\"uint48\"},{\"internalType\":\"uint48\",\"name\":\"schedule\",\"type\":\"uint48\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"}],\"name\":\"releaseVaultCode\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"renounceRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"revokeOrgRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"revokeRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"rollbackDefaultAdminDelay\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"safeTransferFrom\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"safeTransferFrom\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"approved\",\"type\":\"bool\"}],\"name\":\"setApprovalForAll\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"string\",\"name\":\"newBaseURI\",\"type\":\"string\"}],\"name\":\"setBaseURI\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"enumIClueProviderCode.CodeStatus\",\"name\":\"newStatus\",\"type\":\"uint8\"}],\"name\":\"setCodeStatus\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"externalUrl\",\"type\":\"string\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"traitType\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"value\",\"type\":\"string\"}],\"internalType\":\"structIClueCode.Trait[]\",\"name\":\"traits\",\"type\":\"tuple[]\"}],\"internalType\":\"structIClueCode.CodeMetadata\",\"name\":\"md\",\"type\":\"tuple\"}],\"name\":\"setMetadata\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256[]\",\"name\":\"codes\",\"type\":\"uint256[]\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"externalUrl\",\"type\":\"string\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"traitType\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"value\",\"type\":\"string\"}],\"internalType\":\"structIClueCode.Trait[]\",\"name\":\"traits\",\"type\":\"tuple[]\"}],\"internalType\":\"structIClueCode.CodeMetadata[]\",\"name\":\"mds\",\"type\":\"tuple[]\"}],\"name\":\"setMetadataBatch\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"bytes32\",\"name\":\"adminRole\",\"type\":\"bytes32\"}],\"name\":\"setOrgRoleAdmin\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"uint32\",\"name\":\"flag\",\"type\":\"uint32\"}],\"name\":\"setOrganisationVerificationFlag\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"enumIClueProviderCode.CodeStatus\",\"name\":\"newStatus\",\"type\":\"uint8\"}],\"name\":\"setProviderCodeStatus\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"id\",\"type\":\"bytes4\"}],\"name\":\"supportsInterface\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"symbol\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"tokenURI\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalMinted\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalOrganisation\",\"outputs\":[{\"internalType\":\"uint248\",\"name\":\"\",\"type\":\"uint248\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"transferFrom\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"}],\"name\":\"unlockOrgRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"}],\"name\":\"vaultCode\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}]",
-	Bin: "0x60806040523480156200001157600080fd5b50604051620063103803806200631083398101604081905262000034916200044b565b828460405180604001604052806012815260200171436c75652050726f766964657220436f646560701b8152506040518060400160405280600381526020016243504360e81b81525081600090816200008e9190620005d9565b5060016200009d8282620005d9565b5050506001600160a01b038116620000d057604051636116401160e11b8152600060048201526024015b60405180910390fd5b600780546001600160d01b0316600160d01b65ffffffffffff851602179055620000fc600082620001af565b505050620001317f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a683620001af60201b60201c565b506200015e7f6bd6b5318a46e5fff572d5e4258a20774aab40cc35ac7680654b9081fcc82f8085620001af565b5060136200016d8282620005d9565b5060408051808201909152600d81526c49436c7565526567697374727960981b6020820152620001a59063457a824f60e01b62000225565b50505050620006da565b60008262000210576000620001cc6008546001600160a01b031690565b6001600160a01b031614620001f457604051631fe1e13d60e11b815260040160405180910390fd5b600880546001600160a01b0319166001600160a01b0384161790555b6200021c838362000340565b90505b92915050565b81516000036200024857604051631ce6c16d60e01b815260040160405180910390fd5b6001600160e01b0319811615806200026957506001600160e01b0319808216145b15620002955760405163e8c0a25960e01b81526001600160e01b031982166004820152602401620000c7565b6001600160e01b0319811660009081526010602052604090205460ff1615620002de5760405163fb6b2a0d60e01b81526001600160e01b031982166004820152602401620000c7565b6001600160e01b0319811660008181526010602052604090819020805460ff19166001179055517f74e70808afaa5c2676329d083dea7412982d9f92f570e6e2f7117d0e406854939062000334908590620006a5565b60405180910390a25050565b60008281526006602090815260408083206001600160a01b038516845290915281205460ff16620003e95760008381526006602090815260408083206001600160a01b03861684529091529020805460ff19166001179055620003a03390565b6001600160a01b0316826001600160a01b0316847f2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d60405160405180910390a45060016200021f565b5060006200021f565b80516001600160a01b03811681146200040a57600080fd5b919050565b634e487b7160e01b600052604160045260246000fd5b60005b838110156200044257818101518382015260200162000428565b50506000910152565b600080600080608085870312156200046257600080fd5b6200046d85620003f2565b9350602085015165ffffffffffff811681146200048957600080fd5b92506200049960408601620003f2565b60608601519092506001600160401b0380821115620004b757600080fd5b818701915087601f830112620004cc57600080fd5b815181811115620004e157620004e16200040f565b604051601f8201601f19908116603f011681019083821181831017156200050c576200050c6200040f565b816040528281528a60208487010111156200052657600080fd5b6200053983602083016020880162000425565b979a9699509497505050505050565b600181811c908216806200055d57607f821691505b6020821081036200057e57634e487b7160e01b600052602260045260246000fd5b50919050565b601f821115620005d4576000816000526020600020601f850160051c81016020861015620005af5750805b601f850160051c820191505b81811015620005d057828155600101620005bb565b5050505b505050565b81516001600160401b03811115620005f557620005f56200040f565b6200060d8162000606845462000548565b8462000584565b602080601f8311600181146200064557600084156200062c5750858301515b600019600386901b1c1916600185901b178555620005d0565b600085815260208120601f198616915b82811015620006765788860151825594840194600190910190840162000655565b5085821015620006955787850151600019600388901b60f8161c191681555b5050505050600190811b01905550565b6020815260008251806020840152620006c681604085016020870162000425565b601f01601f19169190910160400192915050565b615c2680620006ea6000396000f3fe608060405234801561001057600080fd5b506004361061043e5760003560e01c806375ceb34111610236578063c15b34171161013b578063d547741f116100c3578063e985e9c511610087578063e985e9c514610a16578063eb04aca214610a29578063ebc29b4b14610a3c578063f729516914610a5c578063fb3cc6c214610a7757600080fd5b8063d547741f146109ac578063d602b9fd146109bf578063dca99a28146109c7578063e3684e39146109da578063e7402d2a146109ed57600080fd5b8063cc8463c81161010a578063cc8463c814610951578063cefc142914610959578063cf6eefb714610961578063d111515d1461098f578063d53913931461099757600080fd5b8063c15b3417146108f5578063c22240e214610908578063c7c02bf51461091b578063c87b56dd1461093e57600080fd5b806391d14854116101be578063a1eda53c1161018d578063a1eda53c14610897578063a217fddf146108be578063a22cb465146108c6578063a2309ff8146108d9578063b88d4fde146108e257600080fd5b806391d148541461085657806391d2232c146108695780639478eb061461087c57806395d89b411461088f57600080fd5b806384ef8ffc1161020557806384ef8ffc146107f4578063852e86ab146108055780638a49dc59146108185780638da5cb5b1461083b578063918ba32a1461084357600080fd5b806375ceb3411461079b57806378c7c8b4146107ae5780637e2366a6146107ce5780638406e8d2146107e157600080fd5b80632fd718ac1161034757806355f804b3116102cf578063666562201161029357806366656220146107345780636c0360eb146107475780636de17ce41461074f57806370a0823114610762578063758753be1461077557600080fd5b806355f804b3146106d55780635bdf886e146106e8578063634e93da146106fb5780636352211e1461070e578063649a5ec71461072157600080fd5b80633884178211610316578063388417821461067457806340c10f19146106895780634212ed551461069c57806342842e0e146106af57806348475928146106c257600080fd5b80632fd718ac1461061957806332cb6b0c1461062c57806333c41a901461063657806336568abe1461066157600080fd5b806319eb78c2116103ca5780631ff8cecc116103995780631ff8cecc146105aa57806323b872dd146105bd578063248a9ca3146105d05780632771ccf5146105f35780632f2ff15d1461060657600080fd5b806319eb78c2146105515780631a3eb71e146105645780631ac9a7d2146105775780631cfaf2191461059757600080fd5b8063081812fc11610411578063081812fc146104bd578063095ea7b3146104e85780630aa6220b146104fd5780630ef7cc8e14610505578063150b7a021461052557600080fd5b806301ffc9a714610443578063022d63fb1461046b578063037deea11461048757806306fdde03146104a8575b600080fd5b610456610451366004614955565b610a84565b60405190151581526020015b60405180910390f35b620697805b60405165ffffffffffff9091168152602001610462565b61049a6104953660046149ba565b610aca565b604051908152602001610462565b6104b0610daf565b6040516104629190614a7d565b6104d06104cb366004614a90565b610e41565b6040516001600160a01b039091168152602001610462565b6104fb6104f6366004614ac0565b610e6a565b005b6104fb610e79565b610518610513366004614a90565b610e8f565b6040516104629190614aea565b610538610533366004614be7565b6112b4565b6040516001600160e01b03199091168152602001610462565b6104fb61055f366004614c55565b6112ea565b610456610572366004614a90565b6113b7565b61058a610585366004614a90565b6113dc565b6040516104629190614cb0565b6104fb6105a5366004614a90565b611423565b6104fb6105b8366004614cd7565b61150c565b6104fb6105cb366004614d12565b611579565b61049a6105de366004614a90565b60009081526006602052604090206001015490565b61049a610601366004614a90565b6115fe565b6104fb610614366004614d4e565b611675565b6104fb610627366004614a90565b61169d565b61049a6201637781565b610456610644366004614a90565b6000908152600260205260409020546001600160a01b0316151590565b6104fb61066f366004614d4e565b611703565b61049a600080516020615b2c83398151915281565b6104fb610697366004614ac0565b6117aa565b6104fb6106aa366004614d7a565b6117d1565b6104fb6106bd366004614d12565b6118ea565b6104fb6106d0366004614da6565b611905565b6104fb6106e3366004614dc9565b6119cb565b6104fb6106f6366004614e0a565b611a90565b6104fb610709366004614e26565b611be7565b6104d061071c366004614a90565b611bfb565b6104fb61072f366004614e41565b611c06565b6104fb610742366004614e69565b611c1a565b6104b0611d07565b6104fb61075d366004614e9d565b611d95565b61049a610770366004614e26565b611db7565b61049a610783366004614ee3565b63ffffffff166000908152600b602052604090205490565b6104fb6107a9366004614f42565b611dff565b6107c16107bc366004614a90565b611e53565b6040516104629190614f94565b6104fb6107dc366004615019565b612051565b6104fb6107ef366004614e69565b6121f9565b6008546001600160a01b03166104d0565b610456610813366004614c55565b6122e7565b610456610826366004614a90565b60176020526000908152604090205460ff1681565b6104d0612319565b6104fb610851366004615043565b612332565b610456610864366004614d4e565b61235e565b6104fb610877366004614c55565b612389565b6104fb61088a366004614cd7565b6124b6565b6104b061256c565b61089f61257b565b6040805165ffffffffffff938416815292909116602083015201610462565b61049a600081565b6104fb6108d4366004615099565b6125cf565b61049a60125481565b6104fb6108f03660046150e0565b6125da565b6104b0610903366004614a90565b6125f1565b6104fb610916366004614e69565b612764565b610456610929366004614a90565b60009081526016602052604090205460ff1690565b6104b061094c366004614a90565b6128a2565b610470612932565b6104fb612991565b6109696129d1565b604080516001600160a01b03909316835265ffffffffffff909116602083015201610462565b6104fb6129f2565b61049a600080516020615b8c83398151915281565b6104fb6109ba366004614d4e565b612a43565b6104fb612a6b565b6104fb6109d53660046151bb565b612a7e565b6104b06109e8366004614a90565b612b11565b61058a6109fb366004614ee3565b63ffffffff166000908152600f602052604090205460ff1690565b610456610a24366004615226565b612b26565b6104fb610a37366004615242565b612b54565b610a4f610a4a366004614a90565b612b69565b6040516104629190615260565b600a546040516001600160f81b039091168152602001610462565b6014546104569060ff1681565b60006001600160e01b03198216632483248360e11b1480610ab557506001600160e01b0319821663584e4d6f60e11b145b80610ac45750610ac482612c48565b92915050565b600081610aea57604051632057875960e21b815260040160405180910390fd5b6009546001600160401b0311610b22576009546040516310c96e2960e01b8152600401610b1991815260200190565b60405180910390fd5b600960008154610b31906152ae565b9182905550600a8054919250600191600090610b579084906001600160f81b03166152c7565b92506101000a8154816001600160f81b0302191690836001600160f81b031602179055506040518060a00160405280826001600160401b0316815260200187878080601f0160208091040260200160405190810160405280939291908181526020018383808284376000920191909152505050908252506020016001815260200185858080601f01602080910402602001604051908101604052809392919081815260200183838082843760009201829052509385525050506020918201819052838152600d8252604090208251815467ffffffffffffffff19166001600160401b03909116178155908201516001820190610c53908261536a565b50604082015160028201805460ff191660018381811115610c7657610c76614c8a565b021790555060608201516003820190610c8f908261536a565b50608091909101516004909101805463ffffffff191663ffffffff9092169190911790556000818152600e6020908152604080832080546001818101835591855283852001869055848452600c835281842084805280845282852033808752908552838620805460ff199081168517909155600080516020615bac83398151915287528286528487208288528087528588208054831686179055600080516020615b0c833981519152808952848852868920848a52808952878a20805490941687179093559085018890558752919094520192909255905182907f348135f88aa8ce4c1407d6793b8f20ed93e7fe49d79fb5d8874cf8b7ce4c6b7890610d9e908a908a908a908a908a90615452565b60405180910390a395945050505050565b606060008054610dbe906152ee565b80601f0160208091040260200160405190810160405280929190818152602001828054610dea906152ee565b8015610e375780601f10610e0c57610100808354040283529160200191610e37565b820191906000526020600020905b815481529060010190602001808311610e1a57829003601f168201915b5050505050905090565b6000610e4c82612c6d565b506000828152600460205260409020546001600160a01b0316610ac4565b610e75828233612ca6565b5050565b6000610e8481612cb3565b610e8c612cbd565b50565b610ec16040518060a0016040528060608152602001606081526020016060815260200160608152602001606081525090565b610eca826113dc565b5060008281526015602052604090819020815160a08101909252805482908290610ef3906152ee565b80601f0160208091040260200160405190810160405280929190818152602001828054610f1f906152ee565b8015610f6c5780601f10610f4157610100808354040283529160200191610f6c565b820191906000526020600020905b815481529060010190602001808311610f4f57829003601f168201915b50505050508152602001600182018054610f85906152ee565b80601f0160208091040260200160405190810160405280929190818152602001828054610fb1906152ee565b8015610ffe5780601f10610fd357610100808354040283529160200191610ffe565b820191906000526020600020905b815481529060010190602001808311610fe157829003601f168201915b50505050508152602001600282018054611017906152ee565b80601f0160208091040260200160405190810160405280929190818152602001828054611043906152ee565b80156110905780601f1061106557610100808354040283529160200191611090565b820191906000526020600020905b81548152906001019060200180831161107357829003601f168201915b505050505081526020016003820180546110a9906152ee565b80601f01602080910402602001604051908101604052809291908181526020018280546110d5906152ee565b80156111225780601f106110f757610100808354040283529160200191611122565b820191906000526020600020905b81548152906001019060200180831161110557829003601f168201915b5050505050815260200160048201805480602002602001604051908101604052809291908181526020016000905b828210156112a65783829060005260206000209060020201604051806040016040529081600082018054611183906152ee565b80601f01602080910402602001604051908101604052809291908181526020018280546111af906152ee565b80156111fc5780601f106111d1576101008083540402835291602001916111fc565b820191906000526020600020905b8154815290600101906020018083116111df57829003601f168201915b50505050508152602001600182018054611215906152ee565b80601f0160208091040260200160405190810160405280929190818152602001828054611241906152ee565b801561128e5780601f106112635761010080835404028352916020019161128e565b820191906000526020600020905b81548152906001019060200180831161127157829003601f168201915b50505050508152505081526020019060010190611150565b505050915250909392505050565b60003330146112d85760405163ac35c5c360e01b8152336004820152602401610b19565b50630a85bd0160e11b95945050505050565b8215806112f8575060095483115b15611319576040516310c96e2960e01b815260048101849052602401610b19565b6000838152600c60209081526040808320858452909152902060018082015490810161136257604051630b251bfb60e01b81526004810186905260248101859052604401610b19565b600081156113705781611373565b60005b90506113808682336122e7565b6113a35785813360405163387751e760e11b8152600401610b199392919061548c565b6113af86868633612cca565b505050505050565b6000806113c383612d63565b60038111156113d4576113d4614c8a565b141592915050565b60006113e782612d63565b905060008160038111156113fd576113fd614c8a565b0361141e576040516353abab0f60e01b815260048101839052602401610b19565b919050565b600080516020615b2c83398151915261143b81612cb3565b61144482612dce565b60008281526015602052604081209061145d82826148a4565b61146b6001830160006148a4565b6114796002830160006148a4565b6114876003830160006148a4565b6114956004830160006148de565b5050600082815260166020526040808220805460ff191690555183917f043282acb0221e6f17ff7e7e56f271a3c5550143829948a198bc6025fa1e7b8891a26040518281527ff8e1a15aba9398e019f0b49df1a4fde98ee17ae345cb5f6b5e2c27f5033e8ce7906020015b60405180910390a15050565b3360008181527f7e9029b3364b5f2440e5875dde99960898710961c43a43cef47cd5e2d571f36f602052604090205463457a824f60e01b919060ff1661156957818160405163635440b160e11b8152600401610b199291906154ab565b6115738484612e2f565b50505050565b6001600160a01b0382166115a357604051633250574960e11b815260006004820152602401610b19565b60006115b0838333612ee2565b9050836001600160a01b0316816001600160a01b031614611573576040516364283d7b60e01b81526001600160a01b0380861660048301526024820184905282166044820152606401610b19565b60008180158061160f575060095481115b1561163057604051632f55709960e01b815260048101829052602401610b19565b6000838152600e602052604090208054156116685780600081548110611658576116586154ce565b906000526020600020015461166b565b60005b9250505b50919050565b8161169357604051631fe1e13d60e11b815260040160405180910390fd5b610e758282612fdb565b600080516020615b2c8339815191526116b581612cb3565b6116be826113dc565b50600082815260176020526040808220805460ff191660011790555183917ffd3328f5b1f143592b09179d213175ff381c5530dde9fadb207ecf55aa984ace91a25050565b8115801561171e57506008546001600160a01b038281169116145b156117a05760008061172e6129d1565b90925090506001600160a01b038216151580611750575065ffffffffffff8116155b8061176357504265ffffffffffff821610155b1561178b576040516319ca5ebb60e01b815265ffffffffffff82166004820152602401610b19565b50506007805465ffffffffffff60a01b191690555b610e758282613000565b600080516020615b8c8339815191526117c281612cb3565b6117cc8383613033565b505050565b828015806117e0575060095481115b1561180157604051632f55709960e01b815260048101829052602401610b19565b8361180e816000336122e7565b61183257604051636a2ec10960e01b8152610b19908290600090339060040161548c565b8361185a57604051630b251bfb60e01b81526004810186905260248101859052604401610b19565b6000858152600c602090815260408083208784529091529020600180820154016118a157604051630b251bfb60e01b81526004810187905260248101869052604401610b19565b600181018490556040513381528490869088907f43742a101bac9bccb292ef33a868fd0e7744471bd7bc8a5729c40ebfd66810ff906020015b60405180910390a4505050505050565b6117cc838383604051806020016040528060008152506125da565b81801580611914575060095481115b1561193557604051632f55709960e01b815260048101829052602401610b19565b82611942816000336122e7565b61196657604051636a2ec10960e01b8152610b19908290600090339060040161548c565b6000848152600d6020908152604091829020600401805463ffffffff191663ffffffff87169081179091559151918252339186917ff01c788a310d04c6e2454cc1004082cda75fe6fb8cecf3fbc35a9a5d6714d0ca910160405180910390a350505050565b600080516020615b2c8339815191526119e381612cb3565b60145460ff1615611a075760405163b087bbf360e01b815260040160405180910390fd5b6013611a148385836154e4565b507f6741b2fc379fad678116fe3d4d4b9a1a184ab53ba36b86ad0fa66340b1ab41ad8383604051611a469291906155a3565b60405180910390a160408051600181526201637760208201527f6bd5c950a8d8df17f772f5af37cb3655737899cbf903264b9795592da439661c91015b60405180910390a1505050565b801580611a9e575060095481115b15611abf576040516310c96e2960e01b815260048101829052602401610b19565b611ad881600080516020615b0c833981519152336122e7565b611b095780600080516020615b0c8339815191523360405163387751e760e11b8152600401610b199392919061548c565b63ffffffff82166000908152600b60205260409020548015611b4d57604051630d751d7960e31b815263ffffffff8416600482015260248101829052604401610b19565b33611b5d63ffffffff851661308d565b6001600160a01b031614611b92576040516312068bd960e01b815263ffffffff84166004820152336024820152604401610b19565b63ffffffff83166000818152600b6020526040808220859055513392859290917fb5d30d04255256acbc34ff0ce813ae8166470090721bd03779a0581cfa626c379190a46117cc33308563ffffffff16613098565b6000611bf281612cb3565b610e75826130a3565b6000610ac482612c6d565b6000611c1181612cb3565b610e758261310f565b81801580611c29575060095481115b15611c4a57604051632f55709960e01b815260048101829052602401610b19565b82611c57816000336122e7565b611c7b57604051636a2ec10960e01b8152610b19908290600090339060040161548c565b6000848152600c60209081526040808320868452909152902060018082015401611cc15760405162f0830560e31b81526004810186905260248101859052604401610b19565b600181018054600283015560001990556040513390859087907f32022fa3904ee6d4641532bbf3e041ffe32346f5c071417eaf04ae2c18bcfe2490600090a45050505050565b60138054611d14906152ee565b80601f0160208091040260200160405190810160405280929190818152602001828054611d40906152ee565b8015611d8d5780601f10611d6257610100808354040283529160200191611d8d565b820191906000526020600020905b815481529060010190602001808311611d7057829003601f168201915b505050505081565b600080516020615b2c833981519152611dad81612cb3565b6117cc8383613178565b60006001600160a01b038216611de3576040516322718ad960e21b815260006004820152602401610b19565b506001600160a01b031660009081526003602052604090205490565b600080516020615b8c833981519152611e1781612cb3565b60005b82811015611e4c57611e4485858584818110611e3857611e386154ce565b90506020020135613033565b600101611e1a565b5050505050565b611e856040805160a0810182526000808252606060208301529091820190815260606020820152600060409091015290565b81801580611e94575060095481115b15611eb557604051632f55709960e01b815260048101829052602401610b19565b6000838152600d6020908152604091829020825160a0810190935280546001600160401b031683526001810180549192840191611ef1906152ee565b80601f0160208091040260200160405190810160405280929190818152602001828054611f1d906152ee565b8015611f6a5780601f10611f3f57610100808354040283529160200191611f6a565b820191906000526020600020905b815481529060010190602001808311611f4d57829003601f168201915b5050509183525050600282015460209091019060ff166001811115611f9157611f91614c8a565b6001811115611fa257611fa2614c8a565b8152602001600382018054611fb6906152ee565b80601f0160208091040260200160405190810160405280929190818152602001828054611fe2906152ee565b801561202f5780601f106120045761010080835404028352916020019161202f565b820191906000526020600020905b81548152906001019060200180831161201257829003601f168201915b50505091835250506004919091015463ffffffff166020909101529392505050565b63ffffffff82166000908152600b602052604081205483918190036120915760405163418c05d760e11b815263ffffffff83166004820152602401610b19565b61209d816000336122e7565b1580156120c057506120be81600080516020615bac833981519152336122e7565b155b80156120e257506120e081600080516020615b0c833981519152336122e7565b155b1561210757604051636a2ec10960e01b8152610b19908290600090339060040161548c565b6001600160a01b03831661212e576040516313b4a41560e31b815260040160405180910390fd5b63ffffffff84166000908152600b6020908152604080832054600f9092529091205460ff16600181600381111561216757612167614c8a565b14612189578581604051637d6bc46b60e11b8152600401610b199291906155b7565b63ffffffff86166000818152600b60209081526040808320839055600f909152808220805460ff19169055516001600160a01b03881692859290917fdcfd0c5a905809801119c6e6ac724b029d74cbe8b1265e5a5af5dab3feee17f79190a46113af30868863ffffffff16613098565b81801580612208575060095481115b1561222957604051632f55709960e01b815260048101829052602401610b19565b82612236816000336122e7565b61225a57604051636a2ec10960e01b8152610b19908290600090339060040161548c565b6000848152600c6020908152604080832086845290915290206001810154600019146122a35760405163b0fadbf560e01b81526004810186905260248101859052604401610b19565b60028101805460018301556000908190556040513391869188917fdb34eae716ee0fb72cbe7812fd3cf5f76fa03cd998d58ac3237c1e483171ae5b91a45050505050565b6000928352600c602090815260408085209385529281528284206001600160a01b039290921684525290205460ff1690565b600061232d6008546001600160a01b031690565b905090565b600080516020615b8c83398151915261234a81612cb3565b6123548484613033565b6115738383613178565b60009182526006602090815260408084206001600160a01b0393909316845291905290205460ff1690565b821580612397575060095483115b156123b8576040516310c96e2960e01b815260048101849052602401610b19565b6000838152600c60209081526040808320858452909152902060018082015490810161240157604051630b251bfb60e01b81526004810186905260248101859052604401610b19565b6000811561240f5781612412565b60005b905061241f8682336122e7565b6124425785813360405163387751e760e11b8152600401610b199392919061548c565b6001600160a01b03841660009081526020849052604090205460ff16156113af576001600160a01b03841660008181526020858152604091829020805460ff191690559051338152879189917f5ec7f1c04aca4288b6c9dc916fa87ed1f6a2ac2e31bcdd0ba0eca7486abda43491016118da565b63ffffffff82166000908152600b602052604081205483918190036124f65760405163418c05d760e11b815263ffffffff83166004820152602401610b19565b612502816000336122e7565b158015612525575061252381600080516020615bac833981519152336122e7565b155b8015612547575061254581600080516020615b0c833981519152336122e7565b155b1561156957604051636a2ec10960e01b8152610b19908290600090339060040161548c565b606060018054610dbe906152ee565b600854600090600160d01b900465ffffffffffff1680151580156125a757504265ffffffffffff821610155b6125b3576000806125c7565b600854600160a01b900465ffffffffffff16815b915091509091565b610e753383836133d9565b6125e5848484611579565b61157384848484613478565b606060006125fe836113dc565b90506000600182600381111561261657612616614c8a565b1461264257600282600381111561262f5761262f614c8a565b1461263b576005612645565b6003612645565b60025b60ff16905060006126558561359a565b90506000826001600160401b03811115612671576126716150ca565b6040519080825280601f01601f19166020018201604052801561269b576020820181803683370190505b50905060008251846126ad91906155da565b905060005b818110156126f057600360fc1b8382815181106126d1576126d16154ce565b60200101906001600160f81b031916908160001a9053506001016126b2565b5060005b83518110156127585783818151811061270f5761270f6154ce565b01602001516001600160f81b0319168361272983856155ed565b81518110612739576127396154ce565b60200101906001600160f81b031916908160001a9053506001016126f4565b50909695505050505050565b81801580612773575060095481115b1561279457604051632f55709960e01b815260048101829052602401610b19565b826127a1816000336122e7565b6127c557604051636a2ec10960e01b8152610b19908290600090339060040161548c565b826127ed576040516331c4c79360e21b81526004810185905260248101849052604401610b19565b6000848152600e60205260408120805490915b81811015612856578583828154811061281b5761281b6154ce565b90600052602060002001540361284e5760405163a56a26ef60e01b81526004810188905260248101879052604401610b19565b600101612800565b5081546001810183556000838152602081209091018690556040513391879189917f6a609b983356435edbf5f72ff3239970c0b88d9299c32464d5a36e78dad6aefa91a4505050505050565b60606128ad82612c6d565b5060008281526016602052604090205460ff161580156128da5750601380546128d5906152ee565b151590505b156129115760136128ea836125f1565b6040516020016128fb929190615600565b6040516020818303038152906040529050919050565b61292261291d8361362c565b6139cb565b6040516020016128fb9190615687565b600854600090600160d01b900465ffffffffffff16801515801561295d57504265ffffffffffff8216105b61297857600754600160d01b900465ffffffffffff1661298b565b600854600160a01b900465ffffffffffff165b91505090565b600061299b6129d1565b509050336001600160a01b038216146129c957604051636116401160e11b8152336004820152602401610b19565b610e8c613b2a565b6007546001600160a01b03811691600160a01b90910465ffffffffffff1690565b600080516020615b2c833981519152612a0a81612cb3565b6014805460ff191660011790556040517feef043febddf4e1d1cf1f72ff1407b84e036e805aa0934418cb82095da8d716490600090a150565b81612a6157604051631fe1e13d60e11b815260040160405180910390fd5b610e758282613bc3565b6000612a7681612cb3565b610e8c613be8565b600080516020615b2c833981519152612a9681612cb3565b838214612ab9576040516001621398b960e31b0319815260040160405180910390fd5b60005b848110156113af57612b09868683818110612ad957612ad96154ce565b90506020020135858584818110612af257612af26154ce565b9050602002810190612b0491906156cc565b613178565b600101612abc565b6060612b1c826113dc565b50610ac48261362c565b6001600160a01b03918216600090815260056020908152604080832093909416825291909152205460ff1690565b6000612b5f81612cb3565b6117cc8383613bf3565b606081801580612b7a575060095481115b15612b9b57604051632f55709960e01b815260048101829052602401610b19565b82612bb581600080516020615bac833981519152336122e7565b612be65780600080516020615bac83398151915233604051636a2ec10960e01b8152600401610b199392919061548c565b6000848152600e602090815260409182902080548351818402810184019094528084529091830182828015612c3a57602002820191906000526020600020905b815481526020019060010190808311612c26575b505050505092505050919050565b60006001600160e01b031982166318a4c3c360e11b1480610ac45750610ac482613cf8565b6000818152600260205260408120546001600160a01b031680610ac457604051637e27328960e01b815260048101849052602401610b19565b6117cc8383836001613d1d565b610e8c8133613e23565b612cc8600080613e5c565b565b6000848152600c6020908152604080832086845282528083206001600160a01b0386168452918290529091205460ff16611e4c576001600160a01b0383811660008181526020848152604091829020805460ff19166001179055905192851683529091869188917f85380349b6a7787969a141ed1c18a0e7ab27da2a0ba531f10c41f02b8823ab09910160405180910390a45050505050565b600060018210158015612d77575060638211155b15612d8457506001919050565b60648210158015612d9757506103e78211155b15612da457506002919050565b6127108210158015612db957506201869f8211155b15612dc657506003919050565b506000919050565b612dd7816113dc565b5060145460ff1615612dfc5760405163b087bbf360e01b815260040160405180910390fd5b60008181526017602052604090205460ff1615610e8c57604051630c823b0160e31b815260048101829052602401610b19565b6000816003811115612e4357612e43614c8a565b03612e6957604051637b27775160e01b815263ffffffff83166004820152602401610b19565b63ffffffff82166000908152600f60205260409020805482919060ff19166001836003811115612e9b57612e9b614c8a565b02179055508163ffffffff167f0632b7fb573a4c200d7d040bcd746144e776feea5d07336d1a3a1402b229057a82604051612ed69190614cb0565b60405180910390a25050565b6000828152600260205260408120546001600160a01b0390811690831615612f0f57612f0f818486613f1c565b6001600160a01b03811615612f4d57612f2c600085600080613d1d565b6001600160a01b038116600090815260036020526040902080546000190190555b6001600160a01b03851615612f7c576001600160a01b0385166000908152600360205260409020805460010190555b60008481526002602052604080822080546001600160a01b0319166001600160a01b0389811691821790925591518793918516917fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef91a4949350505050565b600082815260066020526040902060010154612ff681612cb3565b6115738383613f80565b6001600160a01b03811633146130295760405163334bd91960e11b815260040160405180910390fd5b6117cc8282613fef565b61303c816113dc565b506000818152600260205260409020546001600160a01b031615613076576040516331e6b83f60e01b815260048101829052602401610b19565b613080828261402c565b5050601280546001019055565b6000610ac482611bfb565b6117cc838383614091565b60006130ad612932565b6130b642614141565b6130c091906156ec565b90506130cc8282614178565b60405165ffffffffffff821681526001600160a01b038316907f3377dc44241e779dd06afab5b788a35ca5f3b778836e2990bdb26a2a4b2e5ed690602001612ed6565b600061311a826141f7565b61312342614141565b61312d91906156ec565b90506131398282613e5c565b6040805165ffffffffffff8085168252831660208201527ff1038c18cf84a56e432fdbfaf746924b7ea511dfe03a6506a0ceba4888788d9b9101611500565b61318182612dce565b6000828152601560205260409020613199828061570b565b82916131a69190836154e4565b506131b4602083018361570b565b60018301916131c49190836154e4565b506131d2604083018361570b565b60028301916131e29190836154e4565b506131f0606083018361570b565b60038301916132009190836154e4565b5061320f6004820160006148de565b60005b61321f6080840184615751565b9050811015613368578160040160405180604001604052808580608001906132479190615751565b85818110613257576132576154ce565b9050602002810190613269919061579a565b613273908061570b565b8080601f0160208091040260200160405190810160405280939291908181526020018383808284376000920191909152505050908252506020016132ba6080870187615751565b858181106132ca576132ca6154ce565b90506020028101906132dc919061579a565b6132ea90602081019061570b565b8080601f0160208091040260200160405190810160405280939291908181526020018383808284376000920182905250939094525050835460018101855593815260209020825192936002020191829150613345908261536a565b506020820151600182019061335a908261536a565b505050806001019050613212565b50600083815260166020526040808220805460ff191660011790555184917f043282acb0221e6f17ff7e7e56f271a3c5550143829948a198bc6025fa1e7b8891a26040518381527ff8e1a15aba9398e019f0b49df1a4fde98ee17ae345cb5f6b5e2c27f5033e8ce790602001611a83565b6001600160a01b03821661340b57604051630b61174360e31b81526001600160a01b0383166004820152602401610b19565b6001600160a01b03838116600081815260056020908152604080832094871680845294825291829020805460ff191686151590811790915591519182527f17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c31910160405180910390a3505050565b6001600160a01b0383163b1561157357604051630a85bd0160e11b81526001600160a01b0384169063150b7a02906134ba9033908890879087906004016157b0565b6020604051808303816000875af19250505080156134f5575060408051601f3d908101601f191682019092526134f2918101906157ed565b60015b61355e573d808015613523576040519150601f19603f3d011682016040523d82523d6000602084013e613528565b606091505b50805160000361355657604051633250574960e11b81526001600160a01b0385166004820152602401610b19565b805181602001fd5b6001600160e01b03198116630a85bd0160e11b14611e4c57604051633250574960e11b81526001600160a01b0385166004820152602401610b19565b606060006135a78361423f565b60010190506000816001600160401b038111156135c6576135c66150ca565b6040519080825280601f01601f1916602001820160405280156135f0576020820181803683370190505b5090508181016020015b600019016f181899199a1a9b1b9c1cb0b131b232b360811b600a86061a8153600a85049450846135fa57509392505050565b60606000613639836113dc565b90506000613646846125f1565b6000858152601560205260408120805492935091613727908390613669906152ee565b90506000036136975783604051602001613683919061580a565b604051602081830303815290604052614317565b825483906136a4906152ee565b80601f01602080910402602001604051908101604052809291908181526020018280546136d0906152ee565b801561371d5780601f106136f25761010080835404028352916020019161371d565b820191906000526020600020905b81548152906001019060200180831161370057829003601f168201915b5050505050614317565b61376f836001018054613739906152ee565b905060000361376057604051806060016040528060258152602001615bcc60259139614317565b8360010180546136a4906152ee565b604051602001613780929190615845565b60405160208183030381529060405290508160020180546137a0906152ee565b1590506137dd57806137ba8360020180546136a4906152ee565b6040516020016137cb9291906158b5565b60405160208183030381529060405290505b8160030180546137ec906152ee565b15905061382957806138068360030180546136a4906152ee565b604051602001613817929190615908565b60405160208183030381529060405290505b6000600185600381111561383f5761383f614c8a565b1461389b57600285600381111561385857613858614c8a565b1461387c57604051806040016040528060018152602001602160f91b8152506138b6565b604051806040016040528060018152602001604160f81b8152506138b6565b604051806040016040528060018152602001605360f81b8152505b905081816138c4865161359a565b6040516020016138d693929190615959565b60408051601f19818403018152919052600484015490925060005b8181101561399d576000856004018281548110613910576139106154ce565b906000526020600020906002020190508160001461394b578460405160200161393991906159f6565b60405160208183030381529060405294505b8461395e8260000180546136a4906152ee565b6139708360010180546136a4906152ee565b60405160200161398293929190615a1b565b60408051601f198184030181529190529450506001016138f1565b50826040516020016139af9190615a8c565b6040516020818303038152906040529650505050505050919050565b606081516000036139ea57505060408051602081019091526000815290565b6000604051806060016040528060408152602001615b4c6040913990506000600384516002613a1991906155ed565b613a239190615ab3565b613a2e906004615ad5565b6001600160401b03811115613a4557613a456150ca565b6040519080825280601f01601f191660200182016040528015613a6f576020820181803683370190505b50905060018201602082018586518701602081018051600082525b82841015613ae5576003840193508351603f8160121c168701518653600186019550603f81600c1c168701518653600186019550603f8160061c168701518653600186019550603f8116870151865350600185019450613a8a565b9052505085516003900660018114613b045760028114613b1757613b1f565b603d6001830353603d6002830353613b1f565b603d60018303535b509195945050505050565b600080613b356129d1565b91509150613b4a8165ffffffffffff16151590565b1580613b5e57504265ffffffffffff821610155b15613b86576040516319ca5ebb60e01b815265ffffffffffff82166004820152602401610b19565b613ba26000613b9d6008546001600160a01b031690565b613fef565b50613bae600083613f80565b5050600780546001600160d01b031916905550565b600082815260066020526040902060010154613bde81612cb3565b6115738383613fef565b612cc8600080614178565b6001600160a01b038116613c1a57604051630de75ebb60e41b815260040160405180910390fd5b6001600160e01b0319821660009081526010602052604090205460ff16613c6057604051631c3b5ba360e31b81526001600160e01b031983166004820152602401610b19565b613c736001600160a01b038216836145fe565b613c945781816040516369d68c7360e01b8152600401610b199291906154ab565b6001600160e01b0319821660008181526011602090815260408083206001600160a01b0386168085529252808320805460ff19166001179055519092917f5f696a96225b3473fae034665456d136492127698c991a5f1172f17bedd4124d91a35050565b60006001600160e01b03198216637965db0b60e01b1480610ac45750610ac48261461a565b8080613d3157506001600160a01b03821615155b15613df3576000613d4184612c6d565b90506001600160a01b03831615801590613d6d5750826001600160a01b0316816001600160a01b031614155b8015613d805750613d7e8184612b26565b155b15613da95760405163a9fbf51f60e01b81526001600160a01b0384166004820152602401610b19565b8115613df15783856001600160a01b0316826001600160a01b03167f8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b92560405160405180910390a45b505b5050600090815260046020526040902080546001600160a01b0319166001600160a01b0392909216919091179055565b613e2d828261235e565b610e755760405163e2517d3f60e01b81526001600160a01b038216600482015260248101839052604401610b19565b600854600160d01b900465ffffffffffff168015613edf574265ffffffffffff82161015613eb557600854600780546001600160d01b0316600160a01b90920465ffffffffffff16600160d01b02919091179055613edf565b6040517f2b1fa2edafe6f7b9e97c1a9e0c3660e645beb2dcaa2d45bdbf9beaf5472e1ec590600090a15b50600880546001600160a01b0316600160a01b65ffffffffffff948516026001600160d01b031617600160d01b9290931691909102919091179055565b613f2783838361466a565b6117cc576001600160a01b038316613f5557604051637e27328960e01b815260048101829052602401610b19565b60405163177e802f60e01b81526001600160a01b038316600482015260248101829052604401610b19565b600082613fde576000613f9b6008546001600160a01b031690565b6001600160a01b031614613fc257604051631fe1e13d60e11b815260040160405180910390fd5b600880546001600160a01b0319166001600160a01b0384161790555b613fe883836146d0565b9392505050565b60008215801561400c57506008546001600160a01b038381169116145b1561402257600880546001600160a01b03191690555b613fe88383614764565b6001600160a01b03821661405657604051633250574960e11b815260006004820152602401610b19565b600061406483836000612ee2565b90506001600160a01b038116156117cc576040516339e3563760e11b815260006004820152602401610b19565b6001600160a01b0382166140bb57604051633250574960e11b815260006004820152602401610b19565b60006140c983836000612ee2565b90506001600160a01b0381166140f557604051637e27328960e01b815260048101839052602401610b19565b836001600160a01b0316816001600160a01b031614611573576040516364283d7b60e01b81526001600160a01b0380861660048301526024820184905282166044820152606401610b19565b600065ffffffffffff821115614174576040516306dfcc6560e41b81526030600482015260248101839052604401610b19565b5090565b60006141826129d1565b6007805465ffffffffffff8616600160a01b026001600160d01b03199091166001600160a01b0388161717905591506141c490508165ffffffffffff16151590565b156117cc576040517f8886ebfc4259abdbc16601dd8fb5678e54878f47b3c34836cfc51154a960510990600090a1505050565b600080614202612932565b90508065ffffffffffff168365ffffffffffff161161422a576142258382615aec565b613fe8565b613fe865ffffffffffff8416620697806147d1565b60008072184f03e93ff9f4daa797ed6e38ed64bf6a1f0160401b831061427e5772184f03e93ff9f4daa797ed6e38ed64bf6a1f0160401b830492506040015b6d04ee2d6d415b85acef810000000083106142aa576d04ee2d6d415b85acef8100000000830492506020015b662386f26fc1000083106142c857662386f26fc10000830492506010015b6305f5e10083106142e0576305f5e100830492506008015b61271083106142f457612710830492506004015b60648310614306576064830492506002015b600a8310610ac45760010192915050565b8051606090829060009061432c906006615ad5565b6001600160401b03811115614343576143436150ca565b6040519080825280601f01601f19166020018201604052801561436d576020820181803683370190505b50905060006f181899199a1a9b1b9c1cb0b131b232b360811b815b84518110156145f35760008582815181106143a5576143a56154ce565b01602001516001600160f81b0319169050601160f91b8114806143d55750601760fa1b6001600160f81b03198216145b1561444d57601760fa1b85856143ea816152ae565b9650815181106143fc576143fc6154ce565b60200101906001600160f81b031916908160001a90535080858561441f816152ae565b965081518110614431576144316154ce565b60200101906001600160f81b031916908160001a9053506145ea565b602060f882901c10156145b457601760fa1b858561446a816152ae565b96508151811061447c5761447c6154ce565b60200101906001600160f81b031916908160001a905350607560f81b85856144a3816152ae565b9650815181106144b5576144b56154ce565b60200101906001600160f81b031916908160001a905350600360fc1b85856144dc816152ae565b9650815181106144ee576144ee6154ce565b60200101906001600160f81b031916908160001a905350600360fc1b8585614515816152ae565b965081518110614527576145276154ce565b60200101906001600160f81b031916908160001a9053508260fc82901c60108110614554576145546154ce565b1a60f81b8585614563816152ae565b965081518110614575576145756154ce565b60200101906001600160f81b031916908160001a90535082600f60f883901c16601081106145a5576145a56154ce565b1a60f81b858561441f816152ae565b8085856145c0816152ae565b9650815181106145d2576145d26154ce565b60200101906001600160f81b031916908160001a9053505b50600101614388565b505081529392505050565b6000614609836147e7565b8015613fe85750613fe8838361481a565b60006001600160e01b031982166380ac58cd60e01b148061464b57506001600160e01b03198216635b5e139f60e01b145b80610ac457506301ffc9a760e01b6001600160e01b0319831614610ac4565b60006001600160a01b038316158015906146c85750826001600160a01b0316846001600160a01b031614806146a457506146a48484612b26565b806146c857506000828152600460205260409020546001600160a01b038481169116145b949350505050565b60006146dc838361235e565b61475c5760008381526006602090815260408083206001600160a01b03861684529091529020805460ff191660011790556147143390565b6001600160a01b0316826001600160a01b0316847f2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d60405160405180910390a4506001610ac4565b506000610ac4565b6000614770838361235e565b1561475c5760008381526006602090815260408083206001600160a01b0386168085529252808320805460ff1916905551339286917ff6391f5c32d9c69d2a47ea670b442974b53935d1edc7fd64eb21e047a839171b9190a4506001610ac4565b60008183106147e05781613fe8565b5090919050565b60006147fa826301ffc9a760e01b61481a565b8015610ac45750614813826001600160e01b031961481a565b1592915050565b6040516001600160e01b031982166024820152600090819060440160408051601f19818403018152919052602080820180516001600160e01b03166301ffc9a760e01b178152825192935060009283928392909183918a617530fa92503d9150600051905082801561488d575060208210155b80156148995750600081115b979650505050505050565b5080546148b0906152ee565b6000825580601f106148c0575050565b601f016020900490600052602060002090810190610e8c91906148ff565b5080546000825560020290600052602060002090810190610e8c9190614914565b5b808211156141745760008155600101614900565b8082111561417457600061492882826148a4565b6149366001830160006148a4565b50600201614914565b6001600160e01b031981168114610e8c57600080fd5b60006020828403121561496757600080fd5b8135613fe88161493f565b60008083601f84011261498457600080fd5b5081356001600160401b0381111561499b57600080fd5b6020830191508360208285010111156149b357600080fd5b9250929050565b6000806000806000606086880312156149d257600080fd5b85356001600160401b03808211156149e957600080fd5b6149f589838a01614972565b90975095506020880135915080821115614a0e57600080fd5b50614a1b88828901614972565b96999598509660400135949350505050565b60005b83811015614a48578181015183820152602001614a30565b50506000910152565b60008151808452614a69816020860160208601614a2d565b601f01601f19169290920160200192915050565b602081526000613fe86020830184614a51565b600060208284031215614aa257600080fd5b5035919050565b80356001600160a01b038116811461141e57600080fd5b60008060408385031215614ad357600080fd5b614adc83614aa9565b946020939093013593505050565b60006020808352835160a082850152614b0660c0850182614a51565b905081850151601f19604081878503016040880152614b258484614a51565b93506040880151925081878503016060880152614b428484614a51565b93506060880151925081878503016080880152614b5f8484614a51565b6080890151888203840160a08a015280518083529195508601935085850190600581901b8601870160005b82811015614bd8578588830301845286518051868452614bac87850182614a51565b918b0151848303858d0152919050614bc48183614a51565b988b0198958b019593505050600101614b8a565b509a9950505050505050505050565b600080600080600060808688031215614bff57600080fd5b614c0886614aa9565b9450614c1660208701614aa9565b93506040860135925060608601356001600160401b03811115614c3857600080fd5b614c4488828901614972565b969995985093965092949392505050565b600080600060608486031215614c6a57600080fd5b8335925060208401359150614c8160408501614aa9565b90509250925092565b634e487b7160e01b600052602160045260246000fd5b60048110610e8c57610e8c614c8a565b60208101614cbd83614ca0565b91905290565b803563ffffffff8116811461141e57600080fd5b60008060408385031215614cea57600080fd5b614cf383614cc3565b9150602083013560048110614d0757600080fd5b809150509250929050565b600080600060608486031215614d2757600080fd5b614d3084614aa9565b9250614d3e60208501614aa9565b9150604084013590509250925092565b60008060408385031215614d6157600080fd5b82359150614d7160208401614aa9565b90509250929050565b600080600060608486031215614d8f57600080fd5b505081359360208301359350604090920135919050565b60008060408385031215614db957600080fd5b82359150614d7160208401614cc3565b60008060208385031215614ddc57600080fd5b82356001600160401b03811115614df257600080fd5b614dfe85828601614972565b90969095509350505050565b60008060408385031215614e1d57600080fd5b614adc83614cc3565b600060208284031215614e3857600080fd5b613fe882614aa9565b600060208284031215614e5357600080fd5b813565ffffffffffff81168114613fe857600080fd5b60008060408385031215614e7c57600080fd5b50508035926020909101359150565b600060a0828403121561166f57600080fd5b60008060408385031215614eb057600080fd5b8235915060208301356001600160401b03811115614ecd57600080fd5b614ed985828601614e8b565b9150509250929050565b600060208284031215614ef557600080fd5b613fe882614cc3565b60008083601f840112614f1057600080fd5b5081356001600160401b03811115614f2757600080fd5b6020830191508360208260051b85010111156149b357600080fd5b600080600060408486031215614f5757600080fd5b614f6084614aa9565b925060208401356001600160401b03811115614f7b57600080fd5b614f8786828701614efe565b9497909650939450505050565b602081526001600160401b0382511660208201526000602083015160a06040840152614fc360c0840182614a51565b9050604084015160028110614fda57614fda614c8a565b806060850152506060840151601f19848303016080850152614ffc8282614a51565b91505063ffffffff60808501511660a08401528091505092915050565b6000806040838503121561502c57600080fd5b61503583614cc3565b9150614d7160208401614aa9565b60008060006060848603121561505857600080fd5b61506184614aa9565b92506020840135915060408401356001600160401b0381111561508357600080fd5b61508f86828701614e8b565b9150509250925092565b600080604083850312156150ac57600080fd5b6150b583614aa9565b915060208301358015158114614d0757600080fd5b634e487b7160e01b600052604160045260246000fd5b600080600080608085870312156150f657600080fd5b6150ff85614aa9565b935061510d60208601614aa9565b92506040850135915060608501356001600160401b038082111561513057600080fd5b818701915087601f83011261514457600080fd5b813581811115615156576151566150ca565b604051601f8201601f19908116603f0116810190838211818310171561517e5761517e6150ca565b816040528281528a602084870101111561519757600080fd5b82602086016020830137600060208483010152809550505050505092959194509250565b600080600080604085870312156151d157600080fd5b84356001600160401b03808211156151e857600080fd5b6151f488838901614efe565b9096509450602087013591508082111561520d57600080fd5b5061521a87828801614efe565b95989497509550505050565b6000806040838503121561523957600080fd5b61503583614aa9565b6000806040838503121561525557600080fd5b82356150358161493f565b6020808252825182820181905260009190848201906040850190845b818110156127585783518352928401929184019160010161527c565b634e487b7160e01b600052601160045260246000fd5b6000600182016152c0576152c0615298565b5060010190565b6001600160f81b038181168382160190808211156152e7576152e7615298565b5092915050565b600181811c9082168061530257607f821691505b60208210810361166f57634e487b7160e01b600052602260045260246000fd5b601f8211156117cc576000816000526020600020601f850160051c8101602086101561534b5750805b601f850160051c820191505b818110156113af57828155600101615357565b81516001600160401b03811115615383576153836150ca565b6153978161539184546152ee565b84615322565b602080601f8311600181146153cc57600084156153b45750858301515b600019600386901b1c1916600185901b1785556113af565b600085815260208120601f198616915b828110156153fb578886015182559484019460019091019084016153dc565b50858210156154195787850151600019600388901b60f8161c191681555b5050505050600190811b01905550565b81835281816020850137506000828201602090810191909152601f909101601f19169091010190565b606081526000615466606083018789615429565b8281036020840152615479818688615429565b9150508260408301529695505050505050565b92835260208301919091526001600160a01b0316604082015260600190565b6001600160e01b03199290921682526001600160a01b0316602082015260400190565b634e487b7160e01b600052603260045260246000fd5b6001600160401b038311156154fb576154fb6150ca565b61550f8361550983546152ee565b83615322565b6000601f841160018114615543576000851561552b5750838201355b600019600387901b1c1916600186901b178355611e4c565b600083815260209020601f19861690835b828110156155745786850135825560209485019460019092019101615554565b50868210156155915760001960f88860031b161c19848701351681555b505060018560011b0183555050505050565b6020815260006146c8602083018486615429565b63ffffffff83168152604081016155cd83614ca0565b8260208301529392505050565b81810381811115610ac457610ac4615298565b80820180821115610ac457610ac4615298565b600080845461560e816152ee565b60018281168015615626576001811461563b5761566a565b60ff198416875282151583028701945061566a565b8860005260208060002060005b858110156156615781548a820152908401908201615648565b50505082870194505b50505050835161567e818360208801614a2d565b01949350505050565b7f646174613a6170706c69636174696f6e2f6a736f6e3b6261736536342c0000008152600082516156bf81601d850160208701614a2d565b91909101601d0192915050565b60008235609e198336030181126156e257600080fd5b9190910192915050565b65ffffffffffff8181168382160190808211156152e7576152e7615298565b6000808335601e1984360301811261572257600080fd5b8301803591506001600160401b0382111561573c57600080fd5b6020019150368190038213156149b357600080fd5b6000808335601e1984360301811261576857600080fd5b8301803591506001600160401b0382111561578257600080fd5b6020019150600581901b36038213156149b357600080fd5b60008235603e198336030181126156e257600080fd5b6001600160a01b03858116825284166020820152604081018390526080606082018190526000906157e390830184614a51565b9695505050505050565b6000602082840312156157ff57600080fd5b8151613fe88161493f565b72021b63ab290283937bb34b232b91021b7b2329606d1b815260008251615838816013850160208701614a2d565b9190910160130192915050565b683d913730b6b2911d1160b91b8152825160009061586a816009850160208801614a2d565b701116113232b9b1b934b83a34b7b7111d1160791b600991840191820152835161589b81601a840160208801614a2d565b601160f91b601a9290910191820152601b01949350505050565b600083516158c7818460208801614a2d565b69161134b6b0b3b2911d1160b11b90830190815283516158ee81600a840160208801614a2d565b601160f91b600a9290910191820152600b01949350505050565b6000835161591a818460208801614a2d565b6716113ab936111d1160c11b908301908152835161593f816008840160208801614a2d565b601160f91b60089290910191820152600901949350505050565b6000845161596b818460208901614a2d565b7f2c2261747472696275746573223a7b226772616465223a22000000000000000090830190815284516159a5816018840160208901614a2d565b6a1116113234b3b4ba39911d60a91b6018929091019182015283516159d1816023840160208801614a2d565b6a2c22747261697473223a5b60a81b60239290910191820152602e0195945050505050565b60008251615a08818460208701614a2d565b600b60fa1b920191825250600101919050565b60008451615a2d818460208901614a2d565b612d9160f11b9083019081528451615a4c816002840160208901614a2d565b6211161160e91b600292909101918201528351615a70816005840160208801614a2d565b61225d60f01b6005929091019182015260070195945050505050565b60008251615a9e818460208701614a2d565b625d7d7d60e81b920191825250600301919050565b600082615ad057634e487b7160e01b600052601260045260246000fd5b500490565b8082028115828204841417610ac457610ac4615298565b65ffffffffffff8281168282160390808211156152e7576152e761529856fee96936c5a4ccb559e93af90724d9deaac580b12f4b2c2a3e3f7e64e7abf739306bd6b5318a46e5fff572d5e4258a20774aab40cc35ac7680654b9081fcc82f804142434445464748494a4b4c4d4e4f505152535455565758595a6162636465666768696a6b6c6d6e6f707172737475767778797a303132333435363738392b2f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a69715bba38d6b2b521dc14f3778a63487aefa916e5adf27d24b395e9e13d7dabc412050726f766964657220436f6465206f662074686520436c75652050726f746f636f6c2ea26469706673582212205ddd6892eaa69f5cdb36aeaea369428fb4a7357f635c0ea76073e85ed367f5d264736f6c63430008180033",
+	ABI: "[{\"inputs\":[{\"internalType\":\"contractIClueEntities\",\"name\":\"entities_\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"admin\",\"type\":\"address\"},{\"internalType\":\"uint48\",\"name\":\"adminDelay\",\"type\":\"uint48\"},{\"internalType\":\"address\",\"name\":\"minter\",\"type\":\"address\"},{\"internalType\":\"string\",\"name\":\"initialURI\",\"type\":\"string\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"AccessControlBadConfirmation\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint48\",\"name\":\"schedule\",\"type\":\"uint48\"}],\"name\":\"AccessControlEnforcedDefaultAdminDelay\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"AccessControlEnforcedDefaultAdminRules\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"defaultAdmin\",\"type\":\"address\"}],\"name\":\"AccessControlInvalidDefaultAdmin\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"neededRole\",\"type\":\"bytes32\"}],\"name\":\"AccessControlUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"}],\"name\":\"CannotSetOpenViaStatus\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"CodeAlreadyMinted\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"uint256\",\"name\":\"existingOrgId\",\"type\":\"uint256\"}],\"name\":\"CodeAlreadyVaulted\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"CodeMetadataIsFrozen\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"CodeNotMinted\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"enumIClueTreasury.CodeStatus\",\"name\":\"current\",\"type\":\"uint8\"}],\"name\":\"CodeNotStateless\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"}],\"name\":\"CodeNotVaulted\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ConstrictEmptyName\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"}],\"name\":\"ConstrictInterfaceAlreadyRegistered\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"}],\"name\":\"ConstrictInterfaceNotRegistered\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"ConstrictInterfaceNotSupported\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"}],\"name\":\"ConstrictInvalidInterfaceId\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"ConstrictMissingRole\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"ConstrictRoleNotGranted\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ConstrictZeroAddress\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"ERC721IncorrectOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"ERC721InsufficientApproval\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"approver\",\"type\":\"address\"}],\"name\":\"ERC721InvalidApprover\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"}],\"name\":\"ERC721InvalidOperator\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"ERC721InvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"}],\"name\":\"ERC721InvalidReceiver\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"ERC721InvalidSender\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"ERC721NonexistentToken\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"enumIClueTreasury.CodeStatus\",\"name\":\"current\",\"type\":\"uint8\"},{\"internalType\":\"enumIClueTreasury.CodeStatus\",\"name\":\"next\",\"type\":\"uint8\"}],\"name\":\"InvalidCodeStatusTransition\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"InvalidERC721Sender\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidEntitiesAddress\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"InvalidProviderCode\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"LengthMismatch\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"MetadataIsFrozen\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"bytes32\",\"name\":\"adminRole\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"MissingOrgRole\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"}],\"name\":\"NotCodeOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"internalType\":\"enumIClueOrganisation.OrgStatus\",\"name\":\"status\",\"type\":\"uint8\"}],\"name\":\"OrganisationNotActive\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ReentrancyGuardReentrantCall\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint8\",\"name\":\"bits\",\"type\":\"uint8\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"}],\"name\":\"SafeCastOverflowedUintDowncast\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"approved\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"Approval\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"approved\",\"type\":\"bool\"}],\"name\":\"ApprovalForAll\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"string\",\"name\":\"newBaseURI\",\"type\":\"string\"}],\"name\":\"BaseURIUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"_fromTokenId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"_toTokenId\",\"type\":\"uint256\"}],\"name\":\"BatchMetadataUpdate\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"CodeMetadataFrozen\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"receiver\",\"type\":\"address\"}],\"name\":\"CodeReleased\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"indexed\":false,\"internalType\":\"enumIClueTreasury.CodeStatus\",\"name\":\"newStatus\",\"type\":\"uint8\"}],\"name\":\"CodeStatusSet\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"initiator\",\"type\":\"address\"}],\"name\":\"CodeVaulted\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"ConstrictGranted\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"ConstrictRevoked\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"indexed\":false,\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"}],\"name\":\"ContractInterfaceRegistered\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"DefaultAdminDelayChangeCanceled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint48\",\"name\":\"newDelay\",\"type\":\"uint48\"},{\"indexed\":false,\"internalType\":\"uint48\",\"name\":\"effectSchedule\",\"type\":\"uint48\"}],\"name\":\"DefaultAdminDelayChangeScheduled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"DefaultAdminTransferCanceled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newAdmin\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"uint48\",\"name\":\"acceptSchedule\",\"type\":\"uint48\"}],\"name\":\"DefaultAdminTransferScheduled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"MetadataFrozen\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"MetadataSet\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"_tokenId\",\"type\":\"uint256\"}],\"name\":\"MetadataUpdate\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"previousAdminRole\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"newAdminRole\",\"type\":\"bytes32\"}],\"name\":\"RoleAdminChanged\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"RoleGranted\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"sender\",\"type\":\"address\"}],\"name\":\"RoleRevoked\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"Transfer\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"DEFAULT_ADMIN_ROLE\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MAX_SUPPLY\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"METADATA_ROLE\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"MINTER_ROLE\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"acceptDefaultAdminTransfer\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"allVaultCodes\",\"outputs\":[{\"internalType\":\"uint32[]\",\"name\":\"codes\",\"type\":\"uint32[]\"},{\"internalType\":\"uint32\",\"name\":\"total\",\"type\":\"uint32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"approve\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"balanceOf\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"baseURI\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newAdmin\",\"type\":\"address\"}],\"name\":\"beginDefaultAdminTransfer\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"cancelDefaultAdminTransfer\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"canonical\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint48\",\"name\":\"newDelay\",\"type\":\"uint48\"}],\"name\":\"changeDefaultAdminDelay\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"clearMetadata\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"clueEntities\",\"outputs\":[{\"internalType\":\"contractIClueEntities\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"codeFrozen\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"}],\"name\":\"codeOrg\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"}],\"name\":\"codeStatus\",\"outputs\":[{\"internalType\":\"enumIClueTreasury.CodeStatus\",\"name\":\"\",\"type\":\"uint8\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"defaultAdmin\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"defaultAdminDelay\",\"outputs\":[{\"internalType\":\"uint48\",\"name\":\"\",\"type\":\"uint48\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"defaultAdminDelayIncreaseWait\",\"outputs\":[{\"internalType\":\"uint48\",\"name\":\"\",\"type\":\"uint48\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"freezeCode\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"freezeMetadata\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"getApproved\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"}],\"name\":\"getRoleAdmin\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"gradeOf\",\"outputs\":[{\"internalType\":\"enumIClueCode.Grade\",\"name\":\"g\",\"type\":\"uint8\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"grantConstrictRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"grantRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"hasMetadata\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"hasRole\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"}],\"name\":\"isApprovedForAll\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"isMinted\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"isValidCode\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"metadata\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"metadataFrozen\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"metadataOf\",\"outputs\":[{\"components\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"externalUrl\",\"type\":\"string\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"traitType\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"value\",\"type\":\"string\"}],\"internalType\":\"structIClueCode.Trait[]\",\"name\":\"traits\",\"type\":\"tuple[]\"}],\"internalType\":\"structIClueCode.CodeMetadata\",\"name\":\"\",\"type\":\"tuple\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"mint\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256[]\",\"name\":\"codes\",\"type\":\"uint256[]\"}],\"name\":\"mintBatch\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"externalUrl\",\"type\":\"string\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"traitType\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"value\",\"type\":\"string\"}],\"internalType\":\"structIClueCode.Trait[]\",\"name\":\"traits\",\"type\":\"tuple[]\"}],\"internalType\":\"structIClueCode.CodeMetadata\",\"name\":\"md\",\"type\":\"tuple\"}],\"name\":\"mintWithMetadata\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"name\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"\",\"type\":\"bytes\"}],\"name\":\"onERC721Received\",\"outputs\":[{\"internalType\":\"bytes4\",\"name\":\"\",\"type\":\"bytes4\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"}],\"name\":\"organisationVaultCodes\",\"outputs\":[{\"internalType\":\"uint32[]\",\"name\":\"\",\"type\":\"uint32[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"ownerOf\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pendingDefaultAdmin\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"newAdmin\",\"type\":\"address\"},{\"internalType\":\"uint48\",\"name\":\"schedule\",\"type\":\"uint48\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"pendingDefaultAdminDelay\",\"outputs\":[{\"internalType\":\"uint48\",\"name\":\"newDelay\",\"type\":\"uint48\"},{\"internalType\":\"uint48\",\"name\":\"schedule\",\"type\":\"uint48\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"}],\"name\":\"releaseVaultCode\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"renounceRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"interfaceId\",\"type\":\"bytes4\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"revokeConstrictRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"role\",\"type\":\"bytes32\"},{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"revokeRole\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"rollbackDefaultAdminDelay\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"safeTransferFrom\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"data\",\"type\":\"bytes\"}],\"name\":\"safeTransferFrom\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"operator\",\"type\":\"address\"},{\"internalType\":\"bool\",\"name\":\"approved\",\"type\":\"bool\"}],\"name\":\"setApprovalForAll\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"string\",\"name\":\"newBaseURI\",\"type\":\"string\"}],\"name\":\"setBaseURI\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"enumIClueTreasury.CodeStatus\",\"name\":\"newStatus\",\"type\":\"uint8\"}],\"name\":\"setCodeStatus\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"externalUrl\",\"type\":\"string\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"traitType\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"value\",\"type\":\"string\"}],\"internalType\":\"structIClueCode.Trait[]\",\"name\":\"traits\",\"type\":\"tuple[]\"}],\"internalType\":\"structIClueCode.CodeMetadata\",\"name\":\"md\",\"type\":\"tuple\"}],\"name\":\"setMetadata\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256[]\",\"name\":\"codes\",\"type\":\"uint256[]\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"name\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"description\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"image\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"externalUrl\",\"type\":\"string\"},{\"components\":[{\"internalType\":\"string\",\"name\":\"traitType\",\"type\":\"string\"},{\"internalType\":\"string\",\"name\":\"value\",\"type\":\"string\"}],\"internalType\":\"structIClueCode.Trait[]\",\"name\":\"traits\",\"type\":\"tuple[]\"}],\"internalType\":\"structIClueCode.CodeMetadata[]\",\"name\":\"mds\",\"type\":\"tuple[]\"}],\"name\":\"setMetadataBatch\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes4\",\"name\":\"id\",\"type\":\"bytes4\"}],\"name\":\"supportsInterface\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"symbol\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"code\",\"type\":\"uint256\"}],\"name\":\"tokenURI\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"totalMinted\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"from\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"to\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"tokenId\",\"type\":\"uint256\"}],\"name\":\"transferFrom\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint32\",\"name\":\"code\",\"type\":\"uint32\"},{\"internalType\":\"uint256\",\"name\":\"orgId\",\"type\":\"uint256\"}],\"name\":\"vaultCode\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}]",
+	Bin: "0x604060a08152346200071a5762005d5990813803806200001f816200073f565b93843982019160a0818403126200071a578051906001600160a01b03821682036200071a57620000526020820162000765565b918382015165ffffffffffff811681036200071a57620000756060840162000765565b608084015190936001600160401b0382116200071a570186601f820112156200071a5780516001600160401b038111620004c957620000be601f8201601f19166020016200073f565b97818952602082840101116200071a57620000e0916020808a0191016200077a565b620000ea6200071f565b6012815271436c75652050726f766964657220436f646560701b6020820152620001136200071f565b600381526243504360e81b6020820152815190916001600160401b038211620004c95760005490600182811c921680156200070f575b6020831014620004a85781601f849311620006af575b50602090601f8311600114620006335760009262000627575b50508160011b916000199060031b1c1916176000555b8051906001600160401b038211620004c95760015490600182811c921680156200061c575b6020831014620004a85781601f849311620005bb575b50602090601f83116001146200053d5760009262000531575b50508160011b916000199060031b1c1916176001555b6001600160a01b0384169081156200051957600780546001600160d01b031660d09290921b6001600160d01b0319169190911790556008546001600160a01b03811662000508576001600160a01b0319161760085562000258836200079f565b506001600b556001600160a01b03811615620004f7576080526200027b6200071f565b600d815260208101906c49436c7565526567697374727960981b825263f0cd76fb60e01b9182600052600960205260ff866000205416620004df57917f74e70808afaa5c2676329d083dea7412982d9f92f570e6e2f7117d0e406854936200031d8762000337979694620003309685600052600960205282600020600160ff19825416179055825193849260208452518092816020860152858501906200077a565b601f01601f19168101030190a262000820565b50620008c3565b5081516001600160401b038111620004c957601454600181811c91168015620004be575b6020821014620004a857601f81116200043e575b50602092601f8211600114620003d35792819293600092620003c7575b50508160011b916000199060031b1c1916176014555b5161539790816200096282396080518181816126e101528181613aee01526141910152f35b0151905038806200038c565b601f19821693601460005260206000209160005b8681106200042557508360019596106200040b575b505050811b01601455620003a2565b015160001960f88460031b161c19169055388080620003fc565b91926020600181928685015181550194019201620003e7565b60146000527fce6d7b5282bd9a3661ae061feed1dbda4e52ab073b1f9285be6e155d9c38d4ec601f830160051c810191602084106200049d575b601f0160051c01905b8181106200049057506200036f565b6000815560010162000481565b909150819062000478565b634e487b7160e01b600052602260045260246000fd5b90607f16906200035b565b634e487b7160e01b600052604160045260246000fd5b855163fb6b2a0d60e01b815260048101849052602490fd5b83516301844d4560e51b8152600490fd5b8551631fe1e13d60e11b8152600490fd5b8551636116401160e11b815260006004820152602490fd5b015190503880620001e2565b60016000908152935060008051602062005d3983398151915291905b601f19841685106200059f576001945083601f1981161062000585575b505050811b01600155620001f8565b015160001960f88460031b161c1916905538808062000576565b8181015183556020948501946001909301929091019062000559565b600160005290915060008051602062005d39833981519152601f840160051c81016020851062000614575b90849392915b601f830160051c8201811062000604575050620001c9565b60008155859450600101620005ec565b5080620005e6565b91607f1691620001b3565b01519050388062000178565b6000808052935060008051602062005d1983398151915291905b601f198416851062000693576001945083601f1981161062000679575b505050811b016000556200018e565b015160001960f88460031b161c191690553880806200066a565b818101518355602094850194600190930192909101906200064d565b6000805290915060008051602062005d19833981519152601f840160051c81016020851062000707575b90849392915b601f830160051c82018110620006f75750506200015f565b60008155859450600101620006df565b5080620006d9565b91607f169162000149565b600080fd5b60408051919082016001600160401b03811183821017620004c957604052565b6040519190601f01601f191682016001600160401b03811183821017620004c957604052565b51906001600160a01b03821682036200071a57565b60005b8381106200078e5750506000910152565b81810151838201526020016200077d565b6001600160a01b031660008181527f54cdd369e4e8a8515e52ca72ec816c2101831ad1f18bf44102ed171459c9b4f8602052604081205490919060ff166200081c5781805260066020526040822081835260205260408220600160ff19825416179055339160008051602062005cf98339815191528180a4600190565b5090565b6001600160a01b031660008181527f3195c024b2ddd6d9b8f6c836aa52f67fe69376c8903d009b80229b3ce4425f5160205260408120549091907f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a69060ff16620008be5780835260066020526040832082845260205260408320600160ff1982541617905560008051602062005cf9833981519152339380a4600190565b505090565b6001600160a01b031660008181527f767ec93f3018d5f6f9ad61a90116e6e164567b9a2d018a8d39fdbafd97069ec460205260408120549091907f6bd6b5318a46e5fff572d5e4258a20774aab40cc35ac7680654b9081fcc82f809060ff16620008be5780835260066020526040832082845260205260408320600160ff1982541617905560008051602062005cf9833981519152339380a460019056fe6080604052600436101561001257600080fd5b60003560e01c806301ffc9a714610412578063022d63fb1461040d57806306fdde0314610408578063081812fc1461040357806308eebbaa146103fe578063095ea7b3146103f95780630aa6220b146103f45780630ef7cc8e146103ef578063150b7a02146103ea5780631a3eb71e146103e55780631ac9a7d2146103e05780631cfaf219146103db57806323b872dd146103d6578063248a9ca3146103d15780632f2ff15d146103cc5780632fd718ac146103c757806332cb6b0c146103c257806333c41a90146103bd57806336568abe146103b857806338841782146103b357806340c10f19146103ae57806342842e0e146103a957806355f804b3146103a45780635bdf886e1461039f5780635fdbccc91461039a578063634e93da146103955780636352211e1461039057806363d039751461038b578063649a5ec7146103865780636c0360eb146103815780636de17ce41461037c57806370a0823114610377578063758753be1461037257806375ceb3411461036d57806384ef8ffc146103635780638a49dc59146103685780638da5cb5b14610363578063918ba32a1461035e57806391d14854146103595780639478eb061461035457806395d89b411461034f57806397e06ffe1461034a578063a1eda53c14610345578063a217fddf14610340578063a22cb4651461033b578063a2309ff814610336578063b88d4fde14610331578063c15b34171461032c578063c7c02bf514610327578063c87b56dd14610322578063cc8463c81461031d578063cefc142914610318578063cf6eefb714610313578063d111515d1461030e578063d3a8363814610309578063d539139314610304578063d547741f146102ff578063d602b9fd146102fa578063dca99a28146102f5578063e3684e39146102f0578063e7402d2a146102eb578063e985e9c5146102e6578063eb04aca2146102e15763fb3cc6c2146102dc57600080fd5b612a8e565b612983565b612937565b6128f4565b6128b8565b6127f9565b612794565b61274b565b612710565b6126cb565b61267d565b612642565b612594565b612569565b61254a565b612519565b6124e6565b61247f565b6123e3565b61233a565b612314565b6122b0565b612139565b6120ac565b612014565b611fd0565b611f76565b611f1c565b611f45565b611eac565b611e41565b611de4565b611da1565b611d07565b611a66565b6119b9565b611964565b611887565b6116ab565b611410565b611238565b611210565b6111df565b6111a4565b6110d5565b6110b7565b611099565b61100c565b610fb1565b610f82565b610f6b565b610e62565b610e33565b610ddd565b610d2e565b610bd3565b610a5b565b610958565b6106e0565b610668565b6105ac565b610532565b61042e565b6001600160e01b031981160361042957565b600080fd5b346104295760203660031901126104295761048a60043561044e81610417565b63ffffffff60e01b16632483248360e11b8114908115610516575b8115610505575b811561048e575b5060405190151581529081906020820190565b0390f35b6318a4c3c360e11b8114915081156104a8575b5038610477565b637965db0b60e01b8114915081156104c2575b50386104a1565b6380ac58cd60e01b8114915081156104f4575b81156104e3575b50386104bb565b6301ffc9a760e01b149050386104dc565b635b5e139f60e01b811491506104d5565b630ab0c85b60e11b81149150610470565b631a0f5b7960e01b81149150610469565b600091031261042957565b34610429576000366003190112610429576020604051620697808152f35b60005b8381106105635750506000910152565b8181015183820152602001610553565b9060209161058c81518092818552858086019101610550565b601f01601f1916010190565b9060206105a9928181520190610573565b90565b3461042957600080600319360112610665576040518180546105cd81611b72565b908184526020926001916001811690816000146106435750600114610609575b61048a856105fd81890382611c41565b60405191829182610598565b8080949650528483205b828410610630575050508161048a936105fd9282010193386105ed565b8054858501870152928501928101610613565b60ff191686860152505050151560051b82010191506105fd8161048a386105ed565b80fd5b346104295760203660031901126104295760043561068581613584565b506000526004602052602060018060a01b0360406000205416604051908152f35b90815180825260208080930193019160005b8281106106c6575050505090565b835163ffffffff16855293810193928101926001016106b8565b346104295760208060031936011261042957600435600052600d8152806040806000209080519182948161072a61071e889454809760209181520190565b91600052602060002090565b946000955b816007880110610888575461048a96610790959493929084828210610872575b828210610859575b828210610841575b82821061081c575b8282106107f7575b8282106107d2575b8282106107ad575b501061079f575b5090500385611c41565b519282849384528301906106a6565b60e01c815201859038610786565b846107c96001939663ffffffff8760c01c1663ffffffff169052565b0193018461077f565b846107ee6001939663ffffffff8760a01c1663ffffffff169052565b01930184610777565b846108136001939663ffffffff8760801c1663ffffffff169052565b0193018461076f565b846108386001939663ffffffff8760601c1663ffffffff169052565b01930184610767565b63ffffffff848a1c168552909301926001018461075f565b83811c63ffffffff168552909360019101930184610757565b63ffffffff84168552909301926001018461074f565b9495935091506001610100600892610937875461092c63ffffffff6108b48582851663ffffffff169052565b63ffffffff838e1c821616858e01525b63ffffffff838d1c821616858d01526108ea60608285828901921c1663ffffffff169052565b61090160808285828901921c1663ffffffff169052565b61091860a08285828901921c1663ffffffff169052565b60c09083828701921c1663ffffffff169052565b60e090811c90830152565b019401920193928591879361072f565b6001600160a01b0381160361042957565b346104295760403660031901126104295760043561097581610947565b6024359061098282613584565b33151580610a48575b80610a1e575b610a0257610a00926109e19181906001600160a01b0385811691167f8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925600080a46000526004602052604060002090565b80546001600160a01b0319166001600160a01b03909216919091179055565b005b60405163a9fbf51f60e01b8152336004820152602490fd5b0390fd5b5060018060a01b038116600052600560205260ff610a403360406000206130f1565b541615610991565b506001600160a01b03811633141561098b565b346104295760008060031936011261066557610a756135bf565b6008548060d01c80610a95575b600880546001600160a01b031690558280f35b421115610ab75765ffffffffffff610ab09160a01c16614c71565b3880610a82565b507f2b1fa2edafe6f7b9e97c1a9e0c3660e645beb2dcaa2d45bdbf9beaf5472e1ec58180a1610ab0565b90602090818352610afd815160a08486015260c0850190610573565b9180820151916080610b4b610b38610b24601f1997604097898b83030160408c0152610573565b6040850151888a83030160608b0152610573565b60608401518789830301848a0152610573565b9101519460a085828403019101528451928382528282019083808660051b8501019701956000935b868510610b8557505050505050505090565b90919293949596978680610bc1838686600196030189528c519083610bb183518b84528b840190610573565b9201519084818403910152610573565b9a019501950193969594929190610b73565b34610429576020806003193601126104295760806004356040908151610bf881611bc2565b60609381858093528287820152828582015282808201520152610c1a81612ab1565b50600052601683528060002092815192610c3384611bc2565b610c3c85611c62565b84526004600195610c4f60018201611c62565b84870152600292610c6260028301611c62565b86880152610c7260038301611c62565b9087015201908154916001600160401b038311610cfc57845193610c9b818560051b0186611c41565b83855260009182528082208186015b858410610cc5576080890187905287518061048a8b82610ae1565b84838b928a51610cd481611bdd565b610cdd86611c62565b8152610cea858701611c62565b83820152815201920193019290610caa565b611bac565b9181601f84011215610429578235916001600160401b038311610429576020838186019501011161042957565b3461042957608036600319011261042957610d4a600435610947565b610d55602435610947565b6064356001600160401b03811161042957610d74903690600401610d01565b5050303314801590610dc4575b8015610db6575b610d9e57604051630a85bd0160e11b8152602090f35b60405163ac35c5c360e01b8152336004820152602490fd5b506012546044351415610d88565b50610dd8610dd460115460ff1690565b1590565b610d81565b34610429576020366003190112610429576020610dfb6004356136f9565b610e0481610e24565b6040519015158152f35b634e487b7160e01b600052602160045260246000fd5b60041115610e2e57565b610e0e565b34610429576020366003190112610429576020610e51600435612ab1565b60405190610e5e81610e24565b8152f35b3461042957602036600319011261042957600435610e7e61360a565b610e8781613764565b7ff8e1a15aba9398e019f0b49df1a4fde98ee17ae345cb5f6b5e2c27f5033e8ce7610f396000928084526016602052610ef2600460408620610ec881612b41565b610ed460018201612b41565b610ee060028201612b41565b610eec60038201612b41565b01612b8a565b80845260176020526040808520805460ff1916905551918291807f043282acb0221e6f17ff7e7e56f271a3c5550143829948a198bc6025fa1e7b888780a282526020820190565b0390a180f35b606090600319011261042957600435610f5781610947565b90602435610f6481610947565b9060443590565b3461042957610a00610f7c36610f3f565b91612be6565b346104295760203660031901126104295760043560005260066020526020600160406000200154604051908152f35b3461042957604036600319011261042957600435602435610fd181610947565b8115610ffa5781610a00926000526006602052610ff56001604060002001546136e0565b615157565b604051631fe1e13d60e11b8152600490fd5b346104295760203660031901126104295760043561102861360a565b61103181612ab1565b5061103b81612d75565b15611081576000818152601860205260408120805460ff19166001179055907ffd3328f5b1f143592b09179d213175ff381c5530dde9fadb207ecf55aa984ace8280a280f35b6024906040519063385f1afb60e11b82526004820152fd5b34610429576000366003190112610429576020604051620163778152f35b34610429576020366003190112610429576020610e04600435612d75565b34610429576040366003190112610429576004356024356110f581610947565b81158061118d575b61110b575b610a0091613871565b611113613565565b92906001600160a01b03161580159061117d575b801561116b575b61114b576007805465ffffffffffff60a01b191690559150611102565b6040516319ca5ebb60e01b815265ffffffffffff84166004820152602490fd5b504265ffffffffffff8416101561112e565b5065ffffffffffff831615611127565b506008546001600160a01b038281169116146110fd565b346104295760003660031901126104295760206040517f6bd6b5318a46e5fff572d5e4258a20774aab40cc35ac7680654b9081fcc82f808152f35b3461042957604036600319011261042957610a006004356111ff81610947565b611207613689565b602435906138a0565b3461042957610a0061122136610f3f565b906040519261122f84611c0b565b60008452613159565b3461042957602080600319360112610429576001600160401b036004358181116104295761126a903690600401610d01565b9161127361360a565b60ff601554166113f0578211610cfc5761129782611292601454611b72565b612da5565b600092601f831160011461134c57506112e982807f6741b2fc379fad678116fe3d4d4b9a1a184ab53ba36b86ad0fa66340b1ab41ad95600091611341575b508160011b916000199060031b1c19161790565b6014555b6112fc60405192839283612ef2565b0390a17f6bd5c950a8d8df17f772f5af37cb3655737899cbf903264b9795592da439661c6040518061133c81906201637760206040840193600181520152565b0390a1005b9050830135386112d5565b6014600052601f198316937fce6d7b5282bd9a3661ae061feed1dbda4e52ab073b1f9285be6e155d9c38d4ec9181905b8682106113d8575050837f6741b2fc379fad678116fe3d4d4b9a1a184ab53ba36b86ad0fa66340b1ab41ad95106113be575b5050600182811b016014556112ed565b820135600019600385901b60f8161c1916905538806113ae565b8060018495829495880135815501940192019061137c565b60405163b087bbf360e01b8152600490fd5b63ffffffff81160361042957565b346104295760408060031936011261042957600490813561143081611402565b60243561143b613924565b6114453382613ad0565b61144e82612f1a565b5480611680575082516331a9108f60e11b815263ffffffff83168582019081526020908290819083010381305afa90811561160557600091611651575b50336001600160a01b0390911603611626576114b06114a983612f30565b5460ff1690565b6114b981610e24565b8061160a57506000805160206153228339815191528161158e926114dc85612f1a565b556114fa846114f583600052600d602052604060002090565b613075565b61150384613036565b600e546115208563ffffffff16600052600f602052604060002090565b5561153a61152d85612f30565b805460ff19166001179055565b63ffffffff84169182918651903390847fb5d30d04255256acbc34ff0ce813ae8166470090721bd03779a0581cfa626c37600080a460018152602090a2611589600160ff196011541617601155565b601255565b303b15610429579051632142170760e11b815291600091839182916115b8913090339085016130b0565b038183305af18015611605576115ec575b6115d860ff1960115416601155565b6115e26000601255565b610a006001600b55565b806115f96115ff92611bf8565b80610527565b386115c9565b612f5b565b8351637c3bc50760e11b8152908190610a1a9085838901612f67565b5090516312068bd960e01b815263ffffffff9091169181019182523360208301529081906040010390fd5b611673915060203d602011611679575b61166b8183611c41565b810190612f46565b3861148b565b503d611661565b8351630d751d7960e31b815263ffffffff841681870190815260208101929092529081906040010390fd5b346104295760003660031901126104295760408051600e548082529091908260208101600e6000527fbb7b4a454dc3493923482f07822329ed19e8244eff582cc204f8554c3620c3fd926000905b8060078301106118385761174f945491818110611821575b818110611807575b8181106117ee575b8181106117d3575b8181106117b8575b81811061179d575b818110611782575b10611774575b500383611c41565b63ffffffff82511661176a82519383859485528401906106a6565b9060208301520390f35b60e01c815260200138611747565b60c083901c63ffffffff168452926001906020019301611741565b60a083901c63ffffffff168452926001906020019301611739565b608083901c63ffffffff168452926001906020019301611731565b606083901c63ffffffff168452926001906020019301611729565b82871c63ffffffff168452926001906020019301611721565b602083811c63ffffffff1685529093600191019301611719565b63ffffffff83168452926001906020019301611711565b916008919350610100600191611879875461092c63ffffffff6118628582851663ffffffff169052565b6108c460208285828901921c1663ffffffff169052565b0194019201859293916116f9565b34610429576020366003190112610429576004356118a481610947565b6118ac6135bf565b7f3377dc44241e779dd06afab5b788a35ca5f3b778836e2990bdb26a2a4b2e5ed660206118e96118db42614dce565b6118e361352c565b90613c1c565b6118f1613565565b600780546001600160d01b0319166001600160a01b0390971696871760a085901b65ffffffffffff60a01b1617905565ffffffffffff9150811661193a575b60405191168152a2005b7f8886ebfc4259abdbc16601dd8fb5678e54878f47b3c34836cfc51154a9605109600080a1611930565b34610429576020366003190112610429576020611982600435613584565b6040516001600160a01b039091168152f35b6040906003190112610429576004356119ac81610417565b906024356105a981610947565b34610429576119c736611994565b6119cf6135bf565b63ffffffff60e01b821690600092828452600a60205260ff6119f483604087206130f1565b541615611a4a5750818352600a602052611a1181604085206130f1565b805460ff191690556001600160a01b0316907f4713dc2526db861401ffcfcc9666e6761241d332c0d7510f6b47edf41f775d2d8380a380f35b610a1a60405192839263125deb9b60e31b845260048401613118565b346104295760203660031901126104295765ffffffffffff6004358181169182820361042957611a946135bf565b611a9d42614dce565b9281611aa761352c565b1680821115611b23575092611aef917ff1038c18cf84a56e432fdbfaf746924b7ea511dfe03a6506a0ceba4888788d9b9462069780808210600014611b1c57505b1690613c1c565b90611afa8282614c96565b6040805165ffffffffffff92831681529290911660208301528190810161133c565b9050611ae8565b03908111611b57577ff1038c18cf84a56e432fdbfaf746924b7ea511dfe03a6506a0ceba4888788d9b92611aef9190613c1c565b612afd565b634e487b7160e01b600052600060045260246000fd5b90600182811c92168015611ba2575b6020831014611b8c57565b634e487b7160e01b600052602260045260246000fd5b91607f1691611b81565b634e487b7160e01b600052604160045260246000fd5b60a081019081106001600160401b03821117610cfc57604052565b604081019081106001600160401b03821117610cfc57604052565b6001600160401b038111610cfc57604052565b602081019081106001600160401b03821117610cfc57604052565b606081019081106001600160401b03821117610cfc57604052565b90601f801991011681019081106001600160401b03821117610cfc57604052565b90604051918260008254611c7581611b72565b90818452602094600191600181169081600014611ce55750600114611ca6575b505050611ca492500383611c41565b565b600090815285812095935091905b818310611ccd575050611ca49350820101388080611c95565b85548884018501529485019487945091830191611cb4565b92505050611ca494925060ff191682840152151560051b820101388080611c95565b34610429576000806003193601126106655760405181601454611d2981611b72565b908184526020926001916001811690816000146106435750600114611d585761048a856105fd81890382611c41565b929450601483528483205b828410611d80575050508161048a936105fd9282010193386105ed565b8054858501870152928501928101611d63565b908160a09103126104295790565b34610429576040366003190112610429576024356001600160401b03811161042957611dd4610a00913690600401611d93565b611ddc61360a565b600435613ebe565b3461042957602036600319011261042957600435611e0181610947565b6001600160a01b03168015611e285760005260036020526020604060002054604051908152f35b6040516322718ad960e21b815260006004820152602490fd5b346104295760203660031901126104295763ffffffff600435611e6381611402565b16600052600c6020526020604060002054604051908152f35b9181601f84011215610429578235916001600160401b038311610429576020808501948460051b01011161042957565b3461042957604036600319011261042957600435611ec981610947565b6024356001600160401b03811161042957611ee8903690600401611e7c565b9190611ef2613689565b60005b838110611efe57005b80611f16611f0f6001938786613108565b35856138a0565b01611ef5565b34610429576000366003190112610429576008546040516001600160a01b039091168152602090f35b34610429576020366003190112610429576004356000526018602052602060ff604060002054166040519015158152f35b3461042957606036600319011261042957600435611f9381610947565b604435906024356001600160401b03831161042957611fcb81611fbd610a00953690600401611d93565b93611fc6613689565b6138a0565b613ebe565b3461042957604036600319011261042957602060ff612008602435611ff481610947565b6004356000526006845260406000206130f1565b54166040519015158152f35b346104295760403660031901126104295760043561203181611402565b60243560048110156104295763f0cd76fb60e01b6000819052600a6020529160ff61207c337f4455bb2949136e9bf613743e31a75dd719479189dc1cc280856e2b7c4fbd0a206130f1565b54161561208d57610a009250614068565b60405163635440b160e11b815260048101849052336024820152604490fd5b34610429576000806003193601126106655760405181600190600154916120d283611b72565b9182855260209360018116908160001461064357506001146120fe5761048a856105fd81890382611c41565b929450600183528483205b828410612126575050508161048a936105fd9282010193386105ed565b8054858501870152928501928101612109565b346104295760203660031901126104295760043561215681611402565b61215e613924565b61216781612f1a565b5490811561229057612179338361413b565b6121856114a982612f30565b61218e81610e24565b600181036122735750600091826121a483612f1a565b556121af8282614281565b6121b882614306565b6121ce6121c483612f30565b805460ff19169055565b60008051602061532283398151915263ffffffff831691604051903390847fdcfd0c5a905809801119c6e6ac724b029d74cbe8b1265e5a5af5dab3feee17f78880a460008152602090a281303b1561066557604051632142170760e11b81529182908190612241903330600485016130b0565b038183305af1801561160557612260575b5061225d6001600b55565b80f35b806115f961226d92611bf8565b38612252565b604051637d6bc46b60e11b8152918291610a1a916004840161313c565b60405163418c05d760e11b815263ffffffff919091166004820152602490fd5b3461042957600080600319360112610665576008548060d01c918215158061230a575b15612301575060a01c65ffffffffffff165b6040805165ffffffffffff928316815292909116602083015290f35b915050806122e5565b50428310156122d3565b3461042957600036600319011261042957602060405160008152f35b8015150361042957565b346104295760403660031901126104295760043561235781610947565b60243561236381612330565b6001600160a01b0382169182156123ca5761238b9033600052600560205260406000206130f1565b9015159060ff1981541660ff83161790556040519081527f17307eab39ab6107e8899845ad3d59bd9653f200f220920489ca2b5937696c3160203392a3005b604051630b61174360e31b815260048101849052602490fd5b34610429576000366003190112610429576020601354604051908152f35b6040519060c082018281106001600160401b03821117610cfc57604052565b60405190611ca482611bdd565b6001600160401b038111610cfc57601f01601f191660200190565b9291926124548261242d565b916124626040519384611c41565b829481845281830111610429578281602093846000960137010152565b346104295760803660031901126104295760043561249c81610947565b6024356124a881610947565b606435916001600160401b0383116104295736602384011215610429576124dc610a00933690602481600401359101612448565b9160443591613159565b346104295760203660031901126104295761048a6125056004356132ca565b604051918291602083526020830190610573565b34610429576020366003190112610429576004356000526017602052602060ff604060002054166040519015158152f35b346104295760203660031901126104295761048a612505600435613422565b3461042957600036600319011261042957602061258461352c565b65ffffffffffff60405191168152f35b34610429576000366003190112610429576125ad613565565b506001600160a01b03908116330361262a5765ffffffffffff6125ce613565565b90911680158015612620575b61260857506125ef6125f59260085416614d5b565b50614d2a565b50600780546001600160d01b0319169055005b602490604051906319ca5ebb60e01b82526004820152fd5b50428110156125da565b604051636116401160e11b8152336004820152602490fd5b3461042957600036600319011261042957604065ffffffffffff612664613565565b83516001600160a01b0390921682529091166020820152f35b34610429576000806003193601126106655761269761360a565b600160ff1960155416176015557feef043febddf4e1d1cf1f72ff1407b84e036e805aa0934418cb82095da8d71648180a180f35b34610429576000366003190112610429576040517f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03168152602090f35b346104295760003660031901126104295760206040517f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a68152f35b346104295760403660031901126104295760043560243561276b81610947565b8115610ffa5781610a0092600052600660205261278f6001604060002001546136e0565b614d90565b3461042957600080600319360112610665576127ae6135bf565b65ffffffffffff6127bd613565565b90508160d01b60075416600755166127d25780f35b7f8886ebfc4259abdbc16601dd8fb5678e54878f47b3c34836cfc51154a96051098180a180f35b34610429576040366003190112610429576001600160401b036004358181116104295761282a903690600401611e7c565b9160243590811161042957612843903690600401611e7c565b9261284c61360a565b8381036128a35760005b81811061285f57005b61286a818386613108565b35908581101561289e578060051b840135609e19853603018112156104295760019261289891860190613ebe565b01612856565b612fbc565b6040516001621398b960e31b03198152600490fd5b346104295760203660031901126104295761048a6125056004356128db81612ab1565b5061493b565b919060208301926128f182610e24565b52565b346104295760203660031901126104295763ffffffff60043561291681611402565b166000526010602052602060ff6040600020541660405190610e5e81610e24565b3461042957604036600319011261042957602060ff61200860043561295b81610947565b6024359061296882610947565b6001600160a01b0316600090815260058552604090206130f1565b346104295761299136611994565b9061299a6135bf565b6001600160a01b038216918215612a7c576129ce610dd46114a98463ffffffff60e01b166000526009602052604060002090565b612a5a576129df610dd48383614ff6565b612a3d5761152d612a0c91612a078463ffffffff60e01b16600052600a602052604060002090565b6130f1565b6001600160e01b0319167f5f696a96225b3473fae034665456d136492127698c991a5f1172f17bedd4124d600080a3005b6040516369d68c7360e01b8152918291610a1a9160048401613118565b604051631c3b5ba360e31b81526001600160e01b031983166004820152602490fd5b604051630de75ebb60e41b8152600490fd5b3461042957600036600319011261042957602060ff601554166040519015158152f35b90612abb826136f9565b91612ac583610e24565b8215612ace5750565b602490604051906353abab0f60e01b82526004820152fd5b818110612af1575050565b60008155600101612ae6565b634e487b7160e01b600052601160045260246000fd5b600281901b91906001600160fe1b03811603611b5757565b90600682029180830460061490151715611b5757565b612b4b8154611b72565b9081612b55575050565b81601f60009311600114612b67575055565b908083918252612b86601f60208420940160051c840160018501612ae6565b5555565b8054906000815581612b9a575050565b6001906001600160ff1b0383168303611b575760005260206000209160011b8201915b828110612bc957505050565b80612bd5600292612b41565b612be0838201612b41565b01612bbd565b90916001600160a01b03808416928315612d5c5782600094818652600260205260409684888820541696879133151580612cbd575b5090612c6c7fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9284612c9e575b612c51816130d7565b600181540190556109e1876000526002602052604060002090565b80a41692838303612c7d5750505050565b6064945051926364283d7b60e01b8452600484015260248301526044820152fd5b612ca787614c4d565b612cb0856130d7565b8054600019019055612c48565b91939450915080612d18575b15612cd957859291879138612c1b565b878688612cf9579051637e27328960e01b81526004810191909152602490fd5b905163177e802f60e01b81523360048201526024810191909152604490fd5b503387148015612d3e575b80612cc9575085825260046020523385898420541614612cc9565b50868252600560205260ff612d55338a85206130f1565b5416612d23565b604051633250574960e11b815260006004820152602490fd5b6000908152600260205260409020546001600160a01b0316151590565b60405190612d9f82611c0b565b60008252565b90601f8211612db2575050565b611ca49160146000526020600020906020601f840160051c83019310612de0575b601f0160051c0190612ae6565b9091508190612dd3565b9190601f8111612df957505050565b611ca4926000526020600020906020601f840160051c83019310612de057601f0160051c0190612ae6565b9092916001600160401b038111610cfc57612e4981612e438454611b72565b84612dea565b6000601f8211600114612e8a578190612e7b939495600092612e7f575b50508160011b916000199060031b1c19161790565b9055565b013590503880612e66565b601f19821694612e9f84600052602060002090565b91805b878110612eda575083600195969710612ec0575b505050811b019055565b0135600019600384901b60f8161c19169055388080612eb6565b90926020600181928686013581550194019101612ea2565b90918060409360208452816020850152848401376000828201840152601f01601f1916010190565b63ffffffff16600052600c602052604060002090565b63ffffffff166000526010602052604060002090565b9081602091031261042957516105a981610947565b6040513d6000823e3d90fd5b604090600192949363ffffffff6060830196168252612f8581610e24565b60208201520152565b60409194939263ffffffff6060830196168252612faa81610e24565b6020820152612fb883610e24565b0152565b634e487b7160e01b600052603260045260246000fd5b90600e5482101561289e57600e600052600382901c7fbb7b4a454dc3493923482f07822329ed19e8244eff582cc204f8554c3620c3fd019160021b601c1690565b919091805483101561289e57600052601c60206000208360031c019260021b1690565b600e5490600160401b821015610cfc57613059826001611ca49401600e55612fd2565b90919063ffffffff8084549260031b9316831b921b1916179055565b80549190600160401b831015610cfc5782613059916001611ca495018155613013565b906130a281610e24565b60ff80198354169116179055565b6001600160a01b0391821681529116602082015263ffffffff909116604082015260600190565b6001600160a01b0316600090815260036020526040902090565b9060018060a01b0316600052602052604060002090565b919081101561289e5760051b0190565b6001600160e01b031990911681526001600160a01b03909116602082015260400190565b6020909392919363ffffffff6040820195168152612fb883610e24565b91929092613168818585612be6565b833b613175575b50505050565b61319a916020916040519384928392630a85bd0160e11b9788855233600486016143e0565b038160006001600160a01b0388165af16000918161322e575b506131f257826131c1614411565b80519190826131eb57604051633250574960e11b81526001600160a01b0383166004820152602490fd5b9050602001fd5b6001600160e01b0319160361320b57503880808061316f565b604051633250574960e11b81526001600160a01b03919091166004820152602490fd5b61325191925060203d602011613258575b6132498183611c41565b8101906143cb565b90386131b3565b503d61323f565b906132698261242d565b6132766040519182611c41565b8281528092613287601f199161242d565b0190602036910137565b91908203918211611b5757565b90815181101561289e570160200190565b9060028201809211611b5757565b91908201809211611b5757565b906132d482612ab1565b916132de83610e24565b60019280840361338e57506132f860ff60025b1691614441565b9261330e6133058361325f565b92855190613291565b60005b8181106133795750819293946000925b61332d575b5050505090565b805183101561337457838361335461334683968561329e565b516001600160f81b03191690565b61336c61336183876132bd565b9160001a918961329e565b530192613321565b613326565b80603061338785938761329e565b5301613311565b8061339a600292610e24565b036133ab576132f860ff60036132f1565b6132f860ff60056132f1565b906133ca60209282815194859201610550565b0190565b90611ca4603d60405180947f646174613a6170706c69636174696f6e2f6a736f6e3b6261736536342c00000060208301526134128151809260208686019101610550565b810103601d810185520183611c41565b61342b81613584565b50600081815260206017815260ff6040832054161580613519575b61346557505061346061345b6105a99261493b565b614b66565b6133ce565b9091613470906132ca565b90604051928391816014549061348582611b72565b916001908181169081156134f857506001146134bb575b505050506134ad906105a9936133b7565b03601f198101835282611c41565b9091929350601482528382205b8383106134e257505050820101826134ad6105a93861349c565b80548884018601528795509184019181016134c8565b60ff191687860152505050801515028301019050826134ad6105a93861349c565b50613525601454611b72565b1515613446565b6008548060d01c801515908161355b575b50156135515760a01c65ffffffffffff1690565b5060075460d01c90565b905042113861353d565b6007546001600160a01b0381169160a09190911c65ffffffffffff1690565b6000818152600260205260409020546001600160a01b03169081156135a7575090565b60249060405190637e27328960e01b82526004820152fd5b60008052600660205260ff6135e2336000805160206153428339815191526130f1565b5416156135eb57565b60405163e2517d3f60e01b815233600482015260006024820152604490fd5b7f6bd6b5318a46e5fff572d5e4258a20774aab40cc35ac7680654b9081fcc82f806000819052600660205260ff613661337f767ec93f3018d5f6f9ad61a90116e6e164567b9a2d018a8d39fdbafd97069ec46130f1565b54161561366b5750565b6044906040519063e2517d3f60e01b82523360048301526024820152fd5b7f9f2df0fed2c77648de5860a4cc508cd0818c85b8b8a1ab4ceeef8d981c8956a66000819052600660205260ff613661337f3195c024b2ddd6d9b8f6c836aa52f67fe69376c8903d009b80229b3ce4425f516130f1565b80600052600660205260ff6136613360406000206130f1565b600181101580613759575b61375357606481101580613747575b613741576127108110159081613733575b5061372e57600090565b600390565b6201869f9150111538613724565b50600290565b506103e7811115613713565b50600190565b506063811115613704565b61376d81612ab1565b5061377781612d75565b156110815760ff601554166113f05780600052601860205260ff6040600020541661379f5750565b60249060405190630c823b0160e31b82526004820152fd5b6000828152600260205260409020546001600160a01b039081169291906137fb9084613839575b82169182613824575b6109e1846000526002602052604060002090565b827fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef600080a490565b61382d816130d7565b600181540190556137e7565b61384d846000526004602052604060002090565b80546001600160a01b0319169055613864856130d7565b80546000190190556137de565b90336001600160a01b0382160361388e5761388b91614d90565b50565b60405163334bd91960e11b8152600490fd5b6138a982612ab1565b506000828152600260205260409020546001600160a01b039290831661390c5782821615612d5c576138da916137b7565b166138f357611ca46138ee60135460010190565b601355565b6040516339e3563760e11b815260006004820152602490fd5b602490604051906331e6b83f60e01b82526004820152fd5b6002600b5414613935576002600b55565b604051633ee5aeb560e01b8152600490fd5b51906001600160401b038216820361042957565b81601f820112156104295780516139718161242d565b9261397f6040519485611c41565b81845260208284010111610429576105a99160208085019101610550565b5190600382101561042957565b5190611ca482611402565b6020818303126104295780516001600160401b039182821161042957019160c083820312610429576139e5612401565b926139ef81613947565b845260208101518381116104295782613a0991830161395b565b6020850152613a1a6040820161399d565b6040850152606081015192831161042957613a3c60a092613a5194830161395b565b606085015260808101516080850152016139aa565b60a082015290565b60031115610e2e57565b908152604081019291906003821015610e2e5760200152565b9081602091031261042957516105a981612330565b9081527fe96936c5a4ccb559e93af90724d9deaac580b12f4b2c2a3e3f7e64e7abf7393060208201526001600160a01b03909116604082015260600190565b604051631e31f22d60e21b8152600481018290526001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001690600081602481855afa801561160557604091600091613bf9575b500160018151613b3881613a59565b613b4181613a59565b03613bd057506020604051809263852e86ab60e01b82528180613b68888860048401613a91565b03915afa90811561160557600091613ba1575b5015613b85575050565b610a1a60405192839263387751e760e11b845260048401613a91565b613bc3915060203d602011613bc9575b613bbb8183611c41565b810190613a7c565b38613b7b565b503d613bb1565b90505190613bdd82613a59565b610a1a604051928392630cb72fc560e01b845260048401613a63565b613c1691503d806000833e613c0e8183611c41565b8101906139b5565b38613b29565b91909165ffffffffffff80809416911601918211611b5757565b903590601e198136030182121561042957018035906001600160401b0382116104295760200191813603831361042957565b903590601e198136030182121561042957018035906001600160401b03821161042957602001918160051b3603831361042957565b919081101561289e5760051b81013590603e1981360301821215610429570190565b805482101561289e5760005260206000209060011b0190600090565b91909182516001600160401b038111610cfc57613cfc81612e438454611b72565b602080601f8311600114613d3a57508190612e7b939495600092613d2f5750508160011b916000199060031b1c19161790565b015190503880612e66565b90601f19831695613d5085600052602060002090565b926000905b888210613d8c57505083600195969710613d7357505050811b019055565b015160001960f88460031b161c19169055388080612eb6565b80600185968294968601518155019501930190613d55565b91908254600160401b811015610cfc57613dc690600194600182018155613cbf565b919091613eb9578051938451906001600160401b038211610cfc57613df582613def8654611b72565b86612dea565b60208091601f8411600114613e3e57505091613e3282602093600195611ca49899600092613d2f5750508160011b916000199060031b1c19161790565b84555b01519101613cdb565b96601f92919219841697613e5787600052602060002090565b936000915b8a8310613ea2575050509260019492859260209583611ca49a9b10613e89575b505050811b018455613e35565b015160001960f88460031b161c19169055388080613e7c565b838501518655948501949381019391810191613e5c565b611b5c565b90613ec882613764565b613f12613edf836000526016602052604060002090565b613ef3613eec8480613c36565b9083612e24565b6004602091613f056020860186613c36565b6001959160018401612e24565b613f2c613f226040870187613c36565b9060028401612e24565b613f46613f3c6060870187613c36565b9060038401612e24565b0190613f5182612b8a565b6000835b613fd5575b5050505050613fd081613f9b61152d7ff8e1a15aba9398e019f0b49df1a4fde98ee17ae345cb5f6b5e2c27f5033e8ce7946000526017602052604060002090565b604051918183927f043282acb0221e6f17ff7e7e56f271a3c5550143829948a198bc6025fa1e7b88600080a282526020820190565b0390a1565b60808501613fe38187613c68565b9050821015614062578493929184916140599061404f8961404661403361402a8761401661402261401c83838b8a613c68565b90613c9d565b80613c36565b989096613c68565b89810190613c36565b91909261403e612420565b953691612448565b84523691612448565b8582015285613da4565b01909192613f55565b50613f5a565b61407182610e24565b811561411b5761408081612f1a565b5415612290576140926114a982612f30565b61409f610dd48483614e00565b6140fd5782906140ae82610e24565b6140b781610e24565b146140f95763ffffffff816140e3846140de60008051602061532283398151915295612f30565b613098565b6140f46040519283921694826128e1565b0390a2565b5050565b604051637c3bc50760e11b8152928392610a1a929060048501612f8e565b604051637b27775160e01b815263ffffffff919091166004820152602490fd5b60405163852e86ab60e01b8152600481018290527f9715bba38d6b2b521dc14f3778a63487aefa916e5adf27d24b395e9e13d7dabc60248201526001600160a01b038381166044830152602090829060649082907f0000000000000000000000000000000000000000000000000000000000000000165afa9081156116055760009161421d575b50156141cc575050565b60405163387751e760e11b815260048101919091527f9715bba38d6b2b521dc14f3778a63487aefa916e5adf27d24b395e9e13d7dabc60248201526001600160a01b03919091166044820152606490fd5b614236915060203d602011613bc957613bbb8183611c41565b386141c2565b8054801561426b5760001901906142686142568383613013565b63ffffffff82549160031b1b19169055565b55565b634e487b7160e01b600052603160045260246000fd5b600052600d602052604060002080549060005b8281106142a15750505050565b6142ab8183613013565b63ffffffff9154908260039281891692841b1c16146142ce575050600101614294565b90945091926000198101908111611b5757611ca494614301936142f46130599387613013565b9054911b1c169184613013565b61423c565b63ffffffff90818116600052600f60205260406000205480156143c6576000199281840190828211611b5757600e54858101908111611b5757808303614382575b50505050600e5490811561426b57600092614268920161436961425682612fd2565b600e5563ffffffff16600052600f602052604060002090565b6143bc92613059926143966143a693612fd2565b90549060031b1c16928391612fd2565b63ffffffff16600052600f602052604060002090565b5538808080614347565b505050565b9081602091031261042957516105a981610417565b6001600160a01b0391821681529116602082015260408101919091526080606082018190526105a992910190610573565b3d1561443c573d906144228261242d565b916144306040519384611c41565b82523d6000602084013e565b606090565b6000908072184f03e93ff9f4daa797ed6e38ed64bf6a1f0160401b8082101561456c575b506d04ee2d6d415b85acef81000000008083101561455d575b50662386f26fc100008083101561454e575b506305f5e1008083101561453f575b5061271080831015614530575b506064821015614520575b600a80921015614516575b6001908160216144d46001870161325f565b95860101905b6144e5575050505090565b600019019083906f181899199a1a9b1b9c1cb0b131b232b360811b8282061a835304918215613374579190826144da565b91600101916144c2565b91906064600291049101916144b7565b600491939204910191386144ac565b6008919392049101913861449f565b60109193920491019138614490565b6020919392049101913861447e565b604093508104915038614465565b90611ca46033604051809472021b63ab290283937bb34b232b91021b7b2329606d1b60208301526145b48151809260208686019101610550565b8101036013810185520183611c41565b604051906145d182611c26565b602582526437b1b7b61760d91b6040837f412050726f766964657220436f6465206f662074686520436c75652050726f7460208201520152565b603b611ca491939293604051948591683d913730b6b2911d1160b91b6020840152614640815180926020602987019101610550565b8201701116113232b9b1b934b83a34b7b7111d1160791b6029820152614670825180936020603a85019101610550565b01601160f91b603a82015203601b810185520183611c41565b602b611ca49193929360405194816146ab879351809260208087019101610550565b820169161134b6b0b3b2911d1160b11b60208201526146d4825180936020602a85019101610550565b01601160f91b602a82015203600b810185520183611c41565b6029611ca491939293604051948161470f879351809260208087019101610550565b82016716113ab936111d1160c11b6020820152614736825180936020602885019101610550565b01601160f91b6028820152036009810185520183611c41565b6040519061475c82611bdd565b60018252602160f91b6020830152565b6040519061477982611bdd565b60018252604160f81b6020830152565b6040519061479682611bdd565b60018252605360f81b6020830152565b604e90611ca492949360405195826147c8889451809260208088019101610550565b830177161130ba3a3934b13aba32b9911d3d9133b930b232911d1160411b60208201526147ff825180936020603885019101610550565b016a1116113234b3b4ba39911d60a91b6038820152614828825180936020604385019101610550565b016a2c22747261697473223a5b60a81b604382015203602e810185520183611c41565b90611ca4602160405184614869829651809260208086019101610550565b8101600b60fa1b6020820152036001810185520183611c41565b602790611ca492949360405195826148a5889451809260208088019101610550565b8301612d9160f11b60208201526148c6825180936020602285019101610550565b016211161160e91b60228201526148e7825180936020602585019101610550565b0161225d60f01b6025820152036007810185520183611c41565b90611ca460236040518461491f829651809260208086019101610550565b8101625d7d7d60e81b6020820152036003810185520183611c41565b9061494582612ab1565b6004614a0c614967614956866132ca565b956000526016602052604060002090565b926149728454611b72565b15614afb5761498861498385611c62565b614e8d565b956149b46001976001870161499d8154611b72565b15614aef576149836149ae91611c62565b9061460b565b91600286016149c38154611b72565b614ad1575b50600386016149d78154611b72565b614ab3575b506149e681610e24565b60018103614a7d5750614a066149fa614789565b91979596975b51614441565b916147a6565b920180546000915b818310614a2857505050506105a990614901565b909192614a62819695614a3b8685613cbf565b5086614a6d575b614a5c61498385614a5561498385611c62565b9301611c62565b91614883565b949593019190614a14565b90614a779061484b565b90614a42565b80614a89600292610e24565b03614aa357614a06614a9961476c565b9197959697614a00565b614a06614aae61474f565b614a99565b92614ac4614983614aca9395611c62565b906146ed565b91386149dc565b92614ae2614983614ae89395611c62565b90614689565b91386149c8565b506149ae6149836145c4565b6149886149838761457a565b60405190614b1482611c26565b604082527f6768696a6b6c6d6e6f707172737475767778797a303132333435363738392b2f6040837f4142434445464748494a4b4c4d4e4f505152535455565758595a61626364656660208201520152565b805115614c4457614b75614b07565b614b99614b94614b8f614b8885516132af565b6003900490565b612b13565b61325f565b91602083019181825183016020810191825193600084525b828210614bf25750505052516003900660018114614bdf57600214614bd4575090565b603d90600019015390565b50603d9081600019820153600119015390565b9091956004906003809401938451600190603f9082828260121c16880101518553828282600c1c16880101518386015382828260061c1688010151600286015316850101519082015301959190614bb1565b506105a9612d92565b614c61906000526004602052604060002090565b80546001600160a01b0319169055565b600780546001600160d01b031660d09290921b6001600160d01b031916919091179055565b906008548060d01c80614cdd575b5050600880546001600160a01b031660a09390931b65ffffffffffff60a01b169290921760d09190911b6001600160d01b031916179055565b421115614cff5765ffffffffffff614cf89160a01c16614c71565b3880614ca4565b507f2b1fa2edafe6f7b9e97c1a9e0c3660e645beb2dcaa2d45bdbf9beaf5472e1ec5600080a1614cf8565b6008546001600160a01b039190828116610ffa576001600160a01b031916918116919091176008556105a9906150d3565b6008546105a991906001600160a01b0380831690821614614d7d575b506151d2565b6001600160a01b03191660085538614d77565b906105a991801580614db7575b1561524f57600880546001600160a01b031916905561524f565b506008546001600160a01b03838116911614614d9d565b65ffffffffffff90818111614de1571690565b604490604051906306dfcc6560e41b8252603060048301526024820152fd5b614e0982610e24565b614e1281610e24565b818114614e7757614e2281610e24565b60018114614e515780614e36600292610e24565b14614e415750600090565b80614e4d600392610e24565b1490565b50614e5b81610e24565b60028114908115614e6a575090565b60039150614e4d81610e24565b5050600190565b6000198114611b575760010190565b90614e9b614b948351612b2b565b600092835b8151851015614fef57614eb6613346868461329e565b946001600160f81b03198616601160f91b8114908115614fe1575b5015614f105781605c614eef614ee8600195614e7e565b928761329e565b53614f07614efc82614e7e565b9760001a918661329e565b535b0193614ea0565b8560f81c9560208710600014614fd057605c614f35614f2e85614e7e565b948761329e565b536075614f44614f2e85614e7e565b53614f5d614f5184614e7e565b9360309182918861329e565b53614f6a614f2e85614e7e565b5360fc1c6010968782101561289e576f181899199a1a9b1b9c1cb0b131b232b360811b93600f9190614fa886614f9f83614e7e565b951a918961329e565b53169687101561289e57614fca600193614fc183614e7e565b981a918661329e565b53614f09565b9550600191614fca614efc82614e7e565b601760fa1b14905038614ed1565b8252509150565b906040519160208084018160006301ffc9a760e01b968784528760248201526024815261502281611c26565b51617530938685fa943d60005190876150c8575b50866150be575b508561505b575b5050508261505157505090565b6105a992506152c2565b83955090600091839460405185810192835263ffffffff60e01b60248201526024815261508781611c26565b5192fa60005190913d836150b3575b5050816150a9575b501591388080615044565b905015153861509e565b101591503880615096565b151595503861503d565b841115965038615036565b6000808052600660205260ff6150f7836000805160206153428339815191526130f1565b541661515257808052600660205261511282604083206130f1565b805460ff1916600117905533916001600160a01b0316907f2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d8180a4600190565b905090565b600090808252600660205260ff61517184604085206130f1565b54166151cc57808252600660205261518c83604084206130f1565b805460ff1916600117905533926001600160a01b0316917f2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d9080a4600190565b50905090565b6000808052600660205260ff6151f6836000805160206153428339815191526130f1565b54161561515257808052600660205261521282604083206130f1565b805460ff1916905533916001600160a01b0316907ff6391f5c32d9c69d2a47ea670b442974b53935d1edc7fd64eb21e047a839171b8180a4600190565b600090808252600660205260ff61526984604085206130f1565b5416156151cc57808252600660205261528583604084206130f1565b805460ff1916905533926001600160a01b0316917ff6391f5c32d9c69d2a47ea670b442974b53935d1edc7fd64eb21e047a839171b9080a4600190565b600090602092604051848101916301ffc9a760e01b835263ffffffff60e01b166024820152602481526152f481611c26565b5191617530fa6000513d82615315575b508161530e575090565b9050151590565b6020111591503861530456fe0632b7fb573a4c200d7d040bcd746144e776feea5d07336d1a3a1402b229057a54cdd369e4e8a8515e52ca72ec816c2101831ad1f18bf44102ed171459c9b4f8a26469706673582212200b829cb4d5312c1a80c4c207692e72b74d50a2b53321a4201af1c555e070902f64736f6c634300081800332f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563b10e2d527612073b26eecdfd717e6a320cf44b4afac2b0732d9fcbe2b7fa0cf6",
 }
 
 // ClueCodeABI is the input ABI used to generate the binding from.
@@ -68,7 +59,7 @@ var ClueCodeABI = ClueCodeMetaData.ABI
 var ClueCodeBin = ClueCodeMetaData.Bin
 
 // DeployClueCode deploys a new Ethereum contract, binding an instance of ClueCode to it.
-func DeployClueCode(auth *bind.TransactOpts, backend bind.ContractBackend, admin common.Address, adminDelay *big.Int, minter common.Address, initialURI string) (common.Address, *types.Transaction, *ClueCode, error) {
+func DeployClueCode(auth *bind.TransactOpts, backend bind.ContractBackend, entities_ common.Address, admin common.Address, adminDelay *big.Int, minter common.Address, initialURI string) (common.Address, *types.Transaction, *ClueCode, error) {
 	parsed, err := ClueCodeMetaData.GetAbi()
 	if err != nil {
 		return common.Address{}, nil, nil, err
@@ -77,7 +68,7 @@ func DeployClueCode(auth *bind.TransactOpts, backend bind.ContractBackend, admin
 		return common.Address{}, nil, nil, errors.New("GetABI returned nil")
 	}
 
-	address, tx, contract, err := bind.DeployContract(auth, *parsed, common.FromHex(ClueCodeBin), backend, admin, adminDelay, minter, initialURI)
+	address, tx, contract, err := bind.DeployContract(auth, *parsed, common.FromHex(ClueCodeBin), backend, entities_, admin, adminDelay, minter, initialURI)
 	if err != nil {
 		return common.Address{}, nil, nil, err
 	}
@@ -350,6 +341,51 @@ func (_ClueCode *ClueCodeCallerSession) MINTERROLE() ([32]byte, error) {
 	return _ClueCode.Contract.MINTERROLE(&_ClueCode.CallOpts)
 }
 
+// AllVaultCodes is a free data retrieval call binding the contract method 0x5fdbccc9.
+//
+// Solidity: function allVaultCodes() view returns(uint32[] codes, uint32 total)
+func (_ClueCode *ClueCodeCaller) AllVaultCodes(opts *bind.CallOpts) (struct {
+	Codes []uint32
+	Total uint32
+}, error) {
+	var out []interface{}
+	err := _ClueCode.contract.Call(opts, &out, "allVaultCodes")
+
+	outstruct := new(struct {
+		Codes []uint32
+		Total uint32
+	})
+	if err != nil {
+		return *outstruct, err
+	}
+
+	outstruct.Codes = *abi.ConvertType(out[0], new([]uint32)).(*[]uint32)
+	outstruct.Total = *abi.ConvertType(out[1], new(uint32)).(*uint32)
+
+	return *outstruct, err
+
+}
+
+// AllVaultCodes is a free data retrieval call binding the contract method 0x5fdbccc9.
+//
+// Solidity: function allVaultCodes() view returns(uint32[] codes, uint32 total)
+func (_ClueCode *ClueCodeSession) AllVaultCodes() (struct {
+	Codes []uint32
+	Total uint32
+}, error) {
+	return _ClueCode.Contract.AllVaultCodes(&_ClueCode.CallOpts)
+}
+
+// AllVaultCodes is a free data retrieval call binding the contract method 0x5fdbccc9.
+//
+// Solidity: function allVaultCodes() view returns(uint32[] codes, uint32 total)
+func (_ClueCode *ClueCodeCallerSession) AllVaultCodes() (struct {
+	Codes []uint32
+	Total uint32
+}, error) {
+	return _ClueCode.Contract.AllVaultCodes(&_ClueCode.CallOpts)
+}
+
 // BalanceOf is a free data retrieval call binding the contract method 0x70a08231.
 //
 // Solidity: function balanceOf(address owner) view returns(uint256)
@@ -441,6 +477,37 @@ func (_ClueCode *ClueCodeSession) Canonical(code *big.Int) (string, error) {
 // Solidity: function canonical(uint256 code) pure returns(string)
 func (_ClueCode *ClueCodeCallerSession) Canonical(code *big.Int) (string, error) {
 	return _ClueCode.Contract.Canonical(&_ClueCode.CallOpts, code)
+}
+
+// ClueEntities is a free data retrieval call binding the contract method 0xd3a83638.
+//
+// Solidity: function clueEntities() view returns(address)
+func (_ClueCode *ClueCodeCaller) ClueEntities(opts *bind.CallOpts) (common.Address, error) {
+	var out []interface{}
+	err := _ClueCode.contract.Call(opts, &out, "clueEntities")
+
+	if err != nil {
+		return *new(common.Address), err
+	}
+
+	out0 := *abi.ConvertType(out[0], new(common.Address)).(*common.Address)
+
+	return out0, err
+
+}
+
+// ClueEntities is a free data retrieval call binding the contract method 0xd3a83638.
+//
+// Solidity: function clueEntities() view returns(address)
+func (_ClueCode *ClueCodeSession) ClueEntities() (common.Address, error) {
+	return _ClueCode.Contract.ClueEntities(&_ClueCode.CallOpts)
+}
+
+// ClueEntities is a free data retrieval call binding the contract method 0xd3a83638.
+//
+// Solidity: function clueEntities() view returns(address)
+func (_ClueCode *ClueCodeCallerSession) ClueEntities() (common.Address, error) {
+	return _ClueCode.Contract.ClueEntities(&_ClueCode.CallOpts)
 }
 
 // CodeFrozen is a free data retrieval call binding the contract method 0x8a49dc59.
@@ -753,37 +820,6 @@ func (_ClueCode *ClueCodeCallerSession) HasMetadata(code *big.Int) (bool, error)
 	return _ClueCode.Contract.HasMetadata(&_ClueCode.CallOpts, code)
 }
 
-// HasOrgRole is a free data retrieval call binding the contract method 0x852e86ab.
-//
-// Solidity: function hasOrgRole(uint256 orgId, bytes32 role, address account) view returns(bool)
-func (_ClueCode *ClueCodeCaller) HasOrgRole(opts *bind.CallOpts, orgId *big.Int, role [32]byte, account common.Address) (bool, error) {
-	var out []interface{}
-	err := _ClueCode.contract.Call(opts, &out, "hasOrgRole", orgId, role, account)
-
-	if err != nil {
-		return *new(bool), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(bool)).(*bool)
-
-	return out0, err
-
-}
-
-// HasOrgRole is a free data retrieval call binding the contract method 0x852e86ab.
-//
-// Solidity: function hasOrgRole(uint256 orgId, bytes32 role, address account) view returns(bool)
-func (_ClueCode *ClueCodeSession) HasOrgRole(orgId *big.Int, role [32]byte, account common.Address) (bool, error) {
-	return _ClueCode.Contract.HasOrgRole(&_ClueCode.CallOpts, orgId, role, account)
-}
-
-// HasOrgRole is a free data retrieval call binding the contract method 0x852e86ab.
-//
-// Solidity: function hasOrgRole(uint256 orgId, bytes32 role, address account) view returns(bool)
-func (_ClueCode *ClueCodeCallerSession) HasOrgRole(orgId *big.Int, role [32]byte, account common.Address) (bool, error) {
-	return _ClueCode.Contract.HasOrgRole(&_ClueCode.CallOpts, orgId, role, account)
-}
-
 // HasRole is a free data retrieval call binding the contract method 0x91d14854.
 //
 // Solidity: function hasRole(bytes32 role, address account) view returns(bool)
@@ -1034,10 +1070,10 @@ func (_ClueCode *ClueCodeCallerSession) Name() (string, error) {
 
 // OnERC721Received is a free data retrieval call binding the contract method 0x150b7a02.
 //
-// Solidity: function onERC721Received(address , address , uint256 , bytes ) view returns(bytes4)
-func (_ClueCode *ClueCodeCaller) OnERC721Received(opts *bind.CallOpts, arg0 common.Address, arg1 common.Address, arg2 *big.Int, arg3 []byte) ([4]byte, error) {
+// Solidity: function onERC721Received(address , address , uint256 tokenId, bytes ) view returns(bytes4)
+func (_ClueCode *ClueCodeCaller) OnERC721Received(opts *bind.CallOpts, arg0 common.Address, arg1 common.Address, tokenId *big.Int, arg3 []byte) ([4]byte, error) {
 	var out []interface{}
-	err := _ClueCode.contract.Call(opts, &out, "onERC721Received", arg0, arg1, arg2, arg3)
+	err := _ClueCode.contract.Call(opts, &out, "onERC721Received", arg0, arg1, tokenId, arg3)
 
 	if err != nil {
 		return *new([4]byte), err
@@ -1051,109 +1087,47 @@ func (_ClueCode *ClueCodeCaller) OnERC721Received(opts *bind.CallOpts, arg0 comm
 
 // OnERC721Received is a free data retrieval call binding the contract method 0x150b7a02.
 //
-// Solidity: function onERC721Received(address , address , uint256 , bytes ) view returns(bytes4)
-func (_ClueCode *ClueCodeSession) OnERC721Received(arg0 common.Address, arg1 common.Address, arg2 *big.Int, arg3 []byte) ([4]byte, error) {
-	return _ClueCode.Contract.OnERC721Received(&_ClueCode.CallOpts, arg0, arg1, arg2, arg3)
+// Solidity: function onERC721Received(address , address , uint256 tokenId, bytes ) view returns(bytes4)
+func (_ClueCode *ClueCodeSession) OnERC721Received(arg0 common.Address, arg1 common.Address, tokenId *big.Int, arg3 []byte) ([4]byte, error) {
+	return _ClueCode.Contract.OnERC721Received(&_ClueCode.CallOpts, arg0, arg1, tokenId, arg3)
 }
 
 // OnERC721Received is a free data retrieval call binding the contract method 0x150b7a02.
 //
-// Solidity: function onERC721Received(address , address , uint256 , bytes ) view returns(bytes4)
-func (_ClueCode *ClueCodeCallerSession) OnERC721Received(arg0 common.Address, arg1 common.Address, arg2 *big.Int, arg3 []byte) ([4]byte, error) {
-	return _ClueCode.Contract.OnERC721Received(&_ClueCode.CallOpts, arg0, arg1, arg2, arg3)
+// Solidity: function onERC721Received(address , address , uint256 tokenId, bytes ) view returns(bytes4)
+func (_ClueCode *ClueCodeCallerSession) OnERC721Received(arg0 common.Address, arg1 common.Address, tokenId *big.Int, arg3 []byte) ([4]byte, error) {
+	return _ClueCode.Contract.OnERC721Received(&_ClueCode.CallOpts, arg0, arg1, tokenId, arg3)
 }
 
-// OrganisationOf is a free data retrieval call binding the contract method 0x78c7c8b4.
+// OrganisationVaultCodes is a free data retrieval call binding the contract method 0x08eebbaa.
 //
-// Solidity: function organisationOf(uint256 orgId) view returns((uint64,string,uint8,string,uint32))
-func (_ClueCode *ClueCodeCaller) OrganisationOf(opts *bind.CallOpts, orgId *big.Int) (IClueProviderCodeOrganisation, error) {
+// Solidity: function organisationVaultCodes(uint256 orgId) view returns(uint32[])
+func (_ClueCode *ClueCodeCaller) OrganisationVaultCodes(opts *bind.CallOpts, orgId *big.Int) ([]uint32, error) {
 	var out []interface{}
-	err := _ClueCode.contract.Call(opts, &out, "organisationOf", orgId)
+	err := _ClueCode.contract.Call(opts, &out, "organisationVaultCodes", orgId)
 
 	if err != nil {
-		return *new(IClueProviderCodeOrganisation), err
+		return *new([]uint32), err
 	}
 
-	out0 := *abi.ConvertType(out[0], new(IClueProviderCodeOrganisation)).(*IClueProviderCodeOrganisation)
+	out0 := *abi.ConvertType(out[0], new([]uint32)).(*[]uint32)
 
 	return out0, err
 
 }
 
-// OrganisationOf is a free data retrieval call binding the contract method 0x78c7c8b4.
+// OrganisationVaultCodes is a free data retrieval call binding the contract method 0x08eebbaa.
 //
-// Solidity: function organisationOf(uint256 orgId) view returns((uint64,string,uint8,string,uint32))
-func (_ClueCode *ClueCodeSession) OrganisationOf(orgId *big.Int) (IClueProviderCodeOrganisation, error) {
-	return _ClueCode.Contract.OrganisationOf(&_ClueCode.CallOpts, orgId)
+// Solidity: function organisationVaultCodes(uint256 orgId) view returns(uint32[])
+func (_ClueCode *ClueCodeSession) OrganisationVaultCodes(orgId *big.Int) ([]uint32, error) {
+	return _ClueCode.Contract.OrganisationVaultCodes(&_ClueCode.CallOpts, orgId)
 }
 
-// OrganisationOf is a free data retrieval call binding the contract method 0x78c7c8b4.
+// OrganisationVaultCodes is a free data retrieval call binding the contract method 0x08eebbaa.
 //
-// Solidity: function organisationOf(uint256 orgId) view returns((uint64,string,uint8,string,uint32))
-func (_ClueCode *ClueCodeCallerSession) OrganisationOf(orgId *big.Int) (IClueProviderCodeOrganisation, error) {
-	return _ClueCode.Contract.OrganisationOf(&_ClueCode.CallOpts, orgId)
-}
-
-// OrganisationSigner is a free data retrieval call binding the contract method 0x2771ccf5.
-//
-// Solidity: function organisationSigner(uint256 orgId) view returns(bytes32)
-func (_ClueCode *ClueCodeCaller) OrganisationSigner(opts *bind.CallOpts, orgId *big.Int) ([32]byte, error) {
-	var out []interface{}
-	err := _ClueCode.contract.Call(opts, &out, "organisationSigner", orgId)
-
-	if err != nil {
-		return *new([32]byte), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new([32]byte)).(*[32]byte)
-
-	return out0, err
-
-}
-
-// OrganisationSigner is a free data retrieval call binding the contract method 0x2771ccf5.
-//
-// Solidity: function organisationSigner(uint256 orgId) view returns(bytes32)
-func (_ClueCode *ClueCodeSession) OrganisationSigner(orgId *big.Int) ([32]byte, error) {
-	return _ClueCode.Contract.OrganisationSigner(&_ClueCode.CallOpts, orgId)
-}
-
-// OrganisationSigner is a free data retrieval call binding the contract method 0x2771ccf5.
-//
-// Solidity: function organisationSigner(uint256 orgId) view returns(bytes32)
-func (_ClueCode *ClueCodeCallerSession) OrganisationSigner(orgId *big.Int) ([32]byte, error) {
-	return _ClueCode.Contract.OrganisationSigner(&_ClueCode.CallOpts, orgId)
-}
-
-// OrganisationSignersOf is a free data retrieval call binding the contract method 0xebc29b4b.
-//
-// Solidity: function organisationSignersOf(uint256 orgId) view returns(bytes32[])
-func (_ClueCode *ClueCodeCaller) OrganisationSignersOf(opts *bind.CallOpts, orgId *big.Int) ([][32]byte, error) {
-	var out []interface{}
-	err := _ClueCode.contract.Call(opts, &out, "organisationSignersOf", orgId)
-
-	if err != nil {
-		return *new([][32]byte), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new([][32]byte)).(*[][32]byte)
-
-	return out0, err
-
-}
-
-// OrganisationSignersOf is a free data retrieval call binding the contract method 0xebc29b4b.
-//
-// Solidity: function organisationSignersOf(uint256 orgId) view returns(bytes32[])
-func (_ClueCode *ClueCodeSession) OrganisationSignersOf(orgId *big.Int) ([][32]byte, error) {
-	return _ClueCode.Contract.OrganisationSignersOf(&_ClueCode.CallOpts, orgId)
-}
-
-// OrganisationSignersOf is a free data retrieval call binding the contract method 0xebc29b4b.
-//
-// Solidity: function organisationSignersOf(uint256 orgId) view returns(bytes32[])
-func (_ClueCode *ClueCodeCallerSession) OrganisationSignersOf(orgId *big.Int) ([][32]byte, error) {
-	return _ClueCode.Contract.OrganisationSignersOf(&_ClueCode.CallOpts, orgId)
+// Solidity: function organisationVaultCodes(uint256 orgId) view returns(uint32[])
+func (_ClueCode *ClueCodeCallerSession) OrganisationVaultCodes(orgId *big.Int) ([]uint32, error) {
+	return _ClueCode.Contract.OrganisationVaultCodes(&_ClueCode.CallOpts, orgId)
 }
 
 // Owner is a free data retrieval call binding the contract method 0x8da5cb5b.
@@ -1432,37 +1406,6 @@ func (_ClueCode *ClueCodeCallerSession) TotalMinted() (*big.Int, error) {
 	return _ClueCode.Contract.TotalMinted(&_ClueCode.CallOpts)
 }
 
-// TotalOrganisation is a free data retrieval call binding the contract method 0xf7295169.
-//
-// Solidity: function totalOrganisation() view returns(uint248)
-func (_ClueCode *ClueCodeCaller) TotalOrganisation(opts *bind.CallOpts) (*big.Int, error) {
-	var out []interface{}
-	err := _ClueCode.contract.Call(opts, &out, "totalOrganisation")
-
-	if err != nil {
-		return *new(*big.Int), err
-	}
-
-	out0 := *abi.ConvertType(out[0], new(*big.Int)).(**big.Int)
-
-	return out0, err
-
-}
-
-// TotalOrganisation is a free data retrieval call binding the contract method 0xf7295169.
-//
-// Solidity: function totalOrganisation() view returns(uint248)
-func (_ClueCode *ClueCodeSession) TotalOrganisation() (*big.Int, error) {
-	return _ClueCode.Contract.TotalOrganisation(&_ClueCode.CallOpts)
-}
-
-// TotalOrganisation is a free data retrieval call binding the contract method 0xf7295169.
-//
-// Solidity: function totalOrganisation() view returns(uint248)
-func (_ClueCode *ClueCodeCallerSession) TotalOrganisation() (*big.Int, error) {
-	return _ClueCode.Contract.TotalOrganisation(&_ClueCode.CallOpts)
-}
-
 // AcceptDefaultAdminTransfer is a paid mutator transaction binding the contract method 0xcefc1429.
 //
 // Solidity: function acceptDefaultAdminTransfer() returns()
@@ -1482,27 +1425,6 @@ func (_ClueCode *ClueCodeSession) AcceptDefaultAdminTransfer() (*types.Transacti
 // Solidity: function acceptDefaultAdminTransfer() returns()
 func (_ClueCode *ClueCodeTransactorSession) AcceptDefaultAdminTransfer() (*types.Transaction, error) {
 	return _ClueCode.Contract.AcceptDefaultAdminTransfer(&_ClueCode.TransactOpts)
-}
-
-// AddOrganisationSigner is a paid mutator transaction binding the contract method 0xc22240e2.
-//
-// Solidity: function addOrganisationSigner(uint256 orgId, bytes32 signer) returns()
-func (_ClueCode *ClueCodeTransactor) AddOrganisationSigner(opts *bind.TransactOpts, orgId *big.Int, signer [32]byte) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "addOrganisationSigner", orgId, signer)
-}
-
-// AddOrganisationSigner is a paid mutator transaction binding the contract method 0xc22240e2.
-//
-// Solidity: function addOrganisationSigner(uint256 orgId, bytes32 signer) returns()
-func (_ClueCode *ClueCodeSession) AddOrganisationSigner(orgId *big.Int, signer [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.AddOrganisationSigner(&_ClueCode.TransactOpts, orgId, signer)
-}
-
-// AddOrganisationSigner is a paid mutator transaction binding the contract method 0xc22240e2.
-//
-// Solidity: function addOrganisationSigner(uint256 orgId, bytes32 signer) returns()
-func (_ClueCode *ClueCodeTransactorSession) AddOrganisationSigner(orgId *big.Int, signer [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.AddOrganisationSigner(&_ClueCode.TransactOpts, orgId, signer)
 }
 
 // Approve is a paid mutator transaction binding the contract method 0x095ea7b3.
@@ -1610,27 +1532,6 @@ func (_ClueCode *ClueCodeTransactorSession) ClearMetadata(code *big.Int) (*types
 	return _ClueCode.Contract.ClearMetadata(&_ClueCode.TransactOpts, code)
 }
 
-// CreateOrganisation is a paid mutator transaction binding the contract method 0x037deea1.
-//
-// Solidity: function createOrganisation(string name, string website, bytes32 signer) returns(uint256 orgId)
-func (_ClueCode *ClueCodeTransactor) CreateOrganisation(opts *bind.TransactOpts, name string, website string, signer [32]byte) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "createOrganisation", name, website, signer)
-}
-
-// CreateOrganisation is a paid mutator transaction binding the contract method 0x037deea1.
-//
-// Solidity: function createOrganisation(string name, string website, bytes32 signer) returns(uint256 orgId)
-func (_ClueCode *ClueCodeSession) CreateOrganisation(name string, website string, signer [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.CreateOrganisation(&_ClueCode.TransactOpts, name, website, signer)
-}
-
-// CreateOrganisation is a paid mutator transaction binding the contract method 0x037deea1.
-//
-// Solidity: function createOrganisation(string name, string website, bytes32 signer) returns(uint256 orgId)
-func (_ClueCode *ClueCodeTransactorSession) CreateOrganisation(name string, website string, signer [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.CreateOrganisation(&_ClueCode.TransactOpts, name, website, signer)
-}
-
 // FreezeCode is a paid mutator transaction binding the contract method 0x2fd718ac.
 //
 // Solidity: function freezeCode(uint256 code) returns()
@@ -1694,27 +1595,6 @@ func (_ClueCode *ClueCodeTransactorSession) GrantConstrictRole(interfaceId [4]by
 	return _ClueCode.Contract.GrantConstrictRole(&_ClueCode.TransactOpts, interfaceId, account)
 }
 
-// GrantOrgRole is a paid mutator transaction binding the contract method 0x19eb78c2.
-//
-// Solidity: function grantOrgRole(uint256 orgId, bytes32 role, address account) returns()
-func (_ClueCode *ClueCodeTransactor) GrantOrgRole(opts *bind.TransactOpts, orgId *big.Int, role [32]byte, account common.Address) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "grantOrgRole", orgId, role, account)
-}
-
-// GrantOrgRole is a paid mutator transaction binding the contract method 0x19eb78c2.
-//
-// Solidity: function grantOrgRole(uint256 orgId, bytes32 role, address account) returns()
-func (_ClueCode *ClueCodeSession) GrantOrgRole(orgId *big.Int, role [32]byte, account common.Address) (*types.Transaction, error) {
-	return _ClueCode.Contract.GrantOrgRole(&_ClueCode.TransactOpts, orgId, role, account)
-}
-
-// GrantOrgRole is a paid mutator transaction binding the contract method 0x19eb78c2.
-//
-// Solidity: function grantOrgRole(uint256 orgId, bytes32 role, address account) returns()
-func (_ClueCode *ClueCodeTransactorSession) GrantOrgRole(orgId *big.Int, role [32]byte, account common.Address) (*types.Transaction, error) {
-	return _ClueCode.Contract.GrantOrgRole(&_ClueCode.TransactOpts, orgId, role, account)
-}
-
 // GrantRole is a paid mutator transaction binding the contract method 0x2f2ff15d.
 //
 // Solidity: function grantRole(bytes32 role, address account) returns()
@@ -1734,27 +1614,6 @@ func (_ClueCode *ClueCodeSession) GrantRole(role [32]byte, account common.Addres
 // Solidity: function grantRole(bytes32 role, address account) returns()
 func (_ClueCode *ClueCodeTransactorSession) GrantRole(role [32]byte, account common.Address) (*types.Transaction, error) {
 	return _ClueCode.Contract.GrantRole(&_ClueCode.TransactOpts, role, account)
-}
-
-// LockOrgRole is a paid mutator transaction binding the contract method 0x66656220.
-//
-// Solidity: function lockOrgRole(uint256 orgId, bytes32 role) returns()
-func (_ClueCode *ClueCodeTransactor) LockOrgRole(opts *bind.TransactOpts, orgId *big.Int, role [32]byte) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "lockOrgRole", orgId, role)
-}
-
-// LockOrgRole is a paid mutator transaction binding the contract method 0x66656220.
-//
-// Solidity: function lockOrgRole(uint256 orgId, bytes32 role) returns()
-func (_ClueCode *ClueCodeSession) LockOrgRole(orgId *big.Int, role [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.LockOrgRole(&_ClueCode.TransactOpts, orgId, role)
-}
-
-// LockOrgRole is a paid mutator transaction binding the contract method 0x66656220.
-//
-// Solidity: function lockOrgRole(uint256 orgId, bytes32 role) returns()
-func (_ClueCode *ClueCodeTransactorSession) LockOrgRole(orgId *big.Int, role [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.LockOrgRole(&_ClueCode.TransactOpts, orgId, role)
 }
 
 // Mint is a paid mutator transaction binding the contract method 0x40c10f19.
@@ -1820,25 +1679,25 @@ func (_ClueCode *ClueCodeTransactorSession) MintWithMetadata(to common.Address, 
 	return _ClueCode.Contract.MintWithMetadata(&_ClueCode.TransactOpts, to, code, md)
 }
 
-// ReleaseVaultCode is a paid mutator transaction binding the contract method 0x7e2366a6.
+// ReleaseVaultCode is a paid mutator transaction binding the contract method 0x97e06ffe.
 //
-// Solidity: function releaseVaultCode(uint32 code, address receiver) returns()
-func (_ClueCode *ClueCodeTransactor) ReleaseVaultCode(opts *bind.TransactOpts, code uint32, receiver common.Address) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "releaseVaultCode", code, receiver)
+// Solidity: function releaseVaultCode(uint32 code) returns()
+func (_ClueCode *ClueCodeTransactor) ReleaseVaultCode(opts *bind.TransactOpts, code uint32) (*types.Transaction, error) {
+	return _ClueCode.contract.Transact(opts, "releaseVaultCode", code)
 }
 
-// ReleaseVaultCode is a paid mutator transaction binding the contract method 0x7e2366a6.
+// ReleaseVaultCode is a paid mutator transaction binding the contract method 0x97e06ffe.
 //
-// Solidity: function releaseVaultCode(uint32 code, address receiver) returns()
-func (_ClueCode *ClueCodeSession) ReleaseVaultCode(code uint32, receiver common.Address) (*types.Transaction, error) {
-	return _ClueCode.Contract.ReleaseVaultCode(&_ClueCode.TransactOpts, code, receiver)
+// Solidity: function releaseVaultCode(uint32 code) returns()
+func (_ClueCode *ClueCodeSession) ReleaseVaultCode(code uint32) (*types.Transaction, error) {
+	return _ClueCode.Contract.ReleaseVaultCode(&_ClueCode.TransactOpts, code)
 }
 
-// ReleaseVaultCode is a paid mutator transaction binding the contract method 0x7e2366a6.
+// ReleaseVaultCode is a paid mutator transaction binding the contract method 0x97e06ffe.
 //
-// Solidity: function releaseVaultCode(uint32 code, address receiver) returns()
-func (_ClueCode *ClueCodeTransactorSession) ReleaseVaultCode(code uint32, receiver common.Address) (*types.Transaction, error) {
-	return _ClueCode.Contract.ReleaseVaultCode(&_ClueCode.TransactOpts, code, receiver)
+// Solidity: function releaseVaultCode(uint32 code) returns()
+func (_ClueCode *ClueCodeTransactorSession) ReleaseVaultCode(code uint32) (*types.Transaction, error) {
+	return _ClueCode.Contract.ReleaseVaultCode(&_ClueCode.TransactOpts, code)
 }
 
 // RenounceRole is a paid mutator transaction binding the contract method 0x36568abe.
@@ -1862,25 +1721,25 @@ func (_ClueCode *ClueCodeTransactorSession) RenounceRole(role [32]byte, account 
 	return _ClueCode.Contract.RenounceRole(&_ClueCode.TransactOpts, role, account)
 }
 
-// RevokeOrgRole is a paid mutator transaction binding the contract method 0x91d2232c.
+// RevokeConstrictRole is a paid mutator transaction binding the contract method 0x63d03975.
 //
-// Solidity: function revokeOrgRole(uint256 orgId, bytes32 role, address account) returns()
-func (_ClueCode *ClueCodeTransactor) RevokeOrgRole(opts *bind.TransactOpts, orgId *big.Int, role [32]byte, account common.Address) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "revokeOrgRole", orgId, role, account)
+// Solidity: function revokeConstrictRole(bytes4 interfaceId, address account) returns()
+func (_ClueCode *ClueCodeTransactor) RevokeConstrictRole(opts *bind.TransactOpts, interfaceId [4]byte, account common.Address) (*types.Transaction, error) {
+	return _ClueCode.contract.Transact(opts, "revokeConstrictRole", interfaceId, account)
 }
 
-// RevokeOrgRole is a paid mutator transaction binding the contract method 0x91d2232c.
+// RevokeConstrictRole is a paid mutator transaction binding the contract method 0x63d03975.
 //
-// Solidity: function revokeOrgRole(uint256 orgId, bytes32 role, address account) returns()
-func (_ClueCode *ClueCodeSession) RevokeOrgRole(orgId *big.Int, role [32]byte, account common.Address) (*types.Transaction, error) {
-	return _ClueCode.Contract.RevokeOrgRole(&_ClueCode.TransactOpts, orgId, role, account)
+// Solidity: function revokeConstrictRole(bytes4 interfaceId, address account) returns()
+func (_ClueCode *ClueCodeSession) RevokeConstrictRole(interfaceId [4]byte, account common.Address) (*types.Transaction, error) {
+	return _ClueCode.Contract.RevokeConstrictRole(&_ClueCode.TransactOpts, interfaceId, account)
 }
 
-// RevokeOrgRole is a paid mutator transaction binding the contract method 0x91d2232c.
+// RevokeConstrictRole is a paid mutator transaction binding the contract method 0x63d03975.
 //
-// Solidity: function revokeOrgRole(uint256 orgId, bytes32 role, address account) returns()
-func (_ClueCode *ClueCodeTransactorSession) RevokeOrgRole(orgId *big.Int, role [32]byte, account common.Address) (*types.Transaction, error) {
-	return _ClueCode.Contract.RevokeOrgRole(&_ClueCode.TransactOpts, orgId, role, account)
+// Solidity: function revokeConstrictRole(bytes4 interfaceId, address account) returns()
+func (_ClueCode *ClueCodeTransactorSession) RevokeConstrictRole(interfaceId [4]byte, account common.Address) (*types.Transaction, error) {
+	return _ClueCode.Contract.RevokeConstrictRole(&_ClueCode.TransactOpts, interfaceId, account)
 }
 
 // RevokeRole is a paid mutator transaction binding the contract method 0xd547741f.
@@ -2072,69 +1931,6 @@ func (_ClueCode *ClueCodeTransactorSession) SetMetadataBatch(codes []*big.Int, m
 	return _ClueCode.Contract.SetMetadataBatch(&_ClueCode.TransactOpts, codes, mds)
 }
 
-// SetOrgRoleAdmin is a paid mutator transaction binding the contract method 0x4212ed55.
-//
-// Solidity: function setOrgRoleAdmin(uint256 orgId, bytes32 role, bytes32 adminRole) returns()
-func (_ClueCode *ClueCodeTransactor) SetOrgRoleAdmin(opts *bind.TransactOpts, orgId *big.Int, role [32]byte, adminRole [32]byte) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "setOrgRoleAdmin", orgId, role, adminRole)
-}
-
-// SetOrgRoleAdmin is a paid mutator transaction binding the contract method 0x4212ed55.
-//
-// Solidity: function setOrgRoleAdmin(uint256 orgId, bytes32 role, bytes32 adminRole) returns()
-func (_ClueCode *ClueCodeSession) SetOrgRoleAdmin(orgId *big.Int, role [32]byte, adminRole [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.SetOrgRoleAdmin(&_ClueCode.TransactOpts, orgId, role, adminRole)
-}
-
-// SetOrgRoleAdmin is a paid mutator transaction binding the contract method 0x4212ed55.
-//
-// Solidity: function setOrgRoleAdmin(uint256 orgId, bytes32 role, bytes32 adminRole) returns()
-func (_ClueCode *ClueCodeTransactorSession) SetOrgRoleAdmin(orgId *big.Int, role [32]byte, adminRole [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.SetOrgRoleAdmin(&_ClueCode.TransactOpts, orgId, role, adminRole)
-}
-
-// SetOrganisationVerificationFlag is a paid mutator transaction binding the contract method 0x48475928.
-//
-// Solidity: function setOrganisationVerificationFlag(uint256 orgId, uint32 flag) returns()
-func (_ClueCode *ClueCodeTransactor) SetOrganisationVerificationFlag(opts *bind.TransactOpts, orgId *big.Int, flag uint32) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "setOrganisationVerificationFlag", orgId, flag)
-}
-
-// SetOrganisationVerificationFlag is a paid mutator transaction binding the contract method 0x48475928.
-//
-// Solidity: function setOrganisationVerificationFlag(uint256 orgId, uint32 flag) returns()
-func (_ClueCode *ClueCodeSession) SetOrganisationVerificationFlag(orgId *big.Int, flag uint32) (*types.Transaction, error) {
-	return _ClueCode.Contract.SetOrganisationVerificationFlag(&_ClueCode.TransactOpts, orgId, flag)
-}
-
-// SetOrganisationVerificationFlag is a paid mutator transaction binding the contract method 0x48475928.
-//
-// Solidity: function setOrganisationVerificationFlag(uint256 orgId, uint32 flag) returns()
-func (_ClueCode *ClueCodeTransactorSession) SetOrganisationVerificationFlag(orgId *big.Int, flag uint32) (*types.Transaction, error) {
-	return _ClueCode.Contract.SetOrganisationVerificationFlag(&_ClueCode.TransactOpts, orgId, flag)
-}
-
-// SetProviderCodeStatus is a paid mutator transaction binding the contract method 0x1ff8cecc.
-//
-// Solidity: function setProviderCodeStatus(uint32 code, uint8 newStatus) returns()
-func (_ClueCode *ClueCodeTransactor) SetProviderCodeStatus(opts *bind.TransactOpts, code uint32, newStatus uint8) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "setProviderCodeStatus", code, newStatus)
-}
-
-// SetProviderCodeStatus is a paid mutator transaction binding the contract method 0x1ff8cecc.
-//
-// Solidity: function setProviderCodeStatus(uint32 code, uint8 newStatus) returns()
-func (_ClueCode *ClueCodeSession) SetProviderCodeStatus(code uint32, newStatus uint8) (*types.Transaction, error) {
-	return _ClueCode.Contract.SetProviderCodeStatus(&_ClueCode.TransactOpts, code, newStatus)
-}
-
-// SetProviderCodeStatus is a paid mutator transaction binding the contract method 0x1ff8cecc.
-//
-// Solidity: function setProviderCodeStatus(uint32 code, uint8 newStatus) returns()
-func (_ClueCode *ClueCodeTransactorSession) SetProviderCodeStatus(code uint32, newStatus uint8) (*types.Transaction, error) {
-	return _ClueCode.Contract.SetProviderCodeStatus(&_ClueCode.TransactOpts, code, newStatus)
-}
-
 // TransferFrom is a paid mutator transaction binding the contract method 0x23b872dd.
 //
 // Solidity: function transferFrom(address from, address to, uint256 tokenId) returns()
@@ -2154,27 +1950,6 @@ func (_ClueCode *ClueCodeSession) TransferFrom(from common.Address, to common.Ad
 // Solidity: function transferFrom(address from, address to, uint256 tokenId) returns()
 func (_ClueCode *ClueCodeTransactorSession) TransferFrom(from common.Address, to common.Address, tokenId *big.Int) (*types.Transaction, error) {
 	return _ClueCode.Contract.TransferFrom(&_ClueCode.TransactOpts, from, to, tokenId)
-}
-
-// UnlockOrgRole is a paid mutator transaction binding the contract method 0x8406e8d2.
-//
-// Solidity: function unlockOrgRole(uint256 orgId, bytes32 role) returns()
-func (_ClueCode *ClueCodeTransactor) UnlockOrgRole(opts *bind.TransactOpts, orgId *big.Int, role [32]byte) (*types.Transaction, error) {
-	return _ClueCode.contract.Transact(opts, "unlockOrgRole", orgId, role)
-}
-
-// UnlockOrgRole is a paid mutator transaction binding the contract method 0x8406e8d2.
-//
-// Solidity: function unlockOrgRole(uint256 orgId, bytes32 role) returns()
-func (_ClueCode *ClueCodeSession) UnlockOrgRole(orgId *big.Int, role [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.UnlockOrgRole(&_ClueCode.TransactOpts, orgId, role)
-}
-
-// UnlockOrgRole is a paid mutator transaction binding the contract method 0x8406e8d2.
-//
-// Solidity: function unlockOrgRole(uint256 orgId, bytes32 role) returns()
-func (_ClueCode *ClueCodeTransactorSession) UnlockOrgRole(orgId *big.Int, role [32]byte) (*types.Transaction, error) {
-	return _ClueCode.Contract.UnlockOrgRole(&_ClueCode.TransactOpts, orgId, role)
 }
 
 // VaultCode is a paid mutator transaction binding the contract method 0x5bdf886e.
@@ -3549,6 +3324,159 @@ func (_ClueCode *ClueCodeFilterer) ParseConstrictGranted(log types.Log) (*ClueCo
 	return event, nil
 }
 
+// ClueCodeConstrictRevokedIterator is returned from FilterConstrictRevoked and is used to iterate over the raw logs and unpacked data for ConstrictRevoked events raised by the ClueCode contract.
+type ClueCodeConstrictRevokedIterator struct {
+	Event *ClueCodeConstrictRevoked // Event containing the contract specifics and raw log
+
+	contract *bind.BoundContract // Generic contract to use for unpacking event data
+	event    string              // Event name to use for unpacking event data
+
+	logs chan types.Log        // Log channel receiving the found contract events
+	sub  ethereum.Subscription // Subscription for errors, completion and termination
+	done bool                  // Whether the subscription completed delivering logs
+	fail error                 // Occurred error to stop iteration
+}
+
+// Next advances the iterator to the subsequent event, returning whether there
+// are any more events found. In case of a retrieval or parsing error, false is
+// returned and Error() can be queried for the exact failure.
+func (it *ClueCodeConstrictRevokedIterator) Next() bool {
+	// If the iterator failed, stop iterating
+	if it.fail != nil {
+		return false
+	}
+	// If the iterator completed, deliver directly whatever's available
+	if it.done {
+		select {
+		case log := <-it.logs:
+			it.Event = new(ClueCodeConstrictRevoked)
+			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+				it.fail = err
+				return false
+			}
+			it.Event.Raw = log
+			return true
+
+		default:
+			return false
+		}
+	}
+	// Iterator still in progress, wait for either a data or an error event
+	select {
+	case log := <-it.logs:
+		it.Event = new(ClueCodeConstrictRevoked)
+		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
+			it.fail = err
+			return false
+		}
+		it.Event.Raw = log
+		return true
+
+	case err := <-it.sub.Err():
+		it.done = true
+		it.fail = err
+		return it.Next()
+	}
+}
+
+// Error returns any retrieval or parsing error occurred during filtering.
+func (it *ClueCodeConstrictRevokedIterator) Error() error {
+	return it.fail
+}
+
+// Close terminates the iteration process, releasing any pending underlying
+// resources.
+func (it *ClueCodeConstrictRevokedIterator) Close() error {
+	it.sub.Unsubscribe()
+	return nil
+}
+
+// ClueCodeConstrictRevoked represents a ConstrictRevoked event raised by the ClueCode contract.
+type ClueCodeConstrictRevoked struct {
+	InterfaceId [4]byte
+	Account     common.Address
+	Raw         types.Log // Blockchain specific contextual infos
+}
+
+// FilterConstrictRevoked is a free log retrieval operation binding the contract event 0x4713dc2526db861401ffcfcc9666e6761241d332c0d7510f6b47edf41f775d2d.
+//
+// Solidity: event ConstrictRevoked(bytes4 indexed interfaceId, address indexed account)
+func (_ClueCode *ClueCodeFilterer) FilterConstrictRevoked(opts *bind.FilterOpts, interfaceId [][4]byte, account []common.Address) (*ClueCodeConstrictRevokedIterator, error) {
+
+	var interfaceIdRule []interface{}
+	for _, interfaceIdItem := range interfaceId {
+		interfaceIdRule = append(interfaceIdRule, interfaceIdItem)
+	}
+	var accountRule []interface{}
+	for _, accountItem := range account {
+		accountRule = append(accountRule, accountItem)
+	}
+
+	logs, sub, err := _ClueCode.contract.FilterLogs(opts, "ConstrictRevoked", interfaceIdRule, accountRule)
+	if err != nil {
+		return nil, err
+	}
+	return &ClueCodeConstrictRevokedIterator{contract: _ClueCode.contract, event: "ConstrictRevoked", logs: logs, sub: sub}, nil
+}
+
+// WatchConstrictRevoked is a free log subscription operation binding the contract event 0x4713dc2526db861401ffcfcc9666e6761241d332c0d7510f6b47edf41f775d2d.
+//
+// Solidity: event ConstrictRevoked(bytes4 indexed interfaceId, address indexed account)
+func (_ClueCode *ClueCodeFilterer) WatchConstrictRevoked(opts *bind.WatchOpts, sink chan<- *ClueCodeConstrictRevoked, interfaceId [][4]byte, account []common.Address) (event.Subscription, error) {
+
+	var interfaceIdRule []interface{}
+	for _, interfaceIdItem := range interfaceId {
+		interfaceIdRule = append(interfaceIdRule, interfaceIdItem)
+	}
+	var accountRule []interface{}
+	for _, accountItem := range account {
+		accountRule = append(accountRule, accountItem)
+	}
+
+	logs, sub, err := _ClueCode.contract.WatchLogs(opts, "ConstrictRevoked", interfaceIdRule, accountRule)
+	if err != nil {
+		return nil, err
+	}
+	return event.NewSubscription(func(quit <-chan struct{}) error {
+		defer sub.Unsubscribe()
+		for {
+			select {
+			case log := <-logs:
+				// New log arrived, parse the event and forward to the user
+				event := new(ClueCodeConstrictRevoked)
+				if err := _ClueCode.contract.UnpackLog(event, "ConstrictRevoked", log); err != nil {
+					return err
+				}
+				event.Raw = log
+
+				select {
+				case sink <- event:
+				case err := <-sub.Err():
+					return err
+				case <-quit:
+					return nil
+				}
+			case err := <-sub.Err():
+				return err
+			case <-quit:
+				return nil
+			}
+		}
+	}), nil
+}
+
+// ParseConstrictRevoked is a log parse operation binding the contract event 0x4713dc2526db861401ffcfcc9666e6761241d332c0d7510f6b47edf41f775d2d.
+//
+// Solidity: event ConstrictRevoked(bytes4 indexed interfaceId, address indexed account)
+func (_ClueCode *ClueCodeFilterer) ParseConstrictRevoked(log types.Log) (*ClueCodeConstrictRevoked, error) {
+	event := new(ClueCodeConstrictRevoked)
+	if err := _ClueCode.contract.UnpackLog(event, "ConstrictRevoked", log); err != nil {
+		return nil, err
+	}
+	event.Raw = log
+	return event, nil
+}
+
 // ClueCodeContractInterfaceRegisteredIterator is returned from FilterContractInterfaceRegistered and is used to iterate over the raw logs and unpacked data for ContractInterfaceRegistered events raised by the ClueCode contract.
 type ClueCodeContractInterfaceRegisteredIterator struct {
 	Event *ClueCodeContractInterfaceRegistered // Event containing the contract specifics and raw log
@@ -4645,1293 +4573,6 @@ func (_ClueCode *ClueCodeFilterer) WatchMetadataUpdate(opts *bind.WatchOpts, sin
 func (_ClueCode *ClueCodeFilterer) ParseMetadataUpdate(log types.Log) (*ClueCodeMetadataUpdate, error) {
 	event := new(ClueCodeMetadataUpdate)
 	if err := _ClueCode.contract.UnpackLog(event, "MetadataUpdate", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// ClueCodeOrgRoleAdminSetIterator is returned from FilterOrgRoleAdminSet and is used to iterate over the raw logs and unpacked data for OrgRoleAdminSet events raised by the ClueCode contract.
-type ClueCodeOrgRoleAdminSetIterator struct {
-	Event *ClueCodeOrgRoleAdminSet // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *ClueCodeOrgRoleAdminSetIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(ClueCodeOrgRoleAdminSet)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(ClueCodeOrgRoleAdminSet)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *ClueCodeOrgRoleAdminSetIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *ClueCodeOrgRoleAdminSetIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// ClueCodeOrgRoleAdminSet represents a OrgRoleAdminSet event raised by the ClueCode contract.
-type ClueCodeOrgRoleAdminSet struct {
-	OrgId     *big.Int
-	Role      [32]byte
-	AdminRole [32]byte
-	Sender    common.Address
-	Raw       types.Log // Blockchain specific contextual infos
-}
-
-// FilterOrgRoleAdminSet is a free log retrieval operation binding the contract event 0x43742a101bac9bccb292ef33a868fd0e7744471bd7bc8a5729c40ebfd66810ff.
-//
-// Solidity: event OrgRoleAdminSet(uint256 indexed orgId, bytes32 indexed role, bytes32 indexed adminRole, address sender)
-func (_ClueCode *ClueCodeFilterer) FilterOrgRoleAdminSet(opts *bind.FilterOpts, orgId []*big.Int, role [][32]byte, adminRole [][32]byte) (*ClueCodeOrgRoleAdminSetIterator, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var adminRoleRule []interface{}
-	for _, adminRoleItem := range adminRole {
-		adminRoleRule = append(adminRoleRule, adminRoleItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.FilterLogs(opts, "OrgRoleAdminSet", orgIdRule, roleRule, adminRoleRule)
-	if err != nil {
-		return nil, err
-	}
-	return &ClueCodeOrgRoleAdminSetIterator{contract: _ClueCode.contract, event: "OrgRoleAdminSet", logs: logs, sub: sub}, nil
-}
-
-// WatchOrgRoleAdminSet is a free log subscription operation binding the contract event 0x43742a101bac9bccb292ef33a868fd0e7744471bd7bc8a5729c40ebfd66810ff.
-//
-// Solidity: event OrgRoleAdminSet(uint256 indexed orgId, bytes32 indexed role, bytes32 indexed adminRole, address sender)
-func (_ClueCode *ClueCodeFilterer) WatchOrgRoleAdminSet(opts *bind.WatchOpts, sink chan<- *ClueCodeOrgRoleAdminSet, orgId []*big.Int, role [][32]byte, adminRole [][32]byte) (event.Subscription, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var adminRoleRule []interface{}
-	for _, adminRoleItem := range adminRole {
-		adminRoleRule = append(adminRoleRule, adminRoleItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.WatchLogs(opts, "OrgRoleAdminSet", orgIdRule, roleRule, adminRoleRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(ClueCodeOrgRoleAdminSet)
-				if err := _ClueCode.contract.UnpackLog(event, "OrgRoleAdminSet", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseOrgRoleAdminSet is a log parse operation binding the contract event 0x43742a101bac9bccb292ef33a868fd0e7744471bd7bc8a5729c40ebfd66810ff.
-//
-// Solidity: event OrgRoleAdminSet(uint256 indexed orgId, bytes32 indexed role, bytes32 indexed adminRole, address sender)
-func (_ClueCode *ClueCodeFilterer) ParseOrgRoleAdminSet(log types.Log) (*ClueCodeOrgRoleAdminSet, error) {
-	event := new(ClueCodeOrgRoleAdminSet)
-	if err := _ClueCode.contract.UnpackLog(event, "OrgRoleAdminSet", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// ClueCodeOrgRoleGrantedIterator is returned from FilterOrgRoleGranted and is used to iterate over the raw logs and unpacked data for OrgRoleGranted events raised by the ClueCode contract.
-type ClueCodeOrgRoleGrantedIterator struct {
-	Event *ClueCodeOrgRoleGranted // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *ClueCodeOrgRoleGrantedIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(ClueCodeOrgRoleGranted)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(ClueCodeOrgRoleGranted)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *ClueCodeOrgRoleGrantedIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *ClueCodeOrgRoleGrantedIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// ClueCodeOrgRoleGranted represents a OrgRoleGranted event raised by the ClueCode contract.
-type ClueCodeOrgRoleGranted struct {
-	OrgId   *big.Int
-	Role    [32]byte
-	Account common.Address
-	Sender  common.Address
-	Raw     types.Log // Blockchain specific contextual infos
-}
-
-// FilterOrgRoleGranted is a free log retrieval operation binding the contract event 0x85380349b6a7787969a141ed1c18a0e7ab27da2a0ba531f10c41f02b8823ab09.
-//
-// Solidity: event OrgRoleGranted(uint256 indexed orgId, bytes32 indexed role, address indexed account, address sender)
-func (_ClueCode *ClueCodeFilterer) FilterOrgRoleGranted(opts *bind.FilterOpts, orgId []*big.Int, role [][32]byte, account []common.Address) (*ClueCodeOrgRoleGrantedIterator, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var accountRule []interface{}
-	for _, accountItem := range account {
-		accountRule = append(accountRule, accountItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.FilterLogs(opts, "OrgRoleGranted", orgIdRule, roleRule, accountRule)
-	if err != nil {
-		return nil, err
-	}
-	return &ClueCodeOrgRoleGrantedIterator{contract: _ClueCode.contract, event: "OrgRoleGranted", logs: logs, sub: sub}, nil
-}
-
-// WatchOrgRoleGranted is a free log subscription operation binding the contract event 0x85380349b6a7787969a141ed1c18a0e7ab27da2a0ba531f10c41f02b8823ab09.
-//
-// Solidity: event OrgRoleGranted(uint256 indexed orgId, bytes32 indexed role, address indexed account, address sender)
-func (_ClueCode *ClueCodeFilterer) WatchOrgRoleGranted(opts *bind.WatchOpts, sink chan<- *ClueCodeOrgRoleGranted, orgId []*big.Int, role [][32]byte, account []common.Address) (event.Subscription, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var accountRule []interface{}
-	for _, accountItem := range account {
-		accountRule = append(accountRule, accountItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.WatchLogs(opts, "OrgRoleGranted", orgIdRule, roleRule, accountRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(ClueCodeOrgRoleGranted)
-				if err := _ClueCode.contract.UnpackLog(event, "OrgRoleGranted", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseOrgRoleGranted is a log parse operation binding the contract event 0x85380349b6a7787969a141ed1c18a0e7ab27da2a0ba531f10c41f02b8823ab09.
-//
-// Solidity: event OrgRoleGranted(uint256 indexed orgId, bytes32 indexed role, address indexed account, address sender)
-func (_ClueCode *ClueCodeFilterer) ParseOrgRoleGranted(log types.Log) (*ClueCodeOrgRoleGranted, error) {
-	event := new(ClueCodeOrgRoleGranted)
-	if err := _ClueCode.contract.UnpackLog(event, "OrgRoleGranted", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// ClueCodeOrgRoleLockedIterator is returned from FilterOrgRoleLocked and is used to iterate over the raw logs and unpacked data for OrgRoleLocked events raised by the ClueCode contract.
-type ClueCodeOrgRoleLockedIterator struct {
-	Event *ClueCodeOrgRoleLocked // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *ClueCodeOrgRoleLockedIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(ClueCodeOrgRoleLocked)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(ClueCodeOrgRoleLocked)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *ClueCodeOrgRoleLockedIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *ClueCodeOrgRoleLockedIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// ClueCodeOrgRoleLocked represents a OrgRoleLocked event raised by the ClueCode contract.
-type ClueCodeOrgRoleLocked struct {
-	OrgId  *big.Int
-	Role   [32]byte
-	Sender common.Address
-	Raw    types.Log // Blockchain specific contextual infos
-}
-
-// FilterOrgRoleLocked is a free log retrieval operation binding the contract event 0x32022fa3904ee6d4641532bbf3e041ffe32346f5c071417eaf04ae2c18bcfe24.
-//
-// Solidity: event OrgRoleLocked(uint256 indexed orgId, bytes32 indexed role, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) FilterOrgRoleLocked(opts *bind.FilterOpts, orgId []*big.Int, role [][32]byte, sender []common.Address) (*ClueCodeOrgRoleLockedIterator, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.FilterLogs(opts, "OrgRoleLocked", orgIdRule, roleRule, senderRule)
-	if err != nil {
-		return nil, err
-	}
-	return &ClueCodeOrgRoleLockedIterator{contract: _ClueCode.contract, event: "OrgRoleLocked", logs: logs, sub: sub}, nil
-}
-
-// WatchOrgRoleLocked is a free log subscription operation binding the contract event 0x32022fa3904ee6d4641532bbf3e041ffe32346f5c071417eaf04ae2c18bcfe24.
-//
-// Solidity: event OrgRoleLocked(uint256 indexed orgId, bytes32 indexed role, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) WatchOrgRoleLocked(opts *bind.WatchOpts, sink chan<- *ClueCodeOrgRoleLocked, orgId []*big.Int, role [][32]byte, sender []common.Address) (event.Subscription, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.WatchLogs(opts, "OrgRoleLocked", orgIdRule, roleRule, senderRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(ClueCodeOrgRoleLocked)
-				if err := _ClueCode.contract.UnpackLog(event, "OrgRoleLocked", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseOrgRoleLocked is a log parse operation binding the contract event 0x32022fa3904ee6d4641532bbf3e041ffe32346f5c071417eaf04ae2c18bcfe24.
-//
-// Solidity: event OrgRoleLocked(uint256 indexed orgId, bytes32 indexed role, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) ParseOrgRoleLocked(log types.Log) (*ClueCodeOrgRoleLocked, error) {
-	event := new(ClueCodeOrgRoleLocked)
-	if err := _ClueCode.contract.UnpackLog(event, "OrgRoleLocked", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// ClueCodeOrgRoleRevokedIterator is returned from FilterOrgRoleRevoked and is used to iterate over the raw logs and unpacked data for OrgRoleRevoked events raised by the ClueCode contract.
-type ClueCodeOrgRoleRevokedIterator struct {
-	Event *ClueCodeOrgRoleRevoked // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *ClueCodeOrgRoleRevokedIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(ClueCodeOrgRoleRevoked)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(ClueCodeOrgRoleRevoked)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *ClueCodeOrgRoleRevokedIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *ClueCodeOrgRoleRevokedIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// ClueCodeOrgRoleRevoked represents a OrgRoleRevoked event raised by the ClueCode contract.
-type ClueCodeOrgRoleRevoked struct {
-	OrgId   *big.Int
-	Role    [32]byte
-	Account common.Address
-	Sender  common.Address
-	Raw     types.Log // Blockchain specific contextual infos
-}
-
-// FilterOrgRoleRevoked is a free log retrieval operation binding the contract event 0x5ec7f1c04aca4288b6c9dc916fa87ed1f6a2ac2e31bcdd0ba0eca7486abda434.
-//
-// Solidity: event OrgRoleRevoked(uint256 indexed orgId, bytes32 indexed role, address indexed account, address sender)
-func (_ClueCode *ClueCodeFilterer) FilterOrgRoleRevoked(opts *bind.FilterOpts, orgId []*big.Int, role [][32]byte, account []common.Address) (*ClueCodeOrgRoleRevokedIterator, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var accountRule []interface{}
-	for _, accountItem := range account {
-		accountRule = append(accountRule, accountItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.FilterLogs(opts, "OrgRoleRevoked", orgIdRule, roleRule, accountRule)
-	if err != nil {
-		return nil, err
-	}
-	return &ClueCodeOrgRoleRevokedIterator{contract: _ClueCode.contract, event: "OrgRoleRevoked", logs: logs, sub: sub}, nil
-}
-
-// WatchOrgRoleRevoked is a free log subscription operation binding the contract event 0x5ec7f1c04aca4288b6c9dc916fa87ed1f6a2ac2e31bcdd0ba0eca7486abda434.
-//
-// Solidity: event OrgRoleRevoked(uint256 indexed orgId, bytes32 indexed role, address indexed account, address sender)
-func (_ClueCode *ClueCodeFilterer) WatchOrgRoleRevoked(opts *bind.WatchOpts, sink chan<- *ClueCodeOrgRoleRevoked, orgId []*big.Int, role [][32]byte, account []common.Address) (event.Subscription, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var accountRule []interface{}
-	for _, accountItem := range account {
-		accountRule = append(accountRule, accountItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.WatchLogs(opts, "OrgRoleRevoked", orgIdRule, roleRule, accountRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(ClueCodeOrgRoleRevoked)
-				if err := _ClueCode.contract.UnpackLog(event, "OrgRoleRevoked", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseOrgRoleRevoked is a log parse operation binding the contract event 0x5ec7f1c04aca4288b6c9dc916fa87ed1f6a2ac2e31bcdd0ba0eca7486abda434.
-//
-// Solidity: event OrgRoleRevoked(uint256 indexed orgId, bytes32 indexed role, address indexed account, address sender)
-func (_ClueCode *ClueCodeFilterer) ParseOrgRoleRevoked(log types.Log) (*ClueCodeOrgRoleRevoked, error) {
-	event := new(ClueCodeOrgRoleRevoked)
-	if err := _ClueCode.contract.UnpackLog(event, "OrgRoleRevoked", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// ClueCodeOrgRoleUnlockedIterator is returned from FilterOrgRoleUnlocked and is used to iterate over the raw logs and unpacked data for OrgRoleUnlocked events raised by the ClueCode contract.
-type ClueCodeOrgRoleUnlockedIterator struct {
-	Event *ClueCodeOrgRoleUnlocked // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *ClueCodeOrgRoleUnlockedIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(ClueCodeOrgRoleUnlocked)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(ClueCodeOrgRoleUnlocked)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *ClueCodeOrgRoleUnlockedIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *ClueCodeOrgRoleUnlockedIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// ClueCodeOrgRoleUnlocked represents a OrgRoleUnlocked event raised by the ClueCode contract.
-type ClueCodeOrgRoleUnlocked struct {
-	OrgId  *big.Int
-	Role   [32]byte
-	Sender common.Address
-	Raw    types.Log // Blockchain specific contextual infos
-}
-
-// FilterOrgRoleUnlocked is a free log retrieval operation binding the contract event 0xdb34eae716ee0fb72cbe7812fd3cf5f76fa03cd998d58ac3237c1e483171ae5b.
-//
-// Solidity: event OrgRoleUnlocked(uint256 indexed orgId, bytes32 indexed role, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) FilterOrgRoleUnlocked(opts *bind.FilterOpts, orgId []*big.Int, role [][32]byte, sender []common.Address) (*ClueCodeOrgRoleUnlockedIterator, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.FilterLogs(opts, "OrgRoleUnlocked", orgIdRule, roleRule, senderRule)
-	if err != nil {
-		return nil, err
-	}
-	return &ClueCodeOrgRoleUnlockedIterator{contract: _ClueCode.contract, event: "OrgRoleUnlocked", logs: logs, sub: sub}, nil
-}
-
-// WatchOrgRoleUnlocked is a free log subscription operation binding the contract event 0xdb34eae716ee0fb72cbe7812fd3cf5f76fa03cd998d58ac3237c1e483171ae5b.
-//
-// Solidity: event OrgRoleUnlocked(uint256 indexed orgId, bytes32 indexed role, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) WatchOrgRoleUnlocked(opts *bind.WatchOpts, sink chan<- *ClueCodeOrgRoleUnlocked, orgId []*big.Int, role [][32]byte, sender []common.Address) (event.Subscription, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var roleRule []interface{}
-	for _, roleItem := range role {
-		roleRule = append(roleRule, roleItem)
-	}
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.WatchLogs(opts, "OrgRoleUnlocked", orgIdRule, roleRule, senderRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(ClueCodeOrgRoleUnlocked)
-				if err := _ClueCode.contract.UnpackLog(event, "OrgRoleUnlocked", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseOrgRoleUnlocked is a log parse operation binding the contract event 0xdb34eae716ee0fb72cbe7812fd3cf5f76fa03cd998d58ac3237c1e483171ae5b.
-//
-// Solidity: event OrgRoleUnlocked(uint256 indexed orgId, bytes32 indexed role, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) ParseOrgRoleUnlocked(log types.Log) (*ClueCodeOrgRoleUnlocked, error) {
-	event := new(ClueCodeOrgRoleUnlocked)
-	if err := _ClueCode.contract.UnpackLog(event, "OrgRoleUnlocked", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// ClueCodeOrganisationCreatedIterator is returned from FilterOrganisationCreated and is used to iterate over the raw logs and unpacked data for OrganisationCreated events raised by the ClueCode contract.
-type ClueCodeOrganisationCreatedIterator struct {
-	Event *ClueCodeOrganisationCreated // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *ClueCodeOrganisationCreatedIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(ClueCodeOrganisationCreated)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(ClueCodeOrganisationCreated)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *ClueCodeOrganisationCreatedIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *ClueCodeOrganisationCreatedIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// ClueCodeOrganisationCreated represents a OrganisationCreated event raised by the ClueCode contract.
-type ClueCodeOrganisationCreated struct {
-	OrgId   *big.Int
-	Creator common.Address
-	Name    string
-	Website string
-	Signer  [32]byte
-	Raw     types.Log // Blockchain specific contextual infos
-}
-
-// FilterOrganisationCreated is a free log retrieval operation binding the contract event 0x348135f88aa8ce4c1407d6793b8f20ed93e7fe49d79fb5d8874cf8b7ce4c6b78.
-//
-// Solidity: event OrganisationCreated(uint256 indexed orgId, address indexed creator, string name, string website, bytes32 signer)
-func (_ClueCode *ClueCodeFilterer) FilterOrganisationCreated(opts *bind.FilterOpts, orgId []*big.Int, creator []common.Address) (*ClueCodeOrganisationCreatedIterator, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var creatorRule []interface{}
-	for _, creatorItem := range creator {
-		creatorRule = append(creatorRule, creatorItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.FilterLogs(opts, "OrganisationCreated", orgIdRule, creatorRule)
-	if err != nil {
-		return nil, err
-	}
-	return &ClueCodeOrganisationCreatedIterator{contract: _ClueCode.contract, event: "OrganisationCreated", logs: logs, sub: sub}, nil
-}
-
-// WatchOrganisationCreated is a free log subscription operation binding the contract event 0x348135f88aa8ce4c1407d6793b8f20ed93e7fe49d79fb5d8874cf8b7ce4c6b78.
-//
-// Solidity: event OrganisationCreated(uint256 indexed orgId, address indexed creator, string name, string website, bytes32 signer)
-func (_ClueCode *ClueCodeFilterer) WatchOrganisationCreated(opts *bind.WatchOpts, sink chan<- *ClueCodeOrganisationCreated, orgId []*big.Int, creator []common.Address) (event.Subscription, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var creatorRule []interface{}
-	for _, creatorItem := range creator {
-		creatorRule = append(creatorRule, creatorItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.WatchLogs(opts, "OrganisationCreated", orgIdRule, creatorRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(ClueCodeOrganisationCreated)
-				if err := _ClueCode.contract.UnpackLog(event, "OrganisationCreated", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseOrganisationCreated is a log parse operation binding the contract event 0x348135f88aa8ce4c1407d6793b8f20ed93e7fe49d79fb5d8874cf8b7ce4c6b78.
-//
-// Solidity: event OrganisationCreated(uint256 indexed orgId, address indexed creator, string name, string website, bytes32 signer)
-func (_ClueCode *ClueCodeFilterer) ParseOrganisationCreated(log types.Log) (*ClueCodeOrganisationCreated, error) {
-	event := new(ClueCodeOrganisationCreated)
-	if err := _ClueCode.contract.UnpackLog(event, "OrganisationCreated", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// ClueCodeOrganisationSignerAddedIterator is returned from FilterOrganisationSignerAdded and is used to iterate over the raw logs and unpacked data for OrganisationSignerAdded events raised by the ClueCode contract.
-type ClueCodeOrganisationSignerAddedIterator struct {
-	Event *ClueCodeOrganisationSignerAdded // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *ClueCodeOrganisationSignerAddedIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(ClueCodeOrganisationSignerAdded)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(ClueCodeOrganisationSignerAdded)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *ClueCodeOrganisationSignerAddedIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *ClueCodeOrganisationSignerAddedIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// ClueCodeOrganisationSignerAdded represents a OrganisationSignerAdded event raised by the ClueCode contract.
-type ClueCodeOrganisationSignerAdded struct {
-	OrgId  *big.Int
-	Signer [32]byte
-	Sender common.Address
-	Raw    types.Log // Blockchain specific contextual infos
-}
-
-// FilterOrganisationSignerAdded is a free log retrieval operation binding the contract event 0x6a609b983356435edbf5f72ff3239970c0b88d9299c32464d5a36e78dad6aefa.
-//
-// Solidity: event OrganisationSignerAdded(uint256 indexed orgId, bytes32 indexed signer, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) FilterOrganisationSignerAdded(opts *bind.FilterOpts, orgId []*big.Int, signer [][32]byte, sender []common.Address) (*ClueCodeOrganisationSignerAddedIterator, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var signerRule []interface{}
-	for _, signerItem := range signer {
-		signerRule = append(signerRule, signerItem)
-	}
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.FilterLogs(opts, "OrganisationSignerAdded", orgIdRule, signerRule, senderRule)
-	if err != nil {
-		return nil, err
-	}
-	return &ClueCodeOrganisationSignerAddedIterator{contract: _ClueCode.contract, event: "OrganisationSignerAdded", logs: logs, sub: sub}, nil
-}
-
-// WatchOrganisationSignerAdded is a free log subscription operation binding the contract event 0x6a609b983356435edbf5f72ff3239970c0b88d9299c32464d5a36e78dad6aefa.
-//
-// Solidity: event OrganisationSignerAdded(uint256 indexed orgId, bytes32 indexed signer, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) WatchOrganisationSignerAdded(opts *bind.WatchOpts, sink chan<- *ClueCodeOrganisationSignerAdded, orgId []*big.Int, signer [][32]byte, sender []common.Address) (event.Subscription, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-	var signerRule []interface{}
-	for _, signerItem := range signer {
-		signerRule = append(signerRule, signerItem)
-	}
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.WatchLogs(opts, "OrganisationSignerAdded", orgIdRule, signerRule, senderRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(ClueCodeOrganisationSignerAdded)
-				if err := _ClueCode.contract.UnpackLog(event, "OrganisationSignerAdded", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseOrganisationSignerAdded is a log parse operation binding the contract event 0x6a609b983356435edbf5f72ff3239970c0b88d9299c32464d5a36e78dad6aefa.
-//
-// Solidity: event OrganisationSignerAdded(uint256 indexed orgId, bytes32 indexed signer, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) ParseOrganisationSignerAdded(log types.Log) (*ClueCodeOrganisationSignerAdded, error) {
-	event := new(ClueCodeOrganisationSignerAdded)
-	if err := _ClueCode.contract.UnpackLog(event, "OrganisationSignerAdded", log); err != nil {
-		return nil, err
-	}
-	event.Raw = log
-	return event, nil
-}
-
-// ClueCodeOrganisationVerificationFlagSetIterator is returned from FilterOrganisationVerificationFlagSet and is used to iterate over the raw logs and unpacked data for OrganisationVerificationFlagSet events raised by the ClueCode contract.
-type ClueCodeOrganisationVerificationFlagSetIterator struct {
-	Event *ClueCodeOrganisationVerificationFlagSet // Event containing the contract specifics and raw log
-
-	contract *bind.BoundContract // Generic contract to use for unpacking event data
-	event    string              // Event name to use for unpacking event data
-
-	logs chan types.Log        // Log channel receiving the found contract events
-	sub  ethereum.Subscription // Subscription for errors, completion and termination
-	done bool                  // Whether the subscription completed delivering logs
-	fail error                 // Occurred error to stop iteration
-}
-
-// Next advances the iterator to the subsequent event, returning whether there
-// are any more events found. In case of a retrieval or parsing error, false is
-// returned and Error() can be queried for the exact failure.
-func (it *ClueCodeOrganisationVerificationFlagSetIterator) Next() bool {
-	// If the iterator failed, stop iterating
-	if it.fail != nil {
-		return false
-	}
-	// If the iterator completed, deliver directly whatever's available
-	if it.done {
-		select {
-		case log := <-it.logs:
-			it.Event = new(ClueCodeOrganisationVerificationFlagSet)
-			if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-				it.fail = err
-				return false
-			}
-			it.Event.Raw = log
-			return true
-
-		default:
-			return false
-		}
-	}
-	// Iterator still in progress, wait for either a data or an error event
-	select {
-	case log := <-it.logs:
-		it.Event = new(ClueCodeOrganisationVerificationFlagSet)
-		if err := it.contract.UnpackLog(it.Event, it.event, log); err != nil {
-			it.fail = err
-			return false
-		}
-		it.Event.Raw = log
-		return true
-
-	case err := <-it.sub.Err():
-		it.done = true
-		it.fail = err
-		return it.Next()
-	}
-}
-
-// Error returns any retrieval or parsing error occurred during filtering.
-func (it *ClueCodeOrganisationVerificationFlagSetIterator) Error() error {
-	return it.fail
-}
-
-// Close terminates the iteration process, releasing any pending underlying
-// resources.
-func (it *ClueCodeOrganisationVerificationFlagSetIterator) Close() error {
-	it.sub.Unsubscribe()
-	return nil
-}
-
-// ClueCodeOrganisationVerificationFlagSet represents a OrganisationVerificationFlagSet event raised by the ClueCode contract.
-type ClueCodeOrganisationVerificationFlagSet struct {
-	OrgId  *big.Int
-	Flag   uint32
-	Sender common.Address
-	Raw    types.Log // Blockchain specific contextual infos
-}
-
-// FilterOrganisationVerificationFlagSet is a free log retrieval operation binding the contract event 0xf01c788a310d04c6e2454cc1004082cda75fe6fb8cecf3fbc35a9a5d6714d0ca.
-//
-// Solidity: event OrganisationVerificationFlagSet(uint256 indexed orgId, uint32 flag, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) FilterOrganisationVerificationFlagSet(opts *bind.FilterOpts, orgId []*big.Int, sender []common.Address) (*ClueCodeOrganisationVerificationFlagSetIterator, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.FilterLogs(opts, "OrganisationVerificationFlagSet", orgIdRule, senderRule)
-	if err != nil {
-		return nil, err
-	}
-	return &ClueCodeOrganisationVerificationFlagSetIterator{contract: _ClueCode.contract, event: "OrganisationVerificationFlagSet", logs: logs, sub: sub}, nil
-}
-
-// WatchOrganisationVerificationFlagSet is a free log subscription operation binding the contract event 0xf01c788a310d04c6e2454cc1004082cda75fe6fb8cecf3fbc35a9a5d6714d0ca.
-//
-// Solidity: event OrganisationVerificationFlagSet(uint256 indexed orgId, uint32 flag, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) WatchOrganisationVerificationFlagSet(opts *bind.WatchOpts, sink chan<- *ClueCodeOrganisationVerificationFlagSet, orgId []*big.Int, sender []common.Address) (event.Subscription, error) {
-
-	var orgIdRule []interface{}
-	for _, orgIdItem := range orgId {
-		orgIdRule = append(orgIdRule, orgIdItem)
-	}
-
-	var senderRule []interface{}
-	for _, senderItem := range sender {
-		senderRule = append(senderRule, senderItem)
-	}
-
-	logs, sub, err := _ClueCode.contract.WatchLogs(opts, "OrganisationVerificationFlagSet", orgIdRule, senderRule)
-	if err != nil {
-		return nil, err
-	}
-	return event.NewSubscription(func(quit <-chan struct{}) error {
-		defer sub.Unsubscribe()
-		for {
-			select {
-			case log := <-logs:
-				// New log arrived, parse the event and forward to the user
-				event := new(ClueCodeOrganisationVerificationFlagSet)
-				if err := _ClueCode.contract.UnpackLog(event, "OrganisationVerificationFlagSet", log); err != nil {
-					return err
-				}
-				event.Raw = log
-
-				select {
-				case sink <- event:
-				case err := <-sub.Err():
-					return err
-				case <-quit:
-					return nil
-				}
-			case err := <-sub.Err():
-				return err
-			case <-quit:
-				return nil
-			}
-		}
-	}), nil
-}
-
-// ParseOrganisationVerificationFlagSet is a log parse operation binding the contract event 0xf01c788a310d04c6e2454cc1004082cda75fe6fb8cecf3fbc35a9a5d6714d0ca.
-//
-// Solidity: event OrganisationVerificationFlagSet(uint256 indexed orgId, uint32 flag, address indexed sender)
-func (_ClueCode *ClueCodeFilterer) ParseOrganisationVerificationFlagSet(log types.Log) (*ClueCodeOrganisationVerificationFlagSet, error) {
-	event := new(ClueCodeOrganisationVerificationFlagSet)
-	if err := _ClueCode.contract.UnpackLog(event, "OrganisationVerificationFlagSet", log); err != nil {
 		return nil, err
 	}
 	event.Raw = log
