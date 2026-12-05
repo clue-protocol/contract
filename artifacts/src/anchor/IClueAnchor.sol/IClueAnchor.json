@@ -1,0 +1,449 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "IClueAnchor",
+  "sourceName": "src/anchor/IClueAnchor.sol",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "code",
+          "type": "uint32"
+        }
+      ],
+      "name": "cancelVersion",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "code",
+          "type": "uint32"
+        }
+      ],
+      "name": "isVersionUploading",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "code",
+          "type": "uint32"
+        }
+      ],
+      "name": "pendingAccountsOf",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "bytes32",
+              "name": "accountHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "leaf",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "serial",
+              "type": "uint32"
+            }
+          ],
+          "internalType": "struct ClueAccounts.Clue[]",
+          "name": "",
+          "type": "tuple[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "code",
+          "type": "uint32"
+        }
+      ],
+      "name": "pendingChainOf",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint32",
+              "name": "providerCode",
+              "type": "uint32"
+            },
+            {
+              "internalType": "string",
+              "name": "providerName",
+              "type": "string"
+            },
+            {
+              "internalType": "uint8",
+              "name": "providerType",
+              "type": "uint8"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "root",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "prevRoot",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "totalAccountHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "organisationSigner",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "version",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "prevVersion",
+              "type": "uint32"
+            },
+            {
+              "internalType": "enum IClueRegistry.CommitStatus",
+              "name": "status",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "commitSequence",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "commitSequenceEnd",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint32",
+              "name": "updatedSerialCount",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "serialCount",
+              "type": "uint64"
+            },
+            {
+              "components": [
+                {
+                  "internalType": "uint32",
+                  "name": "routeCode",
+                  "type": "uint32"
+                },
+                {
+                  "internalType": "uint32",
+                  "name": "routeVersion",
+                  "type": "uint32"
+                }
+              ],
+              "internalType": "struct IClueRegistry.InfectedBy",
+              "name": "infectedBy",
+              "type": "tuple"
+            },
+            {
+              "internalType": "uint256[]",
+              "name": "validatorsID",
+              "type": "uint256[]"
+            },
+            {
+              "internalType": "uint32",
+              "name": "approvalCount",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint32",
+              "name": "required",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "blockNumber",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "timeStamp",
+              "type": "uint64"
+            }
+          ],
+          "internalType": "struct IClueRegistry.ChainRegistry",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes4",
+          "name": "interfaceId",
+          "type": "bytes4"
+        }
+      ],
+      "name": "supportsInterface",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "code",
+          "type": "uint32"
+        }
+      ],
+      "name": "updateHashOf",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "code",
+          "type": "uint32"
+        }
+      ],
+      "name": "updatingVersionOf",
+      "outputs": [
+        {
+          "internalType": "uint32",
+          "name": "",
+          "type": "uint32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "code",
+          "type": "uint32"
+        },
+        {
+          "components": [
+            {
+              "internalType": "uint32",
+              "name": "code",
+              "type": "uint32"
+            },
+            {
+              "internalType": "bytes",
+              "name": "root",
+              "type": "bytes"
+            },
+            {
+              "internalType": "string",
+              "name": "providerName",
+              "type": "string"
+            },
+            {
+              "internalType": "uint8",
+              "name": "providerType",
+              "type": "uint8"
+            },
+            {
+              "internalType": "uint64",
+              "name": "commitSequenceStart",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "commitSequenceEnd",
+              "type": "uint64"
+            }
+          ],
+          "internalType": "struct IClueAnchor.Registry",
+          "name": "registryData",
+          "type": "tuple"
+        },
+        {
+          "components": [
+            {
+              "internalType": "bytes",
+              "name": "prevRoot",
+              "type": "bytes"
+            },
+            {
+              "internalType": "uint32",
+              "name": "prevVersion",
+              "type": "uint32"
+            },
+            {
+              "internalType": "bytes",
+              "name": "accountsHash",
+              "type": "bytes"
+            },
+            {
+              "internalType": "bytes",
+              "name": "organisationSigner",
+              "type": "bytes"
+            }
+          ],
+          "internalType": "struct IClueAnchor.Validate",
+          "name": "validation",
+          "type": "tuple"
+        },
+        {
+          "components": [
+            {
+              "internalType": "uint64",
+              "name": "count",
+              "type": "uint64"
+            },
+            {
+              "components": [
+                {
+                  "internalType": "uint32",
+                  "name": "serial",
+                  "type": "uint32"
+                },
+                {
+                  "internalType": "bytes",
+                  "name": "accountHash",
+                  "type": "bytes"
+                },
+                {
+                  "internalType": "bytes32",
+                  "name": "leaf",
+                  "type": "bytes32"
+                },
+                {
+                  "internalType": "uint8",
+                  "name": "action",
+                  "type": "uint8"
+                }
+              ],
+              "internalType": "struct IClueAnchor.UpdatedAccount[]",
+              "name": "updatedAccounts",
+              "type": "tuple[]"
+            },
+            {
+              "internalType": "bytes[]",
+              "name": "siblings",
+              "type": "bytes[]"
+            }
+          ],
+          "internalType": "struct IClueAnchor.Accounts",
+          "name": "accounts",
+          "type": "tuple"
+        }
+      ],
+      "name": "uploadVersionStatic",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "code",
+          "type": "uint32"
+        },
+        {
+          "internalType": "bytes",
+          "name": "signature",
+          "type": "bytes"
+        }
+      ],
+      "name": "validatorSignUpdate",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint32",
+          "name": "code",
+          "type": "uint32"
+        }
+      ],
+      "name": "versionHeaderOf",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint32",
+              "name": "version",
+              "type": "uint32"
+            },
+            {
+              "internalType": "uint64",
+              "name": "commitSequence",
+              "type": "uint64"
+            },
+            {
+              "internalType": "uint64",
+              "name": "commitSequenceEnd",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "totalAccountHash",
+              "type": "bytes32"
+            }
+          ],
+          "internalType": "struct IClueAnchor.VersionHeader",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x",
+  "deployedBytecode": "0x",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}
