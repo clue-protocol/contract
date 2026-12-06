@@ -15,8 +15,10 @@ The repository holds three layers: the deployable **ClueCode** provider NFT with
 | `ClueTreasury` | `src/code/ClueTreasury.sol` | Implemented, abstract (inherited by `ClueCode`) |
 | `IClueTreasury` | `src/code/IClueTreasury.sol` | Vault/status interface and types |
 | **ClueEntities** | `src/entities/ClueEntities.sol` | Implemented, deployable (orgs, roles, signers, sentinels) |
-| `ClueOrganisation` | `src/entities/ClueOrganisation.sol` | Implemented, abstract (organisation module) |
+| `ClueOrganisation` | `src/entities/ClueOrganisation.sol` | Implemented, abstract (organisation and role module) |
 | `IClueOrganisation` | `src/entities/IClueOrganisation.sol` | Organisation interface, enums and roles |
+| `ClueSigners` | `src/zmodules/signers/ClueSigners.sol` | Implemented, abstract (organisation signer module) |
+| `IClueSigners` | `src/zmodules/signers/IClueSigners.sol` | Signer interface, enum, events and errors |
 | `ClueSentinel` | `src/entities/ClueSentinel.sol` | Implemented, abstract (validator and events-manager registry) |
 | `IClueSentinel` | `src/entities/IClueSentinel.sol` | Sentinel interface, types and kinds |
 | `IClueEntities` | `src/entities/IClueEntities.sol` | Combined participant interface |
@@ -135,7 +137,7 @@ See [`src/code/README.md`](src/code/README.md) for the token and treasury model.
 
 ### ClueEntities
 
-`ClueEntities` is the deployable participant contract. It aggregates the abstract `ClueOrganisation` module (organisation records, roles and Ed25519 signers) and the abstract `ClueSentinel` module (global registry of Validators and Blockchain Events Managers). Custody lives in `ClueCode`, which queries this contract for vault and release roles.
+`ClueEntities` is the deployable participant contract. It aggregates the abstract `ClueOrganisation` module (organisation records and roles), the `ClueSigners` module (append-only Ed25519 signer sets inherited by `ClueOrganisation`) and the abstract `ClueSentinel` module (global registry of Validators and Blockchain Events Managers). Custody lives in `ClueCode`, which queries this contract for vault and release roles.
 
 - `createOrganisation` creates an `Active` organisation and gives the creator the admin, controller and updater roles.
 - `ORG_ADMIN_ROLE` manages signers and roles; `ORG_CONTROLLER_ROLE` releases vaulted codes; `ORG_UPDATER_ROLE` vaults codes. The last org admin cannot be revoked, and `ORG_ADMIN_ROLE` cannot be delegated or locked.

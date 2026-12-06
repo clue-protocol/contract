@@ -1,6 +1,6 @@
 # Directory Structure: `.`
 
-> **Generated:** 2026-12-03 03:00:53 | **Directories:** 22 | **Files:** 55
+> **Generated:** 2026-12-05 23:53:49 | **Directories:** 28 | **Files:** 68
 
 ```txt
 contract/
@@ -59,18 +59,36 @@ contract/
 |       |       |---- ClueProvider.sol
 |       |       |---- ClueRegistry.sol
 |       |       |---- IClueRegistry.sol
+|       |       |---- README.md
 |       |       |---- SerialMapper.sol
 |       |---- zlibs/
+|       |       |---- authorizers/
+|       |       |       |---- ClueAuthorizer.sol
+|       |       |---- constrict/
+|       |       |       |---- ClueConstrict.sol
+|       |       |       |---- IClueConstrict.sol
+|       |       |---- SerialMapper.sol
+|       |       |---- SMTVerifier.sol
+|       |---- zmodules/
 |               |---- authorizers/
 |               |       |---- ClueAuthorizer.sol
 |               |---- constrict/
-|                       |---- ClueConstrict.sol
-|                       |---- IClueConstrict.sol
+|               |       |---- ClueConstrict.sol
+|               |       |---- IClueConstrict.sol
+|               |---- signers/
+|                       |---- ClueSigners.sol
+|                       |---- IClueSigners.sol
+|                       |---- README.md
 |---- tests/
+|       |---- contracts/
+|       |       |---- SMTVerifierHarness.sol
 |       |---- deploy_files/
 |       |       |---- out_36f61166.json
 |       |       |---- out_44c38759.json
+|       |---- smt/
+|       |       |---- smt.go
 |       |---- code_test.go
+|       |---- smt_verifier_test.go
 |---- go.mod
 |---- go.sum
 |---- hardhat.config.ts

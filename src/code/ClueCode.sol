@@ -2,81 +2,73 @@
 pragma solidity ^0.8.24;
 
 import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
-import {AccessControlDefaultAdminRules} from "@openzeppelin/contracts/access/extensions/AccessControlDefaultAdminRules.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
-import {Base64} from "@openzeppelin/contracts/utils/Base64.sol";
 import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 import {IClueCode} from "./IClueCode.sol";
-import {IClueTreasury} from "./IClueTreasury.sol";
-import {ClueTreasury} from "./ClueTreasury.sol";
-import {IClueEntities} from "../entities/IClueEntities.sol";
+import {IClueTreasury} from "../treasury/IClueTreasury.sol";
+import {ClueConstrict} from "../zmodules/constrict/ClueConstrict.sol";
+import {IClueConstrict} from "../zmodules/constrict/IClueConstrict.sol";
 
 /**
  * @title ClueCode
  * @notice ERC-721 representing ownership of a Provider Code of the Clue Protocol.
+ * @dev The Provider Code NFT layer only: ownership, minting, grade, canonical form
+ *      and lockable metadata. Organisation registration, custody, code status and
+ *      the executor registry are handled by {ClueTreasury}.
  *
- * This contract is the provider NFT layer: ownership, minting, grade, canonical form,
- * lockable metadata, vault custody and code status. Organisation records, roles,
- * sentinels and signers live in {ClueEntities}; vault and release authority is read
- * from there.
+ *      Minting is gated by {ClueConstrict}: an address may mint only while it holds
+ *      the role of the constrict type registered under the name "Treasury". The owner
+ *      can permanently freeze the grant/revoke surface with {lockConstrict}.
  *
- * NOTE: reference implementation, not audited.
+ *      Metadata is stored on-chain as a {Metadata} record and returned as-is by
+ *      {metadataOf}. {tokenURI} is a traditional URI: `baseURI + canonical(code)`.
+ *
+ *      NOTE: reference implementation, not audited.
  */
-contract ClueCode is ERC721, AccessControlDefaultAdminRules, IClueCode, ClueTreasury {
-    bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
-    bytes32 public constant METADATA_ROLE = keccak256("METADATA_ROLE");
+contract ClueCode is ERC721, Ownable, ClueConstrict, IClueCode {
     uint256 public constant MAX_SUPPLY = 90_999;
 
     uint256 public totalMinted;
 
-    /// @notice Fallback base, used only for codes with no stored metadata.
+    /// @notice Fallback base, used to build `tokenURI` as `baseURI + canonical(code)`.
     string public baseURI;
 
     /// @notice Once true, no metadata or baseURI can ever change again.
     bool public metadataFrozen;
 
-    mapping(uint256 => CodeMetadata) private _metadata;
+    mapping(uint256 => Metadata) private _metadata;
     mapping(uint256 => bool) private _hasMetadata;
     mapping(uint256 => bool) public codeFrozen;
 
-    constructor(
-        IClueEntities entities_,
-        address admin,
-        uint48 adminDelay,
-        address minter,
-        string memory initialURI
-    )
+    constructor(address initialOwner, string memory initialURI)
         ERC721("Clue Provider Code", "CPC")
-        AccessControlDefaultAdminRules(adminDelay, admin)
-        ClueTreasury(entities_)
+        Ownable(initialOwner)
     {
-        _grantRole(MINTER_ROLE, minter);
-        _grantRole(METADATA_ROLE, admin);
+        registerContractInterface("Treasury", type(IClueTreasury).interfaceId);
         baseURI = initialURI;
     }
 
-    // Treasury hook
+    // Constrict administration (owner only)
 
-    function _clueCode() internal view override returns (IClueCode) {
-        return IClueCode(address(this));
+    function grantConstrictRole(string calldata name, address account)
+        external
+        onlyOwner
+    {
+        grantConstrict(name, account);
     }
 
-    // Constrict administration
-
-    function grantConstrictRole(bytes4 interfaceId, address account)
+    function revokeConstrictRole(string calldata name, address account)
         external
-        override
-        onlyRole(DEFAULT_ADMIN_ROLE)
+        onlyOwner
     {
-        grantConstrict(interfaceId, account);
+        revokeConstrict(name, account);
     }
 
-    function revokeConstrictRole(bytes4 interfaceId, address account)
-        external
-        override
-        onlyRole(DEFAULT_ADMIN_ROLE)
-    {
-        revokeConstrict(interfaceId, account);
+    /// @notice Permanently disables granting and revoking constrict roles.
+    /// @dev Once locked, the set of minters can never change again.
+    function lockConstrict() external onlyOwner {
+        _lockConstrict();
     }
 
     // Grade and canonical form
@@ -108,30 +100,27 @@ contract ClueCode is ERC721, AccessControlDefaultAdminRules, IClueCode, ClueTrea
         return string(out);
     }
 
-    // Minting (MINTER_ROLE only)
+    // Minting (constrict "Treasury" only)
 
     /// @notice True if `code` has been minted.
     function isMinted(uint256 code) public view returns (bool) {
         return _ownerOf(code) != address(0);
     }
 
-    function mint(address to, uint256 code) external onlyRole(MINTER_ROLE) {
+    function mint(address to, uint256 code)
+        external
+        hasConstrictRole("Treasury", msg.sender)
+    {
         _mintCode(to, code);
     }
 
-    function mintBatch(address to, uint256[] calldata codes) external onlyRole(MINTER_ROLE) {
+    function mintBatch(address to, uint256[] calldata codes)
+        external
+        hasConstrictRole("Treasury", msg.sender)
+    {
         for (uint256 i; i < codes.length; ++i) {
             _mintCode(to, codes[i]);
         }
-    }
-
-    /// @notice Mint a code and store its metadata in the same transaction.
-    function mintWithMetadata(address to, uint256 code, CodeMetadata calldata md)
-        external
-        onlyRole(MINTER_ROLE)
-    {
-        _mintCode(to, code);
-        _store(code, md);
     }
 
     function _mintCode(address to, uint256 code) private {
@@ -144,32 +133,21 @@ contract ClueCode is ERC721, AccessControlDefaultAdminRules, IClueCode, ClueTrea
         }
     }
 
-    // Metadata storage (METADATA_ROLE only)
+    // Metadata storage (owner only)
 
-    function setMetadata(uint256 code, CodeMetadata calldata md)
+    /// @notice Batch-set one Metadata record per code.
+    /// @dev `codes[i]` receives `meta[i]`. Both arrays must have the same length.
+    ///      Every code must be minted and writable; a frozen code reverts the batch.
+    function setCodesMeta(uint32[] calldata codes, Metadata[] calldata meta)
         external
-        onlyRole(METADATA_ROLE)
+        onlyOwner
     {
-        _store(code, md);
-    }
-
-    function setMetadataBatch(uint256[] calldata codes, CodeMetadata[] calldata mds)
-        external
-        onlyRole(METADATA_ROLE)
-    {
-        if (codes.length != mds.length) revert LengthMismatch();
+        if (codes.length != meta.length) revert LengthMismatch();
         for (uint256 i; i < codes.length; ++i) {
-            _store(codes[i], mds[i]);
+            uint256 code = uint256(codes[i]);
+            _checkWritable(code);
+            _store(code, meta[i]);
         }
-    }
-
-    /// @notice Remove stored metadata so the code falls back to baseURI.
-    function clearMetadata(uint256 code) external onlyRole(METADATA_ROLE) {
-        _checkWritable(code);
-        delete _metadata[code];
-        _hasMetadata[code] = false;
-        emit MetadataSet(code);
-        emit MetadataUpdate(code);
     }
 
     function _checkWritable(uint256 code) private view {
@@ -179,9 +157,8 @@ contract ClueCode is ERC721, AccessControlDefaultAdminRules, IClueCode, ClueTrea
         if (codeFrozen[code]) revert CodeMetadataIsFrozen(code);
     }
 
-    function _store(uint256 code, CodeMetadata calldata md) private {
-        _checkWritable(code);
-        CodeMetadata storage s = _metadata[code];
+    function _store(uint256 code, Metadata calldata md) private {
+        Metadata storage s = _metadata[code];
         s.name = md.name;
         s.description = md.description;
         s.image = md.image;
@@ -195,7 +172,7 @@ contract ClueCode is ERC721, AccessControlDefaultAdminRules, IClueCode, ClueTrea
         emit MetadataUpdate(code);
     }
 
-    function setBaseURI(string calldata newBaseURI) external onlyRole(METADATA_ROLE) {
+    function setBaseURI(string calldata newBaseURI) external onlyOwner {
         if (metadataFrozen) revert MetadataIsFrozen();
         baseURI = newBaseURI;
         emit BaseURIUpdated(newBaseURI);
@@ -203,7 +180,7 @@ contract ClueCode is ERC721, AccessControlDefaultAdminRules, IClueCode, ClueTrea
     }
 
     /// @notice Permanently lock one code's metadata.
-    function freezeCode(uint256 code) external onlyRole(METADATA_ROLE) {
+    function freezeCode(uint256 code) external onlyOwner {
         gradeOf(code);
         if (!isMinted(code)) revert CodeNotMinted(code);
         codeFrozen[code] = true;
@@ -211,109 +188,28 @@ contract ClueCode is ERC721, AccessControlDefaultAdminRules, IClueCode, ClueTrea
     }
 
     /// @notice Permanently lock all metadata and the base URI.
-    function freezeMetadata() external onlyRole(METADATA_ROLE) {
+    function freezeMetadata() external onlyOwner {
         metadataFrozen = true;
         emit MetadataFrozen();
     }
 
     // Metadata reads
 
-    /// @notice The metadata JSON for `code`, exactly as the contract builds it.
-    function metadata(uint256 code) public view returns (string memory) {
-        gradeOf(code);
-        return _json(code);
+    /// @notice The raw stored metadata for `code`.
+    function metadataOf(uint32 code) external view returns (Metadata memory) {
+        return _metadata[uint256(code)];
     }
 
-    /// @notice The raw stored fields for `code`.
-    function metadataOf(uint256 code) external view returns (CodeMetadata memory) {
-        gradeOf(code);
-        return _metadata[code];
+    function hasMetadata(uint32 code) external view returns (bool) {
+        return _hasMetadata[uint256(code)];
     }
 
-    function hasMetadata(uint256 code) external view returns (bool) {
-        return _hasMetadata[code];
-    }
-
+    /// @notice Traditional token URI: `baseURI + canonical(code)`.
+    /// @dev Returns an empty string when no base URI is configured.
     function tokenURI(uint256 code) public view override returns (string memory) {
         _requireOwned(code);
-        if (!_hasMetadata[code] && bytes(baseURI).length != 0) {
-            return string.concat(baseURI, canonical(code));
-        }
-        return string.concat(
-            "data:application/json;base64,",
-            Base64.encode(bytes(_json(code)))
-        );
-    }
-
-    // JSON builder
-
-    /// @dev Compact JSON: optional image/url, then a small attributes object with
-    ///      traits encoded as [key, value] pairs.
-    function _json(uint256 code) private view returns (string memory) {
-        Grade g = gradeOf(code);
-        string memory c = canonical(code);
-        CodeMetadata storage m = _metadata[code];
-
-        string memory out = string.concat(
-            '{"name":"',
-            _esc(bytes(m.name).length != 0 ? m.name : string.concat("Clue Provider Code ", c)),
-            '","description":"',
-            _esc(bytes(m.description).length != 0 ? m.description : "A Provider Code of the Clue Protocol."),
-            '"'
-        );
-        if (bytes(m.image).length != 0) {
-            out = string.concat(out, ',"image":"', _esc(m.image), '"');
-        }
-        if (bytes(m.externalUrl).length != 0) {
-            out = string.concat(out, ',"url":"', _esc(m.externalUrl), '"');
-        }
-
-        string memory grade = g == Grade.S ? "S" : (g == Grade.A ? "A" : "B");
-        out = string.concat(
-            out,
-            ',"attributes":{"grade":"',
-            grade,
-            '","digits":',
-            Strings.toString(bytes(c).length),
-            ',"traits":['
-        );
-
-        uint256 n = m.traits.length;
-        for (uint256 i = 0; i < n; ++i) {
-            Trait storage t = m.traits[i];
-            if (i != 0) out = string.concat(out, ",");
-            out = string.concat(out, '["', _esc(t.traitType), '","', _esc(t.value), '"]');
-        }
-
-        return string.concat(out, ']}}');
-    }
-
-    /// @dev JSON string escaping: quote, backslash and control characters.
-    function _esc(string memory s) private pure returns (string memory) {
-        bytes memory b = bytes(s);
-        bytes memory out = new bytes(b.length * 6);
-        uint256 j;
-        bytes16 hexChars = "0123456789abcdef";
-        for (uint256 i = 0; i < b.length; ++i) {
-            bytes1 ch = b[i];
-            if (ch == 0x22 || ch == 0x5c) {
-                out[j++] = 0x5c;
-                out[j++] = ch;
-            } else if (uint8(ch) < 0x20) {
-                out[j++] = 0x5c;
-                out[j++] = "u";
-                out[j++] = "0";
-                out[j++] = "0";
-                out[j++] = hexChars[uint8(ch) >> 4];
-                out[j++] = hexChars[uint8(ch) & 0x0f];
-            } else {
-                out[j++] = ch;
-            }
-        }
-        assembly {
-            mstore(out, j)
-        }
-        return string(out);
+        if (bytes(baseURI).length == 0) return "";
+        return string.concat(baseURI, canonical(code));
     }
 
     // ERC-165 (includes ERC-4906)
@@ -321,10 +217,11 @@ contract ClueCode is ERC721, AccessControlDefaultAdminRules, IClueCode, ClueTrea
     function supportsInterface(bytes4 id)
         public
         view
-        override(ERC721, AccessControlDefaultAdminRules, IERC165)
+        override(ERC721, IERC165)
         returns (bool)
     {
         return id == bytes4(0x49064906) || id == type(IClueCode).interfaceId
-            || id == type(IClueTreasury).interfaceId || super.supportsInterface(id);
+            || id == type(IClueConstrict).interfaceId
+            || super.supportsInterface(id);
     }
 }
