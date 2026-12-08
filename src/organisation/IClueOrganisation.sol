@@ -12,9 +12,10 @@ import {IClueSigners} from "../zmodules/signers/IClueSigners.sol";
  *      contract, so this interface exposes no id.
  *
  *      Roles are OpenZeppelin AccessControl roles:
- *        - {ClueOrgRoles.ORG_ADMIN_ROLE}      == DEFAULT_ADMIN_ROLE
- *        - {ClueOrgRoles.ORG_CONTROLLER_ROLE} == keccak256("ORG_CONTROLLER_ROLE")
- *        - {ClueOrgRoles.ORG_UPDATER_ROLE}    == keccak256("ORG_UPDATER_ROLE")
+ *        - {ClueOrgRoles.ORG_ADMIN_ROLE}              == DEFAULT_ADMIN_ROLE
+ *        - {ClueOrgRoles.ORG_CONTROLLER_ROLE}         == keccak256("ORG_CONTROLLER_ROLE")
+ *        - {ClueOrgRoles.ORG_UPDATER_ROLE}            == keccak256("ORG_UPDATER_ROLE")
+ *        - {ClueOrgRoles.ORG_ARCHIVE_CONTROLLER_ROLE} == keccak256("ORG_ARCHIVE_CONTROLLER_ROLE")
  *      The implementation inherits AccessControlEnumerable. Its role functions
  *      (`grantRole`, `revokeRole`, `hasRole`, ...) are intentionally not re-declared
  *      here: combining AccessControlEnumerable with IAccessControlEnumerable in one
@@ -52,6 +53,25 @@ interface IClueOrganisation is IERC165, IClueSigners {
         uint32 verificationFlag;
     }
 
+    /// @notice Human-readable details of a Static Provider Code.
+    /// @dev Stored only by the organisation. {ClueTreasury} stores the keccak256
+    ///      checksum of this struct instead of duplicating the strings, so the
+    ///      organisation event log is the source of the human-readable data.
+    struct Static {
+        uint32 Code;
+        string Name;
+        string Network;
+    }
+
+    /// @notice Human-readable details of a Route Provider Code.
+    /// @dev A Route has no `Network` of its own: it serves the networks of the Static
+    ///      codes linked to it. Stored only by the organisation; {ClueTreasury} stores
+    ///      the keccak256 checksum of this struct.
+    struct Route {
+        uint32 Code;
+        string Name;
+    }
+
     // Events
 
     event OrganisationCreated(
@@ -78,6 +98,16 @@ interface IClueOrganisation is IERC165, IClueSigners {
     event CodeUploadHashed(
         uint32 indexed code, uint32 indexed version, bytes32 hash, address indexed sender
     );
+    event StaticCodeRegistered(
+        uint32 indexed code,
+        string name,
+        string network,
+        bytes32 checksum,
+        address indexed sender
+    );
+    event RouteCodeRegistered(
+        uint32 indexed code, string name, bytes32 checksum, address indexed sender
+    );
     event SentinelRegistryURISet(
         address indexed organisation, string uri, address indexed sender
     );
@@ -85,12 +115,22 @@ interface IClueOrganisation is IERC165, IClueSigners {
     // Errors
 
     error InvalidOrganisationOwner();
-    error InvalidOrganisationStatus(OrgStatus status);
+    error InvalidTreasury();
     error OrganisationNotActive(OrgStatus status);
+    error OrganisationNotArchived(OrgStatus status);
     error CannotRemoveLastOrgAdmin(address account);
+    error CannotRemoveLastArchiveController(address account);
     error InvalidCode();
+    error CodeNotRegistered(uint32 code);
+    error CodeNotVaulted(uint32 code);
+    error CodeAlreadyRegistered(uint32 code);
     error InvalidUploadHash();
+    error InvalidUploadVersion(uint32 code, uint32 expected, uint32 got);
     error UploadAlreadyHashed(uint32 code, uint32 version);
+    error StaticCodeAlreadyRegistered(uint32 code);
+    error RouteCodeAlreadyRegistered(uint32 code);
+    error RouteNetworkAlreadyLinked(uint32 routeCode, uint32 staticCode, string network);
+    error RouteLinkedToItself(uint32 code);
 
     // Organisation views
 
@@ -100,6 +140,14 @@ interface IClueOrganisation is IERC165, IClueSigners {
     /// @notice URI of the off-chain rules read by the Clue Authenticator.
     /// @dev Empty when no registry is configured, which denies every independent system.
     function sentinelRegistryURI() external view returns (string memory);
+
+    /// @notice The stored human-readable details of Static Provider Code `code`.
+    /// @dev Zero fields when the code has not been registered by this organisation.
+    function staticCodeOf(uint32 code) external view returns (Static memory);
+
+    /// @notice The stored human-readable details of Route Provider Code `code`.
+    /// @dev Zero fields when the code has not been registered by this organisation.
+    function routeOf(uint32 code) external view returns (Route memory);
 
     // Upload commitments
 
@@ -118,11 +166,15 @@ interface IClueOrganisation is IERC165, IClueSigners {
         bytes32 emailHash
     ) external;
 
-    /// @notice `OrgStatus.None` is not a valid target. ORG_ADMIN_ROLE.
-    function setOrganisationStatus(OrgStatus newStatus) external;
-
     /// @notice Sets the status to Archived. ORG_ADMIN_ROLE.
+    /// @dev Archiving disables every active-only entry point in this contract. It is
+    ///      reversible only through {unarchiveOrganisation}.
     function archiveOrganisation() external;
+
+    /// @notice Sets the status back to Active. ORG_ARCHIVE_CONTROLLER_ROLE only.
+    /// @dev Only an archived organisation can be unarchived. This is the only path from
+    ///      `Archived` back to `Active`, so organisation admins cannot reverse archiving.
+    function unarchiveOrganisation() external;
 
     /// @notice Sets the verification flag. ORG_ADMIN_ROLE, active only.
     function setOrganisationVerificationFlag(uint32 flag) external;
@@ -133,8 +185,51 @@ interface IClueOrganisation is IERC165, IClueSigners {
     function setSentinelRegistryURI(string calldata uri) external;
 
     /// @notice Records the hash of an off-chain upload. ORG_UPDATER_ROLE, active only.
-    /// @dev Append-only: writing an existing `code`+`version` pair reverts.
+    /// @dev Append-only and sequential per code: the first version is `1`, and every later
+    ///      version must be the previous one plus one ({InvalidUploadVersion} otherwise).
+    ///      `code` must already be registered by this organisation as a Static or Route;
+    ///      otherwise it reverts with {CodeNotRegistered}.
     function setHashedUpload(uint32 code, uint32 version, bytes32 hash) external;
+
+    // Provider registration (forwarded to the treasury via the immutable treasury reference)
+
+    /// @notice Registers a vaulted Static Provider Code on behalf of the caller and
+    ///         records its human-readable details. The caller must hold
+    ///         ORG_CONTROLLER_ROLE and the organisation must be Active.
+    /// @dev Reads `treasury.codeStatus(code)` first: anything other than `Vault` reverts
+    ///      (`CodeAlreadyRegistered` for `Stateless`/`Active`/`Archived`, `CodeNotVaulted`
+    ///      for `Open`). It then rejects a code already recorded locally as a Static or
+    ///      Route, stores `details`, emits {StaticCodeRegistered} and forwards the
+    ///      keccak256 checksum of the struct to {ClueTreasury.registerStaticCode}. The
+    ///      treasury verifies ownership and vault custody, stores only the checksum and
+    ///      stamps it with the current block number. A code can be registered once.
+    function registerStaticCode(Static calldata details) external;
+
+    /// @notice Registers a vaulted Provider (Route) code and the Static codes it serves on
+    ///         behalf of the caller, recording all their details. The caller must hold
+    ///         ORG_CONTROLLER_ROLE and the organisation must be Active.
+    /// @dev Reads `treasury.codeStatus` for the Route and for every linked Static; each
+    ///      must be `Vault` (`CodeAlreadyRegistered` / `CodeNotVaulted` otherwise). A Route
+    ///      has no network of its own. Every `Static` in `statics` must be new to this
+    ///      organisation and not already registered as a Route (a code is either a Static
+    ///      or a Route, never both), and no two of them may report the same `Network` string
+    ///      (exact match), and no linked Static may use the Route's own code
+    ///      ({RouteLinkedToItself}). Each Static is stored and emits
+    ///      {StaticCodeRegistered}; the Route is stored and emits {RouteCodeRegistered}.
+    ///      Forwards to
+    ///      {ClueTreasury.registerRouteCode} with the Route checksum and the matching
+    ///      Static checksums, which registers the Route and all linked Statics in one
+    ///      transaction and stamps them with one block number. Linked Statics remain
+    ///      independent. Linked count is capped by the Route code's grade, enforced by
+    ///      the treasury.
+    function registerRouteCode(Route calldata details, Static[] calldata statics) external;
+
+    /// @notice Archives a registered (`Stateless` or `Active`) Provider Code owned by
+    ///         this organisation.
+    /// @dev ORG_ADMIN_ROLE, active only. Forwards to {ClueTreasury.archiveCode}; the
+    ///      treasury enforces that this organisation owns the code and that it is
+    ///      registered, moving it to `Archived` (terminal).
+    function archiveCode(uint32 code) external;
 }
 
 /**
@@ -150,4 +245,8 @@ library ClueOrgRoles {
 
     /// @dev May record off-chain upload hashes.
     bytes32 internal constant ORG_UPDATER_ROLE = keccak256("ORG_UPDATER_ROLE");
+
+    /// @dev May unarchive the organisation. It has no other permission.
+    bytes32 internal constant ORG_ARCHIVE_CONTROLLER_ROLE =
+        keccak256("ORG_ARCHIVE_CONTROLLER_ROLE");
 }

@@ -6,7 +6,7 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 import {IClueCode} from "./IClueCode.sol";
-import {IClueTreasury} from "../treasury/IClueTreasury.sol";
+import {IClueTreasuryMinter} from "../treasury/IClueTreasuryMinter.sol";
 import {ClueConstrict} from "../zmodules/constrict/ClueConstrict.sol";
 import {IClueConstrict} from "../zmodules/constrict/IClueConstrict.sol";
 
@@ -45,7 +45,7 @@ contract ClueCode is ERC721, Ownable, ClueConstrict, IClueCode {
         ERC721("Clue Provider Code", "CPC")
         Ownable(initialOwner)
     {
-        registerContractInterface("Treasury", type(IClueTreasury).interfaceId);
+        registerContractInterface("Treasury", type(IClueTreasuryMinter).interfaceId);
         baseURI = initialURI;
     }
 

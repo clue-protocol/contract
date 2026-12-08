@@ -41,6 +41,36 @@ abstract contract ClueSigners is IClueSigners {
         return _signers;
     }
 
+    function signerCount() external view virtual override returns (uint256) {
+        _requireOrgControllerRole(msg.sender);
+        return _signers.length;
+    }
+
+    function signerAt(uint256 index) external view virtual override returns (bytes32) {
+        _requireOrgControllerRole(msg.sender);
+        if (index >= _signers.length) revert SignerIndexOutOfBounds(index);
+        return _signers[index];
+    }
+
+    function signersPage(uint256 offset, uint256 limit)
+        external
+        view
+        virtual
+        override
+        returns (bytes32[] memory page)
+    {
+        _requireOrgControllerRole(msg.sender);
+        uint256 len = _signers.length;
+        if (offset > len) revert SignerIndexOutOfBounds(offset);
+
+        uint256 remaining = len - offset;
+        uint256 count = limit < remaining ? limit : remaining;
+        page = new bytes32[](count);
+        for (uint256 i; i < count; ++i) {
+            page[i] = _signers[offset + i];
+        }
+    }
+
     function signerExists(bytes32 signer)
         external
         view

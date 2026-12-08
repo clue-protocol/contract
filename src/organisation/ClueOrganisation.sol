@@ -8,6 +8,7 @@ import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 import {IClueOrganisation, ClueOrgRoles} from "./IClueOrganisation.sol";
 import {IClueSigners} from "../zmodules/signers/IClueSigners.sol";
 import {ClueSigners} from "../zmodules/signers/ClueSigners.sol";
+import {IClueTreasury} from "../treasury/IClueTreasury.sol";
 
 /**
  * @title ClueOrganisation
@@ -33,18 +34,34 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
     /// @dev code => version => keccak256 of the committed off-chain upload. Zero is unset.
     mapping(uint32 code => mapping(uint32 version => bytes32 hashedUpload)) private _hashedUploads;
 
+    /// @dev code => latest committed upload version. Uploads are sequential and start at 1.
+    mapping(uint32 code => uint32 version) private _lastUploadVersion;
+
+    /// @dev code => human-readable Static Provider Code details recorded by this organisation.
+    mapping(uint32 code => Static details) private _staticCodes;
+
+    /// @dev code => human-readable Route Provider Code details recorded by this organisation.
+    mapping(uint32 code => Route details) private _routes;
+
     /// @dev Off-chain sentinel registry rules read by the Clue Authenticator. Empty = disabled.
     string private _sentinelRegistryURI;
 
+    /// @dev The ClueTreasury this organisation registers provider codes with.
+    IClueTreasury private immutable _treasury;
+
     constructor(
         address initialOwner,
+        IClueTreasury treasury,
         string memory name,
         string memory website,
         bytes32 emailHash,
         bytes32 signer
     ) {
         if (initialOwner == address(0)) revert InvalidOrganisationOwner();
+        if (address(treasury) == address(0)) revert InvalidTreasury();
         if (signer == bytes32(0)) revert InvalidSigner();
+
+        _treasury = treasury;
 
         _record = Organisation({
             name: name,
@@ -57,9 +74,11 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
         _grantRole(DEFAULT_ADMIN_ROLE, initialOwner);
         _grantRole(ClueOrgRoles.ORG_CONTROLLER_ROLE, initialOwner);
         _grantRole(ClueOrgRoles.ORG_UPDATER_ROLE, initialOwner);
+        _grantRole(ClueOrgRoles.ORG_ARCHIVE_CONTROLLER_ROLE, initialOwner);
 
         _setRoleAdmin(ClueOrgRoles.ORG_CONTROLLER_ROLE, DEFAULT_ADMIN_ROLE);
         _setRoleAdmin(ClueOrgRoles.ORG_UPDATER_ROLE, DEFAULT_ADMIN_ROLE);
+        _setRoleAdmin(ClueOrgRoles.ORG_ARCHIVE_CONTROLLER_ROLE, DEFAULT_ADMIN_ROLE);
 
         _registerInitialSigner(signer);
 
@@ -82,6 +101,16 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
 
     function sentinelRegistryURI() external view override returns (string memory) {
         return _sentinelRegistryURI;
+    }
+
+    /// @inheritdoc IClueOrganisation
+    function staticCodeOf(uint32 code) external view override returns (Static memory) {
+        return _staticCodes[code];
+    }
+
+    /// @inheritdoc IClueOrganisation
+    function routeOf(uint32 code) external view override returns (Route memory) {
+        return _routes[code];
     }
 
     // Upload commitments
@@ -119,25 +148,23 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
         emit OrganisationUpdated(address(this), name, website, emailHash, msg.sender);
     }
 
-    function setOrganisationStatus(OrgStatus newStatus)
-        external
-        override
-        onlyRole(DEFAULT_ADMIN_ROLE)
-    {
-        if (newStatus == OrgStatus.None) revert InvalidOrganisationStatus(newStatus);
-
-        OrgStatus current = _record.status;
-        if (current == newStatus) return;
-
-        _record.status = newStatus;
-        emit OrganisationStatusSet(address(this), newStatus, msg.sender);
-    }
-
     function archiveOrganisation() external override onlyRole(DEFAULT_ADMIN_ROLE) {
         if (_record.status == OrgStatus.Archived) return;
 
         _record.status = OrgStatus.Archived;
         emit OrganisationStatusSet(address(this), OrgStatus.Archived, msg.sender);
+    }
+
+    function unarchiveOrganisation()
+        external
+        override
+        onlyRole(ClueOrgRoles.ORG_ARCHIVE_CONTROLLER_ROLE)
+    {
+        OrgStatus current = _record.status;
+        if (current != OrgStatus.Archived) revert OrganisationNotArchived(current);
+
+        _record.status = OrgStatus.Active;
+        emit OrganisationStatusSet(address(this), OrgStatus.Active, msg.sender);
     }
 
     function setOrganisationVerificationFlag(uint32 flag)
@@ -167,13 +194,101 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
         onlyRole(ClueOrgRoles.ORG_UPDATER_ROLE)
     {
         if (code == 0) revert InvalidCode();
+        if (_staticCodes[code].Code == 0 && _routes[code].Code == 0) {
+            revert CodeNotRegistered(code);
+        }
         if (hash == bytes32(0)) revert InvalidUploadHash();
+
+        uint32 expected = _lastUploadVersion[code] + 1;
+        if (version != expected) revert InvalidUploadVersion(code, expected, version);
         if (_hashedUploads[code][version] != bytes32(0)) {
             revert UploadAlreadyHashed(code, version);
         }
 
+        _lastUploadVersion[code] = version;
         _hashedUploads[code][version] = hash;
         emit CodeUploadHashed(code, version, hash, msg.sender);
+    }
+
+    // Provider registration (forwarded to the treasury via the immutable treasury reference)
+
+    /// @inheritdoc IClueOrganisation
+    function registerStaticCode(Static calldata details)
+        external
+        whenActive
+        onlyRole(ClueOrgRoles.ORG_CONTROLLER_ROLE)
+    {
+        uint32 code = details.Code;
+        if (code == 0) revert InvalidCode();
+        _requireUnregistered(code);
+        if (_staticCodes[code].Code != 0) revert StaticCodeAlreadyRegistered(code);
+        if (_routes[code].Code != 0) revert RouteCodeAlreadyRegistered(code);
+
+        _staticCodes[code] = details;
+
+        bytes32 checksum = keccak256(abi.encode(details));
+        emit StaticCodeRegistered(code, details.Name, details.Network, checksum, msg.sender);
+
+        _treasury.registerStaticCode(code, checksum);
+    }
+
+    /// @inheritdoc IClueOrganisation
+    function registerRouteCode(Route calldata details, Static[] calldata statics)
+        external
+        whenActive
+        onlyRole(ClueOrgRoles.ORG_CONTROLLER_ROLE)
+    {
+        uint32 code = details.Code;
+        if (code == 0) revert InvalidCode();
+        _requireUnregistered(code);
+        if (_routes[code].Code != 0) revert RouteCodeAlreadyRegistered(code);
+        if (_staticCodes[code].Code != 0) revert StaticCodeAlreadyRegistered(code);
+
+        uint256 count = statics.length;
+        uint32[] memory staticCodes = new uint32[](count);
+        bytes32[] memory staticChecksums = new bytes32[](count);
+
+        for (uint256 i; i < count; ++i) {
+            Static calldata current = statics[i];
+            if (current.Code == 0) revert InvalidCode();
+            _requireUnregistered(current.Code);
+            if (current.Code == code) revert RouteLinkedToItself(code);
+            if (_routes[current.Code].Code != 0) {
+                revert RouteCodeAlreadyRegistered(current.Code);
+            }
+            if (_staticCodes[current.Code].Code != 0) {
+                revert StaticCodeAlreadyRegistered(current.Code);
+            }
+
+            // A Route serves one Static per blockchain: no two linked Statics may
+            // report the same network. Exact string comparison.
+            for (uint256 j; j < i; ++j) {
+                if (keccak256(bytes(statics[j].Network)) == keccak256(bytes(current.Network))) {
+                    revert RouteNetworkAlreadyLinked(code, current.Code, current.Network);
+                }
+            }
+
+            _staticCodes[current.Code] = current;
+            staticCodes[i] = current.Code;
+
+            bytes32 staticChecksum = keccak256(abi.encode(current));
+            staticChecksums[i] = staticChecksum;
+            emit StaticCodeRegistered(
+                current.Code, current.Name, current.Network, staticChecksum, msg.sender
+            );
+        }
+
+        _routes[code] = details;
+
+        bytes32 routeChecksum = keccak256(abi.encode(details));
+        emit RouteCodeRegistered(code, details.Name, routeChecksum, msg.sender);
+
+        _treasury.registerRouteCode(code, routeChecksum, staticCodes, staticChecksums);
+    }
+
+    /// @inheritdoc IClueOrganisation
+    function archiveCode(uint32 code) external override whenActive onlyRole(DEFAULT_ADMIN_ROLE) {
+        _treasury.archiveCode(code);
     }
 
     // AccessControl lifecycle hooks
@@ -199,6 +314,12 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
         ) {
             revert CannotRemoveLastOrgAdmin(account);
         }
+        if (
+            role == ClueOrgRoles.ORG_ARCHIVE_CONTROLLER_ROLE && hasRole(role, account)
+                && getRoleMemberCount(role) <= 1
+        ) {
+            revert CannotRemoveLastArchiveController(account);
+        }
         return super._revokeRole(role, account);
     }
 
@@ -207,6 +328,21 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
     function _requireActiveOrg() internal view override {
         OrgStatus status = _record.status;
         if (status != OrgStatus.Active) revert OrganisationNotActive(status);
+    }
+
+    /// @dev Reverts unless the treasury holds `code` in `Vault`, meaning it is vaulted but
+    ///      not registered yet. Registration state is read from the treasury status, which
+    ///      is the source of truth and also catches a code already registered in any kind.
+    function _requireUnregistered(uint32 code) private view {
+        IClueTreasury.CodeStatus status = _treasury.codeStatus(code);
+        if (
+            status == IClueTreasury.CodeStatus.Stateless
+                || status == IClueTreasury.CodeStatus.Active
+                || status == IClueTreasury.CodeStatus.Archived
+        ) {
+            revert CodeAlreadyRegistered(code);
+        }
+        if (status != IClueTreasury.CodeStatus.Vault) revert CodeNotVaulted(code);
     }
 
     function _requireOrgAdminRole(address account) internal view override {

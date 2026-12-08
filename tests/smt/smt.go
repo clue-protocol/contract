@@ -237,8 +237,8 @@ func computeRoot(position uint64, leaf Hash, p Proof) Hash {
 	return h
 }
 
-// VerifyInclusion checks that (position, accountHash) is a leaf under root.
-func VerifyInclusion(root Hash, position uint64, accountHash Hash, p Proof) bool {
+// Verify checks that (position, accountHash) is a leaf under root.
+func Verify(root Hash, position uint64, accountHash Hash, p Proof) bool {
 	if checkPosition(position) != nil {
 		return false
 	}
@@ -259,7 +259,7 @@ func VerifyCompressedInclusion(root Hash, position uint64, accountHash Hash, c C
 	if err != nil {
 		return false
 	}
-	return VerifyInclusion(root, position, accountHash, p)
+	return Verify(root, position, accountHash, p)
 }
 
 // VerifyCompressedNonInclusion expands the proof, then verifies emptiness.

@@ -2,7 +2,7 @@
 
 Smart contracts for the **Clue Protocol** (Crypto Identification Secure Protocol, CISP): an identity layer for digital finance anchored on an EVM Layer 2.
 
-The repository holds three layers: the deployable **ClueCode** provider NFT with vault custody and code status, the deployable **ClueEntities** contract for organisations, roles, signers and sentinels, and the registry building blocks assembled into **ClueRegistry**.
+The redesign is built outward from four contracts: the deployable **ClueCode** provider NFT, the deployable **ClueTreasury** control plane (organisation ids, NFT vault, code status and executor registry), one deployable **ClueOrganisation** per organisation (record, roles, signers and upload commitments), and the executor-only **ClueRegistry**. The legacy **ClueEntities** and registry building blocks remain in the tree and are being replaced.
 
 > Reference implementation. **Not audited.** Do not deploy to mainnet before an independent audit.
 
@@ -10,13 +10,14 @@ The repository holds three layers: the deployable **ClueCode** provider NFT with
 
 | Component | Location | Status |
 | --- | --- | --- |
-| **ClueCode** | `src/code/ClueCode.sol` | Implemented, deployable ERC-721 + treasury (custody and code status) |
+| **ClueCode** | `src/code/ClueCode.sol` | Implemented, deployable ERC-721 (ownership, grade and metadata) |
 | `IClueCode` | `src/code/IClueCode.sol` | NFT interface and types |
-| `ClueTreasury` | `src/code/ClueTreasury.sol` | Implemented, abstract (inherited by `ClueCode`) |
-| `IClueTreasury` | `src/code/IClueTreasury.sol` | Vault/status interface and types |
-| **ClueEntities** | `src/entities/ClueEntities.sol` | Implemented, deployable (orgs, roles, signers, sentinels) |
-| `ClueOrganisation` | `src/entities/ClueOrganisation.sol` | Implemented, abstract (organisation and role module) |
-| `IClueOrganisation` | `src/entities/IClueOrganisation.sol` | Organisation interface, enums and roles |
+| **ClueTreasury** | `src/treasury/ClueTreasury.sol` | Implemented, deployable control plane (org ids, vault, code status, executor registry) |
+| `IClueTreasury` | `src/treasury/IClueTreasury.sol` | Treasury interface (registry, vault, status, executors) |
+| `IClueTreasuryMinter` | `src/treasury/IClueTreasuryMinter.sol` | Minimal minting interface bound by `ClueCode` |
+| **ClueEntities** | `src/entities/ClueEntities.sol` | Legacy deployable (orgs, roles, signers, sentinels); being replaced |
+| **ClueOrganisation** | `src/organisation/ClueOrganisation.sol` | Implemented, deployable per-organisation (id-less record, roles, signers, uploads, sentinel URI) |
+| `IClueOrganisation` | `src/organisation/IClueOrganisation.sol` | Organisation interface, enums and role constants |
 | `ClueSigners` | `src/zmodules/signers/ClueSigners.sol` | Implemented, abstract (organisation signer module) |
 | `IClueSigners` | `src/zmodules/signers/IClueSigners.sol` | Signer interface, enum, events and errors |
 | `ClueSentinel` | `src/entities/ClueSentinel.sol` | Implemented, abstract (validator and events-manager registry) |
@@ -25,9 +26,9 @@ The repository holds three layers: the deployable **ClueCode** provider NFT with
 | `ClueProvider` | `src/registry/ClueProvider.sol` | Implemented, abstract (configuration, links, counts) |
 | `ClueChainNetwork` | `src/registry/ClueChainNetwork.sol` | Implemented, abstract (name-keyed network registry) |
 | `ClueAccounts` | `src/registry/ClueAccounts.sol` | Implemented, abstract (account registration) |
-| **ClueRegistry** | `src/registry/ClueRegistry.sol` | Implemented resolver + validated confirmed updates; anchor quorum still pending |
+| **ClueRegistry** | `src/registry/ClueRegistry.sol` | Implemented executor-stored update store (current + bounded version history) |
 
-The registry building blocks are `abstract` and inherited by `ClueRegistry`. `ClueCode`, `ClueEntities` and `ClueRegistry` are the deployable contracts.
+The current deployable set is `ClueCode`, `ClueTreasury` and one `ClueOrganisation` per organisation; `ClueRegistry` holds the confirmed update store. `ClueEntities` and the legacy registry building blocks are being replaced.
 
 ## Repository layout
 
@@ -37,37 +38,43 @@ See [DIRECTORY.md](DIRECTORY.md) for the repository layout.
 
 - Node.js 18+ and npm
 - GNU Make
-- Go 1.25+ for the integration tests
+- Go 1.25+ for the test suite
+- `solc` >= 0.8.20 for the SMT verifier tests
 - Optional: [`abigen`](https://geth.ethereum.org/docs/tools/abigen) from go-ethereum, to generate Go bindings
-- A JSON-RPC endpoint for the Go tests (`tests/.env` defaults to `http://127.0.0.1:8545`)
 
 ## Build
 
 ```sh
 make init              # npm install, create out/ directories
 make compile-code      # compile src/code (+ export ABI/bin)
-make compile-entities  # compile src/entities (+ export ABI/bin)
+make compile-organisation # compile src/organisation (+ export ABI/bin)
+make compile-treasury  # compile src/treasury (+ export ABI/bin)
+make compile-entities  # compile src/entities (legacy)
 make compile-registry  # compile src/registry (+ export ABI/bin)
-make bindings          # generate Go bindings for code, entities and registry
-make test              # smoke-test bindings (no RPC needed)
+make bindings          # generate Go bindings
+make test              # run the SMT verifier suite (no RPC needed)
 ```
 
 | Target | What it does |
 | --- | --- |
 | `make help` | Default target; lists the documented targets |
 | `make init` | Installs npm dependencies and creates `out/abi` and `out/bin` |
-| `make compile` | Compiles `src/code`, `src/entities`, `src/anchor` and `src/registry` |
+| `make compile` | Compiles `src/code`, `src/organisation`, `src/treasury`, `src/entities`, `src/anchor` and `src/registry` |
 | `make compile-code` | Compiles only `src/code` (+ exports ABI/bin) |
+| `make compile-organisation` | Compiles only `src/organisation` (+ exports ABI/bin) |
+| `make compile-treasury` | Compiles only `src/treasury` (+ exports ABI/bin) |
 | `make compile-entities` | Compiles only `src/entities` (+ exports ABI/bin) |
 | `make compile-anchor` | Compiles only `src/anchor` (+ exports ABI/bin) |
 | `make compile-registry` | Compiles only `src/registry` (+ exports ABI/bin) |
-| `make abi` / `make abi-<group>` | Re-exports ABI/bin from existing artifacts (`code`, `entities`, `anchor`, `registry`) |
-| `make bindings` / `make go` | Alias covering `bindings-code`, `bindings-entities` and `bindings-registry` |
+| `make abi` / `make abi-<group>` | Re-exports ABI/bin from existing artifacts (`code`, `organisation`, `treasury`, `entities`, `anchor`, `registry`) |
+| `make bindings` / `make go` | Alias covering the per-group bindings targets |
 | `make bindings-code` | Generates `out/go/code/ClueCode.go` |
+| `make bindings-organisation` | Generates `out/go/organisation/ClueOrganisation.go` |
+| `make bindings-treasury` | Generates `out/go/treasury/ClueTreasury.go` |
 | `make bindings-entities` | Generates `out/go/entities/ClueEntities.go` |
 | `make bindings-registry` | Generates `out/go/registry/ClueRegistry.go` |
-| `make test` / `make test-code` | Smoke-tests the generated code + entities bindings |
-| `make test-live` | Runs the full Go code suite (requires RPC + deployment) |
+| `make test` / `make test-smt` | Runs the SMT verifier parity suite (needs `solc`, no RPC) |
+| `make test-compile` | Compiles the Go test suite without running it |
 | `make clean` | Removes generated build artifacts |
 | `make clean-abi` / `clean-bin` / `clean-bindings` | Removes `out/abi`, `out/bin`, or `out/go` |
 | `make clean-all` | `clean` plus `node_modules` |
@@ -79,15 +86,12 @@ Per-group builds use temporary Hardhat configs derived from `hardhat.config.ts`;
 
 ## Testing
 
-There are no Hardhat/TypeScript tests. `make test` (alias for `make test-code`) is a smoke test: it regenerates the ClueCode and ClueEntities ABI/bin and Go bindings, then runs `go test ./tests/... -run '^$'` to verify the bindings compile. No RPC node is needed.
-
-The full suite is Go integration tests in `tests/`:
+There are no Hardhat/TypeScript tests. The Go suite in `tests/` is the SMT verifier parity suite: it compiles `tests/contracts/SMTVerifierHarness.sol` with `solc` and compares `src/zlibs/SMTVerifier.sol` against the Go reference in `tests/smt`, using a simulated backend. No RPC node or deployment record is needed.
 
 ```sh
-make test-live      # or: go test ./tests/...
+make test           # runs the SMT suite (alias for make test-smt)
+make test-compile   # compiles the suite without running it
 ```
-
-`TestDeploy` needs a funded key and `DEPLOY_RPC_URL` in `tests/.env`; it skips when the variable is unset. The operational tests read the deployment JSON written by `TestDeploy`, so run `TestDeploy` first with `DEPLOY_OUT_FILE` set. `tests/.env` is gitignored and holds a local development key only — never commit a real private key.
 
 ## Go bindings
 
@@ -124,16 +128,45 @@ Total supply is **90,999**. Zero, four-digit codes and anything above `99999` ar
 Beyond standard ERC-721, ClueCode exposes:
 
 - `gradeOf`, `isValidCode`, `canonical`, `isMinted`, `totalMinted`, `MAX_SUPPLY`
-- `mint`, `mintBatch`, `mintWithMetadata` (`MINTER_ROLE`)
-- `setMetadata`, `setMetadataBatch`, `clearMetadata`, `setBaseURI`, `freezeCode`, `freezeMetadata` (`METADATA_ROLE`; per-code writes require a minted code)
-- `metadata`, `metadataOf`, `hasMetadata`, `tokenURI`, `supportsInterface` (includes ERC-4906)
-- `vaultCode`, `releaseVaultCode`, `setCodeStatus`, `grantConstrictRole`, `revokeConstrictRole`, `codeOrg`, `codeStatus`, `organisationVaultCodes`, `allVaultCodes` (from `ClueTreasury`)
+- `mint`, `mintBatch` (constrict `"Treasury"` role)
+- `setCodesMeta`, `setBaseURI`, `freezeCode`, `freezeMetadata` (owner only; per-code writes require a minted code)
+- `metadataOf`, `hasMetadata`, `tokenURI`, `supportsInterface` (includes ERC-4906)
+- `grantConstrictRole`, `revokeConstrictRole`, `lockConstrict` (owner only)
 
-Constructor: `ClueCode(IClueEntities entities, address admin, uint48 adminDelay, address minter, string initialURI)`. Metadata is stored per token; `tokenURI` uses `baseURI + canonical(code)` for codes without stored metadata, otherwise an on-chain base64 JSON document. `METADATA_ROLE` is granted to the admin at deployment.
+Constructor: `ClueCode(address initialOwner, string initialURI)`. `Metadata` is stored on-chain as a struct and returned raw by `metadataOf`; `setCodesMeta(uint32[] codes, Metadata[] meta)` is the only metadata writer and batch-sets one record per code. `tokenURI` is a traditional URI: `baseURI + canonical(code)`.
 
-`ClueCode` inherits `ClueTreasury`, so it holds vaulted Provider Codes itself. Vaulting uses standard ERC-721 approval; the owner approves `ClueCode`, then calls `vaultCode(code, orgId)`. Vault and release authority is read from `ClueEntities`.
+ClueCode owns only the NFT, grade, canonical form and metadata. Custody, organisation registration, code status, the executor registry and the vault live in `ClueTreasury`.
 
-See [`src/code/README.md`](src/code/README.md) for the token and treasury model.
+See [`src/code/README.md`](src/code/README.md) for the token model.
+
+### ClueTreasury
+
+`ClueTreasury` is the control plane and the sole authority for organisation ids. It is the address granted the `ClueCode` constrict type `"Treasury"`, so it is the only contract that can mint Provider Codes. That binding uses the minimal `IClueTreasuryMinter` id, so the wider treasury surface can evolve without redeploying `ClueCode`. The treasury uses OpenZeppelin `AccessControlEnumerable`, not `Ownable`.
+
+- Roles: `DEFAULT_ADMIN_ROLE` manages `DELEGATOR_ROLE` and `REGISTRY_ROLE`; `DELEGATOR_ROLE` grants/revokes `MINTER_ROLE` and `EXECUTOR_MANAGER_ROLE`; `MINTER_ROLE` mints; `EXECUTOR_MANAGER_ROLE` approves and revokes executors; `REGISTRY_ROLE` activates a registered code on its first confirmed record. Role membership is enumerable, and the last `DEFAULT_ADMIN_ROLE` cannot be removed.
+- The inherited `ClueConstants` base publishes the grade limits: serial allocation of `500M` (S), `300M` (A), `150M` (B), and a maximum of `40` (S) or `15` (A) linked Static codes per Route. The route link cap is enforced at registration; a Grade B Route may link none.
+- `organisationId(address)` returns the id assigned to an organisation (`0` when unregistered); `organisationAddress(uint64)` is the reverse lookup; `organisationCount()` is the number registered. Ids start at `1`.
+- `vaultCodeAndRegister(code, organisation)` pulls the caller's owned Provider Code into treasury custody and registers the organisation on first use. The caller must own `code` and hold `ORG_CONTROLLER_ROLE` on an organisation that supports `IClueOrganisation` via ERC-165. The code becomes `Vault`. Organisation status is not consulted here; the organisation contract gates its own active-only entry points.
+- `registerStaticCode(code, checksum)` / `registerRouteCode(code, routeChecksum, staticCodes, staticChecksums)` register already-vaulted, same-organisation `Vault` codes and move them to `Stateless` (the caller must be a registered organisation). The human-readable details are kept by the organisation; the treasury stores each checksum and stamps the current block number via `codeData(code)`. `registerRouteCode` registers the Route and every linked Static in one transaction; linked codes stay independent Statics and the count is capped by the Route's grade.
+- `withdrawCode(code)` lets a controller withdraw a `Vault` code back to itself. Registered (`Stateless` or later) codes cannot be withdrawn.
+- `codeStatus(code)` is `Open`, `Vault`, `Stateless`, `Active` or `Archived`. Vaulting moves `Open -> Vault`, registration moves `Vault -> Stateless`, the registry's first confirmed record moves `Stateless -> Active` (`activateCode`, `REGISTRY_ROLE`), and only the owning organisation can move `Stateless | Active -> Archived` (`archiveCode`). `Archived` is terminal and `Open` is reachable only through vault/withdraw.
+- Executors live in a mapping keyed by ECDSA address: `approveExecutor(Executor)`, `revokeExecutor(address)`, `executorOf`, `executorByKey`, `isExecutor`, `executorCount` and `executorAt`. The struct carries a non-empty `name`, `account` and `ed25519Key`; the key is published for off-chain verification.
+- `mint` / `mintBatch` are `MINTER_ROLE` passthroughs to `ClueCode`; users normally receive codes from a minter, then approve and vault them.
+
+The treasury accepts an NFT only through the in-progress vault transfer; direct `onERC721Received` calls revert.
+
+### ClueOrganisation
+
+One deployed `ClueOrganisation` represents exactly one organisation. It has no organisation id of its own: the id lives in `ClueTreasury`.
+
+- `organisation()` returns the record (`name`, `status`, `website`, `emailHash`, `verificationFlag`); the status starts `Active`.
+- Roles are OpenZeppelin `AccessControlEnumerable`: `ORG_ADMIN_ROLE` (`DEFAULT_ADMIN_ROLE`), `ORG_CONTROLLER_ROLE`, `ORG_UPDATER_ROLE` and `ORG_ARCHIVE_CONTROLLER_ROLE`, all granted to the initial owner.
+- `updateOrganisation`, `archiveOrganisation` and `setOrganisationVerificationFlag` are `ORG_ADMIN_ROLE`; grants require an active organisation while revokes/renounces also work when archived. `unarchiveOrganisation` is `ORG_ARCHIVE_CONTROLLER_ROLE` only: there is no admin path from `Archived` back to `Active`. The last admin and the last archive controller cannot be removed.
+- `setSentinelRegistryURI(uri)` (`ORG_ADMIN_ROLE`, active only) stores the off-chain rules endpoint read by the Clue Authenticator. Independent systems authenticate with their ECDSA crypto address and are not registered on-chain; an empty URI denies them. Organisation signatures use the Ed25519 signer keys.
+- Off-chain uploads are committed per code and explicit version: `setHashedUpload(code, version, hash)` (`ORG_UPDATER_ROLE`, active only) is append-only and sequential per code, starting at version `1`, with `hashedUploadOf` and `verifyUpload` for reads.
+- Ed25519 signers come from `ClueSigners`: `addSigner`/`markSignerBreached` are admin-only; `signersOf`, `signerCount`, `signerAt` and `signersPage` are controller-only; and signers are append-only.
+
+See [`src/organisation/README.md`](src/organisation/README.md) for the full model.
 
 ### ClueEntities
 
@@ -146,45 +179,46 @@ See [`src/code/README.md`](src/code/README.md) for the token and treasury model.
 - `registerSentinel` is open; the caller becomes the sentinel's account and authorizer. Each sentinel stores a non-zero, globally unique `signer` and a `kind` (`1` Validator, `2` Events Manager, `3` Both). The `kind` is fixed at registration and cannot be changed. `updateSentinel`, `setSentinelSigner`, `setSentinelActive` and `transferSentinelAccount` are account-only, and `resolveSentinel` is contract-authorizer only.
 - Sentinels link to codes through a two-step handshake: an organisation admin calls `requestSentinelLink(code, orgId, sentinel, kind, message)` and the sentinel's account calls `acceptSentinelLink(code)`. `unlinkSentinel` removes a link, and the contract authorizer can call `clearCodeSentinelLinks(code)` when a code moves organisations. Sentinels can enumerate their links with `linkedCodesOf`/`myLinkedCodes`. The requested link kind must be covered by the sentinel's immutable `kind` and is fixed once accepted; unlink and request again to change it.
 - `ClueCode.vaultCode` requires the organisation to be `Active` and the caller to hold `ORG_UPDATER_ROLE`.
-- `ClueCode.releaseVaultCode` requires `ORG_CONTROLLER_ROLE` and returns the code to `msg.sender`.
-- `ClueCode.setCodeStatus` is the only external code-status setter and remains gated by `ClueConstrict` using `type(IClueRegistry).interfaceId`.
+- `ClueTreasury.withdrawCode` requires `ORG_CONTROLLER_ROLE` and returns the code to `msg.sender`.
+- `ClueTreasury.activateCode` (`REGISTRY_ROLE`) and `archiveCode` (owning organisation) are the only code-status setters after registration.
 
 Constructor: `ClueEntities(address admin, uint48 adminDelay)`. See [`src/entities/README.md`](src/entities/README.md).
 
-### Registry building blocks
+### Registry update store
 
-- **`ClueAccounts`** — append-only account leaf registration used by resolution.
-- **`ClueProvider`** — per-code provider configuration and links. A vaulted code is configured once as `Static` (`configureStaticCode`) or `Route` (`configureRouteCode`); Route codes are limited to Grades S and A and carry an address-space partition. `linkStaticToRoute`/`unlinkStaticFromRoute` connect a Static to its Route, allocate the Route's link id from `nextLinkId` (starting at 1), and keep one Static per network per Route. It reads grades and vault state from `ClueCode` and role state from `ClueEntities`.
-- **`ClueChainNetwork`** — lean, name-keyed registry of supported networks; `networkOf(name)` returns the stored network.
-- **`SerialMapper`** — maps an SMT position to its nine-digit serial. `ClueRegistry.serialOfPosition` exposes it and updates reject positions outside `[1, 888,888,889]`.
-- **`ClueRegistry`** — concrete resolver with ERC-165 support, so it can be granted the `ClueCode` constrict role. It inherits `ClueAccounts`, `ClueChainNetwork`, `ClueProvider` and `ClueConstrict`. Confirmed records arrive through `update`/`updateBatch`, gated by the `IClueAnchor` constrict role. An update:
-  - requires the code to be vaulted and its organisation to be active;
-  - requires a configured provider whose type matches the record;
-  - requires an active, non-breached organisation signer;
+- **`ClueRegistry`** — deployable store of confirmed Provider Code updates. It keeps the current confirmed `ChainRegistry` per code and a bounded version history (`CHAIN_RECORD_WINDOW = 10`). Confirmed records arrive through `updateStatic(StaticUpdate calldata)` / `updateRoute(RouteUpdate calldata)`; an update:
+  - requires the code to be vaulted (`treasury.codeOrg(code) != 0`);
+  - rejects a code whose treasury status is `Archived` (terminal) or not yet registered (`Vault`); organisation archive status is not consulted, because the organisation contract gates its own entry points;
+  - requires the entry point to match the treasury-registered type (`treasury.codeType(code)`): `Static` for `updateStatic`, `Route` for `updateRoute`;
+  - requires the organisation signer to be `Active`;
   - enforces `Success`, non-zero root and `prevRoot`/`prevVersion` continuity;
-  - activates a `Stateless` code on its first confirmed root;
-  - takes `Account { accountHash, leaf, position }` for each account and rejects any account whose carried `leaf` is not `keccak256(abi.encodePacked(position, accountHash))`, whose position is out of range, that is already registered, or that repeats within the batch;
-  - rejects duplicate codes in a batch;
-  - retains the last 10 versions per code.
+  - stores `blockNumber` and `timeStamp` from the block itself;
+  - archives the previous record and prunes records outside the retention window.
+  - `updateRoute` also applies the same confirmation to the Static codes linked to the confirmed Route (through `treasury.routeStaticCodes`); each linked static continues its own version chain from the confirmed Route root, and archived linked Statics are skipped.
 
-  See [`src/registry/README.md`](src/registry/README.md) for the full account, provider, network, update and serial model.
+  See [`src/registry/README.md`](src/registry/README.md) for the full type, storage and update model.
 
-  Anchor quorum and validator-signature collection are still being assembled.
-
-The legacy `src/anchor` modules are incomplete and not part of the current build.
+  The write path is temporarily `onlyOwner` while the executor-authorisation decision is open; the write surface is `updateStatic(StaticUpdate calldata)` / `updateRoute(RouteUpdate calldata)`. The first confirmed record activates the code (`Stateless -> Active`); the account-leaf resolver and upload commitment binding are still pending.
 
 ## Deployment
 
 The deployable contracts are, in order:
 
-1. **ClueEntities** with `(admin, adminDelay)`.
-2. **ClueCode** with `(entitiesAddress, admin, adminDelay, minter, initialURI)`.
-3. **ClueRegistry** with `(clueCodeAddress, clueEntitiesAddress)`.
+1. **ClueCode** with `(initialOwner, initialURI)`.
+2. **ClueTreasury** with `(initialAdmin, clueCodeAddress)`. The initial admin receives `DEFAULT_ADMIN_ROLE`, `DELEGATOR_ROLE`, `MINTER_ROLE` and `EXECUTOR_MANAGER_ROLE`.
+3. **ClueRegistry** with `(initialOwner, treasuryAddress)`. The registry reads vault state from the treasury and organisation state through it.
+4. **ClueOrganisation** with `(initialOwner, treasury, name, website, emailHash, signer)`, one per organisation. The immutable treasury reference is used by the provider registration wrappers.
 
-After deployment the registry must be wired before confirmed updates can land:
+After deployment:
 
-- `clueCode.grantConstrictRole(type(IClueRegistry).interfaceId, registry)` so the registry can activate codes.
-- `registry.grantConstrictRole(type(IClueAnchor).interfaceId, anchor)` once the anchor contract exists.
+- `clueCode.grantConstrictRole("Treasury", treasury)` so the treasury can mint.
+- Deploy `ClueRegistry(initialOwner, treasury)` so confirmed provider-code updates have a store to write to.
+- `treasury.grantRole(treasury.REGISTRY_ROLE(), registry)` so the registry can activate a code on its first confirmed record.
+- A user calls their `ClueOrganisation` to register vaulted codes: `organisation.registerStaticCode(details)` (a `Static` struct) or `organisation.registerRouteCode(details, statics)` (a `Route` struct without a network plus the `Static[]` it serves, which must use distinct networks), holding `ORG_CONTROLLER_ROLE`. Both entry points require every code to be `Vault` according to `treasury.codeStatus` (`CodeAlreadyRegistered` / `CodeNotVaulted` otherwise); the organisation then forwards to the treasury, which registers the Route and all its Statics in one transaction. A user can also call `treasury.vaultCodeAndRegister(code, organisation)` directly, after approving the treasury for the code.
+
+Because `ClueCode` registers `type(IClueTreasuryMinter).interfaceId`, only a change to the mint functions requires redeploying `ClueCode` and re-granting the treasury; the wider `IClueTreasury` surface can change independently.
+
+Legacy wiring for `ClueEntities` is still described below for the code that remains in the tree; the new `ClueRegistry` wiring is covered under [Registry update store](#registry-update-store).
 
 ```sh
 ADMIN=0x… MINTER=0x… ADMIN_DELAY=86400 INITIAL_URI=https://… \
@@ -205,7 +239,7 @@ CLUECODE=0x… BATCH=250 DISTRIBUTOR=0x… RENOUNCE_MINTER=1 \
 ## Design principles
 
 - **Ownership is an on-chain asset.** A Provider Code is a token, not a permission granted by the Foundation.
-- **Separate deployables.** `ClueCode` holds the NFT, treasury custody and code status; `ClueEntities` holds org records, roles, signers and the sentinel registry; `ClueRegistry` assembles provider configuration and sentinels.
+- **Separate deployables.** `ClueCode` holds only the NFT, grade and metadata; `ClueTreasury` holds organisation ids, NFT custody, code status and approved executors; one `ClueOrganisation` per organisation holds its record, roles, signers and uploads; `ClueRegistry` holds the executor-stored confirmed updates.
 - **Metadata is configurable but lockable.** Roles can set per-code metadata, then freeze a single code or all metadata permanently.
 - **No silent key transfer.** Owning a code gives no signing authority; Profile Server and validator keys are registered in the registry modules.
 - **One canonical form.** Every code has exactly one decimal representation shared by Solidity, Go and TypeScript.
@@ -213,7 +247,9 @@ CLUECODE=0x… BATCH=250 DISTRIBUTOR=0x… RENOUNCE_MINTER=1 \
 
 ## Known gaps
 
-- The anchor quorum, validator-signature collection and EIP-712 approval flow are still being assembled; `update`/`updateBatch` exist and validate confirmed records, but nothing produces them yet.
+- The anchor quorum, validator-signature collection and EIP-712 approval flow are still being assembled; `updateStatic`/`updateRoute` exist and validate confirmed records, but nothing produces them yet.
+- The executor write gate (`treasury.isExecutor`) is not finalised; the write surface is `updateStatic` / `updateRoute`, temporarily `onlyOwner`. The first confirmed record now activates the code via `treasury.activateCode` (`REGISTRY_ROLE`).
+- The account-leaf resolver and the upload commitment binding are still open.
 - `src/anchor` still references removed APIs and is incomplete.
 - No TypeScript/Hardhat tests are checked in; the Go suite needs a running node.
 - The compact on-chain JSON metadata has no final image/SVG strategy yet.

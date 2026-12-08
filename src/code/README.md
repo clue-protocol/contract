@@ -11,8 +11,8 @@ logic and does not call into the Treasury.
 
 Minting is gated by the reusable `ClueConstrict` module rather than a role enum:
 
-- The constructor registers the Treasury interface under the constrict name
-  `"Treasury"` (`type(IClueTreasury).interfaceId`).
+- The constructor registers the minimal Treasury minting interface under the constrict
+  name `"Treasury"` (`type(IClueTreasuryMinter).interfaceId`).
 - `mint` and `mintBatch` require the caller to hold that constrict role.
 - The owner grants the role with `grantConstrictRole` and can revoke it with
   `revokeConstrictRole`.
@@ -20,7 +20,9 @@ Minting is gated by the reusable `ClueConstrict` module rather than a role enum:
   does not remove existing grants, so a Treasury wired in before the lock keeps minting.
 
 `ClueConstrict` verifies ERC-165 support on grant, so the Treasury must report
-`supportsInterface(type(IClueTreasury).interfaceId)`.
+`supportsInterface(type(IClueTreasuryMinter).interfaceId)`. Basing the binding on the
+minimal minting surface lets the wider treasury interface evolve without redeploying
+`ClueCode`.
 
 ### Deployment wiring
 

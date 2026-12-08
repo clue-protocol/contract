@@ -55,7 +55,7 @@ abstract contract ClueConstrict is IClueConstrict {
     /// @notice Registers an interface as a valid constrict type.
     /// @dev Internal plumbing only: binds a human-readable name to its ERC-165 id once.
     /// @param name        Unique name used by {hasConstrictRole}, e.g. "Treasury".
-    /// @param interfaceId ERC-165 id, e.g. `type(IClueTreasury).interfaceId`.
+    /// @param interfaceId ERC-165 id, e.g. `type(IClueTreasuryMinter).interfaceId`.
     function registerContractInterface(
         string memory name,
         bytes4 interfaceId

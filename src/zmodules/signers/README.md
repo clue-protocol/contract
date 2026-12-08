@@ -27,6 +27,9 @@ permanently marked breached, but never removed.
 | `addSigner(signer)` | organisation admin, active organisation | Append a non-zero signer |
 | `markSignerBreached(signer)` | organisation admin | Permanently flag a registered signer as compromised |
 | `signersOf()` | organisation controller | Return the full signer list |
+| `signerCount()` | organisation controller | Return the number of signers |
+| `signerAt(index)` | organisation controller | Return one signer by index |
+| `signersPage(offset, limit)` | organisation controller | Return a page of signers |
 | `signerExists(signer)` | anyone | Report `None`, `Active` or `Breached` |
 
 The initial signer is passed to the `ClueOrganisation` constructor and stored without

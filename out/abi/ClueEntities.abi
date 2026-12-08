@@ -146,22 +146,6 @@
         "type": "uint256"
       },
       {
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      }
-    ],
-    "name": "InvalidOrganisationSigner",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
         "internalType": "enum IClueOrganisation.OrgStatus",
         "name": "status",
         "type": "uint8"
@@ -214,6 +198,22 @@
   {
     "inputs": [],
     "name": "InvalidSigner",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "orgId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "signer",
+        "type": "bytes32"
+      }
+    ],
+    "name": "InvalidSignerKey",
     "type": "error"
   },
   {
@@ -288,22 +288,6 @@
         "type": "uint256"
       },
       {
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      }
-    ],
-    "name": "OrgSignerNotFound",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
         "internalType": "enum IClueOrganisation.OrgStatus",
         "name": "status",
         "type": "uint8"
@@ -321,22 +305,6 @@
       }
     ],
     "name": "OrganisationNotFound",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      }
-    ],
-    "name": "OrganisationSignerAlreadyAdded",
     "type": "error"
   },
   {
@@ -552,6 +520,38 @@
       }
     ],
     "name": "SentinelStillRequested",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "orgId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "signer",
+        "type": "bytes32"
+      }
+    ],
+    "name": "SignerAlreadyAdded",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "orgId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "signer",
+        "type": "bytes32"
+      }
+    ],
+    "name": "SignerNotFound",
     "type": "error"
   },
   {
@@ -841,31 +841,6 @@
       },
       {
         "indexed": true,
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "sender",
-        "type": "address"
-      }
-    ],
-    "name": "OrgSignerBreached",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
         "internalType": "address",
         "name": "creator",
         "type": "address"
@@ -896,31 +871,6 @@
       }
     ],
     "name": "OrganisationCreated",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "sender",
-        "type": "address"
-      }
-    ],
-    "name": "OrganisationSignerAdded",
     "type": "event"
   },
   {
@@ -1354,6 +1304,56 @@
     "type": "event"
   },
   {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "orgId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "signer",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "SignerAdded",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "orgId",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "signer",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "SignerBreached",
+    "type": "event"
+  },
+  {
     "inputs": [],
     "name": "DEFAULT_ADMIN_ROLE",
     "outputs": [
@@ -1423,7 +1423,7 @@
         "type": "bytes32"
       }
     ],
-    "name": "addOrganisationSigner",
+    "name": "addSigner",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1843,7 +1843,7 @@
         "type": "bytes32"
       }
     ],
-    "name": "markOrgSignerBreached",
+    "name": "markSignerBreached",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1968,30 +1968,6 @@
         "internalType": "uint256",
         "name": "orgId",
         "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "signer",
-        "type": "bytes32"
-      }
-    ],
-    "name": "orgSignerExists",
-    "outputs": [
-      {
-        "internalType": "enum IClueSigners.OrgSignerStatus",
-        "name": "",
-        "type": "uint8"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
       }
     ],
     "name": "organisationOf",
@@ -2032,25 +2008,6 @@
         "internalType": "struct IClueOrganisation.Organisation",
         "name": "",
         "type": "tuple"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      }
-    ],
-    "name": "organisationSignersOf",
-    "outputs": [
-      {
-        "internalType": "bytes32[]",
-        "name": "",
-        "type": "bytes32[]"
       }
     ],
     "stateMutability": "view",
@@ -2622,6 +2579,49 @@
     "name": "setSentinelSigner",
     "outputs": [],
     "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "orgId",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "signer",
+        "type": "bytes32"
+      }
+    ],
+    "name": "signerExists",
+    "outputs": [
+      {
+        "internalType": "enum IClueSigners.SignerStatus",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "orgId",
+        "type": "uint256"
+      }
+    ],
+    "name": "signersOf",
+    "outputs": [
+      {
+        "internalType": "bytes32[]",
+        "name": "",
+        "type": "bytes32[]"
+      }
+    ],
+    "stateMutability": "view",
     "type": "function"
   },
   {

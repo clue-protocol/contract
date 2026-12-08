@@ -268,7 +268,7 @@ func TestSMTVerifier(t *testing.T) {
 				"verify inclusion at %d", position)
 			require.True(t, h.verifyLeaf(t, root, serialForPosition(position), account, proof[:], smt.Depth),
 				"verifyLeaf inclusion at %d", position)
-			require.True(t, smt.VerifyInclusion(root, position, account, proof),
+			require.True(t, smt.Verify(root, position, account, proof),
 				"reference inclusion at %d", position)
 		}
 	})

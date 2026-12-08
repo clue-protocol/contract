@@ -25,9 +25,10 @@ Roles use OpenZeppelin `AccessControlEnumerable`; there is no custom `Ownable` l
 | `ORG_ADMIN_ROLE` | `bytes32(0)` (`DEFAULT_ADMIN_ROLE`) | Organisation administration and role management |
 | `ORG_CONTROLLER_ROLE` | `keccak256("ORG_CONTROLLER_ROLE")` | Read signers, vault/release codes |
 | `ORG_UPDATER_ROLE` | `keccak256("ORG_UPDATER_ROLE")` | Record off-chain upload hashes |
+| `ORG_ARCHIVE_CONTROLLER_ROLE` | `keccak256("ORG_ARCHIVE_CONTROLLER_ROLE")` | Unarchive the organisation, nothing else |
 
-The constructor grants all three roles to `initialOwner` and sets the controller and
-updater role admins to `DEFAULT_ADMIN_ROLE`.
+The constructor grants all four roles to `initialOwner` and sets the controller, updater
+and archive-controller role admins to `DEFAULT_ADMIN_ROLE`.
 
 Role management uses the standard OpenZeppelin entry points:
 
@@ -35,6 +36,8 @@ Role management uses the standard OpenZeppelin entry points:
 - `revokeRole` / `renounceRole` — also allowed on archived organisations for wind-down
 - `getRoleMember` / `getRoleMemberCount` — enumeration
 - `CannotRemoveLastOrgAdmin` guards the last `DEFAULT_ADMIN_ROLE` member
+- `CannotRemoveLastArchiveController` guards the last `ORG_ARCHIVE_CONTROLLER_ROLE` member,
+  so an archived organisation can always be unarchived
 
 `IClueOrganisation` does not re-declare the OpenZeppelin role functions (combining
 `AccessControlEnumerable` and `IAccessControlEnumerable` in one inheritance graph is a
@@ -57,12 +60,22 @@ Reading:
 
 - `organisation()` — the record
 
-Writing, all `DEFAULT_ADMIN_ROLE`:
+Writing:
 
-- `updateOrganisation(name, website, emailHash)` — active only
-- `setOrganisationStatus(status)` — `None` is not a valid target
-- `archiveOrganisation()`
-- `setOrganisationVerificationFlag(flag)` — active only
+- `updateOrganisation(name, website, emailHash)` — `ORG_ADMIN_ROLE`, active only
+- `archiveOrganisation()` — `ORG_ADMIN_ROLE`, `Active -> Archived` (idempotent)
+- `unarchiveOrganisation()` — `ORG_ARCHIVE_CONTROLLER_ROLE` only, `Archived -> Active`;
+  it reverts with `OrganisationNotArchived` when the organisation is not archived
+- `setOrganisationVerificationFlag(flag)` — `ORG_ADMIN_ROLE`, active only
+
+There is no admin path from `Archived` back to `Active`: only the archive controller can
+unarchive. Assign `ORG_ARCHIVE_CONTROLLER_ROLE` before archiving; grants are blocked while
+the organisation is archived.
+
+Archiving is local to this contract. `ClueTreasury` and `ClueRegistry` do not read the
+organisation status; they rely on this contract's `whenActive` checks on its own entry
+points. An archived organisation can still have codes vaulted directly through the
+treasury, but cannot register, upload against, or archive them here.
 
 ## Upload commitments
 
@@ -72,9 +85,11 @@ Off-chain uploads are committed per Provider Code and per explicit version:
 mapping(uint32 code => mapping(uint32 version => bytes32 hashedUpload)) private _hashedUploads;
 ```
 
-- `setHashedUpload(code, version, hash)` — `ORG_UPDATER_ROLE`, active only
-- The history is append-only: writing an existing `code`+`version` reverts with
-  `UploadAlreadyHashed`
+- `setHashedUpload(code, version, hash)` — `ORG_UPDATER_ROLE`, active only; `code` must
+  already be registered by this organisation as a Static or Route (`CodeNotRegistered`)
+- Uploads are append-only and sequential per code: the first version is `1`, and every
+  later version must be the previous one plus one (`InvalidUploadVersion` otherwise)
+- Writing an existing `code`+`version` reverts with `UploadAlreadyHashed`
 - `code == 0` reverts with `InvalidCode`; `hash == 0` reverts with `InvalidUploadHash`
 - `hashedUploadOf(code, version)` returns the stored hash, or zero
 - `verifyUpload(code, version, hash)` is true only for a stored, non-zero hash
@@ -98,8 +113,11 @@ Ed25519 signers are inherited from `ClueSigners`. One deployment owns one signer
 so the module is not keyed by an organisation id:
 
 - `addSigner` / `markSignerBreached` — `ORG_ADMIN_ROLE`
-- `signersOf` — `ORG_CONTROLLER_ROLE`
+- `signersOf`, `signerCount`, `signerAt` and `signersPage` — `ORG_CONTROLLER_ROLE`
 - `signerExists` — public
+
+`signerCount` reports the set size, `signerAt(index)` reads one key and
+`signersPage(offset, limit)` reads a page without copying the whole array.
 
 Signers are append-only (add and permanently mark breached); they can never be removed.
 
@@ -108,6 +126,7 @@ Signers are append-only (add and permanently mark breached); they can never be r
 ```solidity
 new ClueOrganisation(
     initialOwner,   // receives all three roles
+    treasury,        // ClueTreasury this organisation registers provider codes with
     name,
     website,
     emailHash,
@@ -115,8 +134,104 @@ new ClueOrganisation(
 );
 ```
 
+The constructor takes the `ClueTreasury` the organisation forwards registration calls to.
 After deployment, `ClueTreasury` registers the address and assigns its id the first time
 `vaultCodeAndRegister(code, organisation)` is called for this organisation.
+
+## Provider registration
+
+The user-facing wrappers call the treasury through the immutable treasury reference. The
+organisation keeps the human-readable Static code details, while the treasury stores only a
+checksum and becomes the source of truth for the registration:
+
+```solidity
+struct Static {
+    uint32 Code;
+    string Name;
+    string Network;
+}
+
+struct Route {
+    uint32 Code;
+    string Name;   // no Network: a Route serves its linked Statics' networks
+}
+
+function registerStaticCode(Static calldata details)
+    external
+    whenActive
+    onlyRole(ORG_CONTROLLER_ROLE);
+
+function registerRouteCode(Route calldata details, Static[] calldata statics)
+    external
+    whenActive
+    onlyRole(ORG_CONTROLLER_ROLE);
+
+function archiveCode(uint32 code)
+    external
+    whenActive
+    onlyRole(ORG_ADMIN_ROLE);
+```
+
+Both registration entry points first read `treasury.codeStatus(code)`: the code must be
+`Vault`. A `Stateless`, `Active` or `Archived` code reverts with `CodeAlreadyRegistered`,
+and an `Open` code reverts with `CodeNotVaulted`. This makes the treasury the source of
+truth for registration state and also rejects a code already registered as the other kind.
+
+For a Static code the organisation:
+
+1. stores the `Static` details in its own `code => Static` mapping (`staticCodeOf(code)`).
+   The local `RouteCodeAlreadyRegistered` guard remains as a backstop, but an
+   already-registered code is normally rejected earlier by the status check,
+2. computes `checksum = keccak256(abi.encode(details))` over the full `Static` struct,
+3. emits `StaticCodeRegistered(code, name, network, checksum, sender)`,
+4. forwards `registerStaticCode(code, checksum)` to the treasury.
+
+For a Route code the organisation:
+
+1. keeps local cross-kind guards for the Route code (`StaticCodeAlreadyRegistered`) and for
+   every entry in `statics` (`StaticCodeAlreadyRegistered` / `RouteCodeAlreadyRegistered`)
+   — a code is registered either standalone or as part of one Route, never both, and
+   cannot be attached after registration. These are backstops: in practice the status
+   check above already rejects any registered code with `CodeAlreadyRegistered`,
+2. rejects a linked Static that uses the Route's own code (`RouteLinkedToItself`),
+3. rejects two linked codes with the same `Network` string (`RouteNetworkAlreadyLinked`),
+   using an exact string comparison; the rule applies within this one Route, so different
+   Routes may still serve the same blockchain,
+4. stores each `Static` and emits `StaticCodeRegistered`, computing its checksum,
+5. stores the `Route` details in its own `code => Route` mapping (`routeOf(code)`),
+6. computes `checksum = keccak256(abi.encode(details))` over the full `Route` struct,
+7. emits `RouteCodeRegistered(code, name, checksum, sender)`,
+8. forwards
+   `registerRouteCode(code, routeChecksum, staticCodes, staticChecksums)` to the treasury,
+   which registers the Route and all linked Statics in one transaction.
+
+`statics` may be empty, so a Route can be registered without linked Static codes. The linked
+count is capped by the Route code's grade, enforced by the treasury (`TooManyLinkedStatics`):
+`40` for Grade S, `15` for Grade A, and `0` for Grade B.
+
+The Route and its Statics all move `Vault -> Stateless` together and remain independent
+Provider Codes. A third party can rebuild the details from the organisation event log and
+verify them against the checksums the treasury holds. A code can be registered once: a
+second attempt reverts with `CodeAlreadyRegistered` from the status check, while the local
+`StaticCodeAlreadyRegistered` / `RouteCodeAlreadyRegistered` guards remain as backstops.
+
+Once the registry confirms a code's first record it becomes `Active`. The organisation
+admin can archive a registered code at any time — `Stateless` or `Active` — by calling
+`archiveCode(code)`, which forwards to the treasury and moves it to `Archived` (terminal).
+The treasury enforces that this organisation owns the code.
+
+`archiveCode` is `whenActive`, so archive a code before archiving the organisation. Archiving
+a Route does not archive its linked Statics: they remain independent Provider Codes. The
+organisation status itself is not consulted by the treasury or the registry; only this
+contract's own `whenActive` entry points enforce it.
+
+The treasury expects the caller to be a registered organisation, requires the code to
+already be vaulted, owned by that organisation and `Vault`, and stores the registration in
+`codeData(code) = {checksum, blockNumber}` with the block number stamped by the treasury:
+
+```text
+User -> (hasRole ORG_CONTROLLER_ROLE) -> ClueOrganisation -> ClueTreasury -> register*
+```
 
 ## Files
 
