@@ -59,6 +59,22 @@
   {
     "inputs": [
       {
+        "internalType": "uint256",
+        "name": "count",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "max",
+        "type": "uint256"
+      }
+    ],
+    "name": "BatchTooLarge",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "address",
         "name": "account",
         "type": "address"
@@ -109,6 +125,22 @@
       }
     ],
     "name": "CodeNotVaulted",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "code",
+        "type": "uint32"
+      }
+    ],
+    "name": "DuplicateCodeInBatch",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "EmptyCodeList",
     "type": "error"
   },
   {
@@ -661,6 +693,56 @@
     "type": "event"
   },
   {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint32[]",
+        "name": "code",
+        "type": "uint32[]"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "StaticCodesLinked",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint32[]",
+        "name": "code",
+        "type": "uint32[]"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "StaticCodesUnlinked",
+    "type": "event"
+  },
+  {
     "inputs": [],
     "name": "DEFAULT_ADMIN_ROLE",
     "outputs": [
@@ -837,6 +919,24 @@
   {
     "inputs": [
       {
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint32[]",
+        "name": "staticCodes",
+        "type": "uint32[]"
+      }
+    ],
+    "name": "linkStaticCodes",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "bytes32",
         "name": "signer",
         "type": "bytes32"
@@ -960,6 +1060,36 @@
       }
     ],
     "name": "registerStaticCode",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint32",
+            "name": "Code",
+            "type": "uint32"
+          },
+          {
+            "internalType": "string",
+            "name": "Name",
+            "type": "string"
+          },
+          {
+            "internalType": "string",
+            "name": "Network",
+            "type": "string"
+          }
+        ],
+        "internalType": "struct IClueOrganisation.Static[]",
+        "name": "statics",
+        "type": "tuple[]"
+      }
+    ],
+    "name": "registerStaticCodes",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1239,6 +1369,24 @@
   {
     "inputs": [],
     "name": "unarchiveOrganisation",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint32[]",
+        "name": "staticCodes",
+        "type": "uint32[]"
+      }
+    ],
+    "name": "unlinkStaticCodes",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"

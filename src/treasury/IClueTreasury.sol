@@ -39,12 +39,13 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
 
     /// @notice Registration record the treasury keeps for a registered Provider Code.
     /// @dev The human-readable details live in the organisation that registered the
-    ///      code. The treasury stores only the checksum of those details (produced by
-    ///      the organisation) and the block number stamped at registration, so the
-    ///      organisation event log remains the source of the strings.
+    ///      code. The treasury stores the checksum of those details (produced by the
+    ///      organisation), the block number stamped at registration and the approved
+    ///      network name. A Route has no network of its own, so its `network` is empty.
     struct Data {
         bytes32 checksum;
         uint64 blockNumber;
+        string network;
     }
 
     /// @notice Off-chain operator allowed to move Provider Code status.
@@ -70,6 +71,11 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
         address indexed account, string name, bytes32 indexed ed25519Key, address indexed sender
     );
     event ExecutorRevoked(address indexed account, address indexed sender);
+    /// @notice Emitted once for a Static Provider Code registered through
+    ///         {registerStaticCode}.
+    /// @dev {registerRouteCode} does not emit this for its linked Statics; they are
+    ///      registered and announced together by {RegisterStaticCodesLinked} to keep
+    ///      logging to one event.
     event CodeRegistered(
         uint32 indexed code,
         uint64 indexed orgId,
@@ -77,7 +83,50 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
         CodeType codeType,
         address sender
     );
-    event RouteStaticsLinked(uint32 indexed routeCode, uint32[] staticCodes);
+
+    /// @notice Emitted once by {registerRouteCode} for the Route it registers.
+    event RouteCodeRegistered(
+        uint32 indexed code,
+        uint64 indexed orgId,
+        address indexed organisation,
+        address sender
+    );
+
+    /// @notice Emitted once by {registerRouteCode} for all Statics it registers and
+    ///         links to `routeCode`, in calldata order (empty when none are linked).
+    event RegisterStaticCodesLinked(
+        uint32 indexed routeCode,
+        uint32[] code,
+        uint64 indexed orgId,
+        address indexed organisation,
+        address sender
+    );
+
+    /// @notice Emitted once by {registerStaticCodes} for a batch of registered Statics.
+    event StaticCodesRegistered(
+        uint64 indexed orgId,
+        address indexed organisation,
+        uint32[] codes,
+        address sender
+    );
+
+    /// @notice Emitted once by {linkStaticCodes} for the Statics linked to `routeCode`.
+    event StaticCodesLinked(
+        uint32 indexed routeCode,
+        uint32[] code,
+        uint64 indexed orgId,
+        address indexed organisation,
+        address sender
+    );
+
+    /// @notice Emitted once by {unlinkStaticCodes} for the Statics detached from `routeCode`.
+    event StaticCodesUnlinked(
+        uint32 indexed routeCode,
+        uint32[] code,
+        uint64 indexed orgId,
+        address indexed organisation,
+        address sender
+    );
 
     // Errors
 
@@ -104,7 +153,18 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
     error CodeAlreadyRegistered(uint32 code);
     error InvalidCodeChecksum();
     error StaticChecksumLengthMismatch();
+    error StaticNetworkLengthMismatch();
+    error NetworkNotApproved(string network);
     error TooManyLinkedStatics(uint32 code, uint256 count, uint32 max);
+    error EmptyCodeList();
+    error CodeNotRoute(uint32 code);
+    error CodeNotStatic(uint32 code);
+    error StaticAlreadyLinked(uint32 staticCode, uint32 routeCode);
+    error RouteNetworkAlreadyLinked(uint32 routeCode, uint32 staticCode, string network);
+    error BatchTooLarge(uint256 count, uint256 max);
+    error DuplicateCodeInBatch(uint32 code);
+    error StaticNotLinked(uint32 staticCode, uint32 routeCode);
+    error RouteNotUnlinkable(uint32 routeCode, CodeStatus current);
 
     // Views
 
@@ -150,6 +210,12 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
     /// @notice The Static Provider Codes linked to the registered Route `code`.
     function routeStaticCodes(uint32 code) external view returns (uint32[] memory);
 
+    /// @notice The Route `staticCode` is linked to; zero when it is not linked.
+    function staticRoute(uint32 staticCode) external view returns (uint32 routeCode);
+
+    /// @notice Number of Static Provider Codes linked to the registered Route `code`.
+    function routeStaticCount(uint32 code) external view returns (uint256);
+
     /// @notice The registration record of `code`; zero fields when not registered.
     function codeData(uint32 code) external view returns (Data memory);
 
@@ -175,10 +241,13 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
     ///         organisation and stores the checksum of its off-chain details.
     /// @dev The caller must be a registered organisation and `code` must already be
     ///      vaulted, owned by that organisation and `Vault`. `checksum` is the
-    ///      keccak256 hash of the organisation's {IClueOrganisation.Static} details;
-    ///      the treasury stores it with the current block number instead of duplicating
-    ///      the human-readable strings. The code becomes type `Static` and `Stateless`.
-    function registerStaticCode(uint32 code, bytes32 checksum) external returns (uint64 orgId);
+    ///      keccak256 hash of the organisation's {IClueOrganisation.Static} details.
+    ///      `network` must be an approved blockchain name (`isNetwork`), otherwise the
+    ///      call reverts `NetworkNotApproved`; it is stored with the checksum and the
+    ///      current block number. The code becomes type `Static` and `Stateless`.
+    function registerStaticCode(uint32 code, bytes32 checksum, string calldata network)
+        external
+        returns (uint64 orgId);
 
     /// @notice Registers an already-vaulted Provider (Route) code together with the
     ///         Static codes it serves, all in the same transaction.
@@ -186,18 +255,62 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
     ///      entry in `staticCodes` must already be vaulted, owned by that organisation
     ///      and `Vault`, and must not already be registered. `routeChecksum` is the
     ///      keccak256 hash of the organisation's {IClueOrganisation.Route} details;
-    ///      each `staticChecksums[i]` is the hash of the matching Static details. All
-    ///      codes are registered in this one transaction, so the treasury stamps them
-    ///      with the same block number. The number of linked Statics may not exceed the
-    ///      Route grade's cap (see {ClueConstants}). The Route becomes type `Route`;
-    ///      every linked code becomes type `Static`. All of them move
-    ///      `Vault -> Stateless` and stay independently operational.
+    ///      each `staticNetworks[i]`/`staticChecksums[i]` belongs to `staticCodes[i]`,
+    ///      and every network must be approved (`isNetwork`). All codes are registered
+    ///      in this one transaction, so the treasury stamps them with the same block
+    ///      number. The number of linked Statics may not exceed the Route grade's cap
+    ///      (see {ClueConstants}). The Route becomes type `Route` with an empty network;
+    ///      every linked code becomes type `Static` with its own network. All of them
+    ///      move `Vault -> Stateless` and stay independently operational. Emits
+    ///      {RouteCodeRegistered} for the Route and a single
+    ///      {RegisterStaticCodesLinked} for all of the linked Statics.
     function registerRouteCode(
         uint32 code,
         bytes32 routeChecksum,
         uint32[] calldata staticCodes,
+        string[] calldata staticNetworks,
         bytes32[] calldata staticChecksums
     ) external returns (uint64 orgId);
+
+    /// @notice Registers a batch of already-vaulted Static Provider Codes to the calling
+    ///         organisation and stores each checksum and network.
+    /// @dev The caller must be a registered organisation. Every `codes[i]` must be
+    ///      vaulted, owned by that organisation and `Vault`; `checksums[i]` is the
+    ///      keccak256 hash of the matching {IClueOrganisation.Static} details and
+    ///      `networks[i]` must be an approved blockchain name (`isNetwork`). All codes
+    ///      share the registration block number, become type `Static` and move
+    ///      `Vault -> Stateless`. The batch may hold at most {MAX_BATCH_SIZE} codes and
+    ///      must not repeat a code. Emits one {StaticCodesRegistered} for the whole batch.
+    function registerStaticCodes(
+        uint32[] calldata codes,
+        string[] calldata networks,
+        bytes32[] calldata checksums
+    ) external returns (uint64 orgId);
+
+    /// @notice Links already-registered Static Provider Codes to an already-registered
+    ///         Route code.
+    /// @dev The caller must be a registered organisation. `routeCode` must be type
+    ///      `Route` and `Stateless`; every entry in `staticCodes` must be type `Static`
+    ///      and `Stateless`, owned by the same organisation, and not linked to any other
+    ///      Route. A Static can be linked to one Route only. No two Statics linked to the
+    ///      same Route may share a network, and the total link count may not exceed the
+    ///      Route grade's cap (see {ClueConstants}). The batch may hold at most
+    ///      {MAX_BATCH_SIZE} codes and must not repeat a code. Emits one
+    ///      {StaticCodesLinked}.
+    function linkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+        external
+        returns (uint64 orgId);
+
+    /// @notice Detaches already-linked Static Provider Codes from `routeCode`.
+    /// @dev The caller must be a registered organisation that owns the Route and every
+    ///      Static. The Route must be `Stateless` or `Archived`, and every Static must be
+    ///      `Stateless` and currently linked to `routeCode`; an `Active` Route's links are
+    ///      immutable. Unlinking frees each Static to be linked to another Route. The batch
+    ///      may hold at most {MAX_BATCH_SIZE} codes and must not repeat a code. Emits one
+    ///      {StaticCodesUnlinked}.
+    function unlinkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+        external
+        returns (uint64 orgId);
 
     // Code status
 

@@ -141,8 +141,8 @@ After deployment, `ClueTreasury` registers the address and assigns its id the fi
 ## Provider registration
 
 The user-facing wrappers call the treasury through the immutable treasury reference. The
-organisation keeps the human-readable Static code details, while the treasury stores only a
-checksum and becomes the source of truth for the registration:
+organisation keeps the human-readable Static code details, while the treasury stores a
+checksum plus the approved network name and becomes the source of truth for the registration:
 
 ```solidity
 struct Static {
@@ -166,6 +166,21 @@ function registerRouteCode(Route calldata details, Static[] calldata statics)
     whenActive
     onlyRole(ORG_CONTROLLER_ROLE);
 
+function registerStaticCodes(Static[] calldata statics)
+    external
+    whenActive
+    onlyRole(ORG_CONTROLLER_ROLE);
+
+function linkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+    external
+    whenActive
+    onlyRole(ORG_CONTROLLER_ROLE);
+
+function unlinkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+    external
+    whenActive
+    onlyRole(ORG_CONTROLLER_ROLE);
+
 function archiveCode(uint32 code)
     external
     whenActive
@@ -184,15 +199,35 @@ For a Static code the organisation:
    already-registered code is normally rejected earlier by the status check,
 2. computes `checksum = keccak256(abi.encode(details))` over the full `Static` struct,
 3. emits `StaticCodeRegistered(code, name, network, checksum, sender)`,
-4. forwards `registerStaticCode(code, checksum)` to the treasury.
+4. forwards `registerStaticCode(code, checksum, details.Network)` to the treasury, which
+   rejects a network that is not in its approved registry (`NetworkNotApproved`).
+
+`registerStaticCodes(statics)` is the batch form. Each entry follows the same checks and
+storing steps as `registerStaticCode`, emits `StaticCodeRegistered`, and the whole batch is
+forwarded to `treasury.registerStaticCodes(codes, networks, checksums)` in one call so the
+codes share a registration block and the treasury emits one `StaticCodesRegistered`. A
+batch holds at most 50 codes and repeating a code reverts with `DuplicateCodeInBatch`.
+
+`linkStaticCodes(routeCode, staticCodes)` attaches Statics that are already registered to a
+Route that is already registered. Both the Route and every Static must be `Stateless` in
+the treasury and belong to this organisation; each Static may be linked to one Route only,
+no two Statics on the same Route may share a network, and the Route grade cap applies. The
+organisation checks that the Route and Statics exist in its local records
+(`CodeNotRegistered` otherwise), forwards to `treasury.linkStaticCodes`, and emits
+`StaticCodesLinked(routeCode, staticCodes, sender)`. Links can be changed later with
+`unlinkStaticCodes(routeCode, staticCodes)`, which requires the Route to be `Stateless` or
+`Archived` and each Static to be `Stateless` and currently linked. Unlinking emits
+`StaticCodesUnlinked(routeCode, staticCodes, sender)` and lets the Statics join another
+Route; an `Active` Route's links cannot be changed.
 
 For a Route code the organisation:
 
 1. keeps local cross-kind guards for the Route code (`StaticCodeAlreadyRegistered`) and for
    every entry in `statics` (`StaticCodeAlreadyRegistered` / `RouteCodeAlreadyRegistered`)
-   — a code is registered either standalone or as part of one Route, never both, and
-   cannot be attached after registration. These are backstops: in practice the status
-   check above already rejects any registered code with `CodeAlreadyRegistered`,
+   — a code is registered either standalone or as part of one Route, never both. These are
+   backstops: in practice the status check above already rejects any registered code with
+   `CodeAlreadyRegistered`. A standalone Static can still be linked later with
+   `linkStaticCodes`, while both it and the Route remain `Stateless`,
 2. rejects a linked Static that uses the Route's own code (`RouteLinkedToItself`),
 3. rejects two linked codes with the same `Network` string (`RouteNetworkAlreadyLinked`),
    using an exact string comparison; the rule applies within this one Route, so different
@@ -202,12 +237,14 @@ For a Route code the organisation:
 6. computes `checksum = keccak256(abi.encode(details))` over the full `Route` struct,
 7. emits `RouteCodeRegistered(code, name, checksum, sender)`,
 8. forwards
-   `registerRouteCode(code, routeChecksum, staticCodes, staticChecksums)` to the treasury,
-   which registers the Route and all linked Statics in one transaction.
+   `registerRouteCode(code, routeChecksum, staticCodes, staticNetworks, staticChecksums)`
+   to the treasury, which registers the Route and all linked Statics in one transaction
+   and rejects any network outside its approved registry (`NetworkNotApproved`).
 
 `statics` may be empty, so a Route can be registered without linked Static codes. The linked
 count is capped by the Route code's grade, enforced by the treasury (`TooManyLinkedStatics`):
-`40` for Grade S, `15` for Grade A, and `0` for Grade B.
+`40` for Grade S, `15` for Grade A, and `0` for Grade B. A batch holds at most 50 codes and
+repeating a code in `statics` reverts with `DuplicateCodeInBatch`.
 
 The Route and its Statics all move `Vault -> Stateless` together and remain independent
 Provider Codes. A third party can rebuild the details from the organisation event log and
@@ -227,7 +264,8 @@ contract's own `whenActive` entry points enforce it.
 
 The treasury expects the caller to be a registered organisation, requires the code to
 already be vaulted, owned by that organisation and `Vault`, and stores the registration in
-`codeData(code) = {checksum, blockNumber}` with the block number stamped by the treasury:
+`codeData(code) = {checksum, blockNumber, network}` with the block number stamped by the treasury
+and the approved network name (empty for a Route):
 
 ```text
 User -> (hasRole ORG_CONTROLLER_ROLE) -> ClueOrganisation -> ClueTreasury -> register*

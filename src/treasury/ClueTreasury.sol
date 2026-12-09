@@ -9,7 +9,7 @@ import {ERC165Checker} from "@openzeppelin/contracts/utils/introspection/ERC165C
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IClueCode} from "../code/IClueCode.sol";
 import {IClueOrganisation, ClueOrgRoles} from "../organisation/IClueOrganisation.sol";
-import {ClueConstants} from "./ClueConstants.sol";
+import {ClueConstants, MAX_BATCH_SIZE} from "./ClueConstants.sol";
 import {IClueTreasury} from "./IClueTreasury.sol";
 import {IClueTreasuryMinter} from "./IClueTreasuryMinter.sol";
 
@@ -31,7 +31,7 @@ import {IClueTreasuryMinter} from "./IClueTreasuryMinter.sol";
  *      capability inside the treasury.
  *
  *      Roles:
- *        - DEFAULT_ADMIN_ROLE      manages DELEGATOR_ROLE and REGISTRY_ROLE membership
+ *        - DEFAULT_ADMIN_ROLE      manages DELEGATOR_ROLE, REGISTRY_ROLE and the network registry
  *        - DELEGATOR_ROLE          grants/revokes MINTER_ROLE and EXECUTOR_MANAGER_ROLE
  *        - MINTER_ROLE             mints Provider Codes
  *        - EXECUTOR_MANAGER_ROLE   approves and revokes executors
@@ -108,6 +108,9 @@ contract ClueTreasury is
     /// @dev Route code => linked Static Provider Codes served by the Route.
     mapping(uint32 => uint32[]) private _routeStaticCodes;
 
+    /// @dev Static code => Route code it is linked to. Zero means not linked.
+    mapping(uint32 staticCode => uint32 routeCode) private _staticRoute;
+
     /// @dev account => executor record. Presence is the on-chain approval.
     mapping(address account => Executor) private _executors;
 
@@ -135,6 +138,12 @@ contract ClueTreasury is
         _grantRole(DELEGATOR_ROLE, initialAdmin);
         _grantRole(MINTER_ROLE, initialAdmin);
         _grantRole(EXECUTOR_MANAGER_ROLE, initialAdmin);
+    }
+
+    /// @dev Only the treasury admin may add approved networks.
+    function addNetwork(string calldata blockchain, string calldata shortName) external {
+        _checkRole(DEFAULT_ADMIN_ROLE, msg.sender);
+        addNetwork(Network({blockchain: blockchain, shortName: shortName}));
     }
 
     // Views
@@ -214,6 +223,16 @@ contract ClueTreasury is
     }
 
     /// @inheritdoc IClueTreasury
+    function staticRoute(uint32 staticCode) external view override returns (uint32 routeCode) {
+        return _staticRoute[staticCode];
+    }
+
+    /// @inheritdoc IClueTreasury
+    function routeStaticCount(uint32 code) external view override returns (uint256) {
+        return _routeStaticCodes[code].length;
+    }
+
+    /// @inheritdoc IClueTreasury
     function codeData(uint32 code) external view override returns (Data memory) {
         return _codeData[code];
     }
@@ -285,9 +304,11 @@ contract ClueTreasury is
         delete _codeOrg[code];
         delete _codeType[code];
         delete _codeData[code];
-        // Links are only created by registerRouteCode, which also moves the Route out
-        // of Vault, so a withdrawable code never has links. The delete is defensive.
+        // Links are only created by registerRouteCode/linkStaticCodes, which move both
+        // codes out of Vault, so a withdrawable code never has links. The deletes are
+        // defensive.
         delete _routeStaticCodes[code];
+        delete _staticRoute[code];
         _removeVaultCode(orgId, code);
         _removeVaultCodeGlobal(code);
         emit CodeReleased(code, orgId, msg.sender);
@@ -299,19 +320,58 @@ contract ClueTreasury is
     // Provider registration (organisation-gated write path)
 
     /// @inheritdoc IClueTreasury
-    function registerStaticCode(uint32 code, bytes32 checksum)
+    function registerStaticCode(uint32 code, bytes32 checksum, string calldata network)
         external
         override
         nonReentrant
         returns (uint64 orgId)
     {
         if (checksum == bytes32(0)) revert InvalidCodeChecksum();
+        if (!isNetwork(network)) revert NetworkNotApproved(network);
 
         address organisation;
         (orgId, organisation) = _callingOrganisation();
 
-        _registerVaultedCode(code, CodeType.Static, orgId, organisation);
-        _codeData[code] = Data({checksum: checksum, blockNumber: uint64(block.number)});
+        _registerVaultedCode(code, CodeType.Static, orgId);
+        _codeData[code] =
+            Data({checksum: checksum, blockNumber: uint64(block.number), network: network});
+        emit CodeRegistered(code, orgId, organisation, CodeType.Static, organisation);
+    }
+
+    /// @inheritdoc IClueTreasury
+    function registerStaticCodes(
+        uint32[] calldata codes,
+        string[] calldata networks,
+        bytes32[] calldata checksums
+    ) external override nonReentrant returns (uint64 orgId) {
+        uint256 count = codes.length;
+        if (count == 0) revert EmptyCodeList();
+        if (count > MAX_BATCH_SIZE) revert BatchTooLarge(count, MAX_BATCH_SIZE);
+        if (count != networks.length) revert StaticNetworkLengthMismatch();
+        if (count != checksums.length) revert StaticChecksumLengthMismatch();
+        _requireNoDuplicates(codes, count);
+
+        address organisation;
+        (orgId, organisation) = _callingOrganisation();
+
+        uint64 registrationBlock = uint64(block.number);
+        for (uint256 i; i < count; ++i) {
+            bytes32 checksum = checksums[i];
+            if (checksum == bytes32(0)) revert InvalidCodeChecksum();
+
+            string calldata network = networks[i];
+            if (!isNetwork(network)) revert NetworkNotApproved(network);
+
+            uint32 code = codes[i];
+            _registerVaultedCode(code, CodeType.Static, orgId);
+            _codeData[code] = Data({
+                checksum: checksum,
+                blockNumber: registrationBlock,
+                network: network
+            });
+        }
+
+        emit StaticCodesRegistered(orgId, organisation, codes, organisation);
     }
 
     /// @inheritdoc IClueTreasury
@@ -319,10 +379,12 @@ contract ClueTreasury is
         uint32 code,
         bytes32 routeChecksum,
         uint32[] calldata staticCodes,
+        string[] calldata staticNetworks,
         bytes32[] calldata staticChecksums
     ) external override nonReentrant returns (uint64 orgId) {
         if (routeChecksum == bytes32(0)) revert InvalidCodeChecksum();
         if (staticCodes.length != staticChecksums.length) revert StaticChecksumLengthMismatch();
+        if (staticCodes.length != staticNetworks.length) revert StaticNetworkLengthMismatch();
 
         uint32 max = _maxLinkedStatics(code);
         if (staticCodes.length > max) {
@@ -333,22 +395,189 @@ contract ClueTreasury is
         (orgId, organisation) = _callingOrganisation();
 
         uint64 registrationBlock = uint64(block.number);
-        _registerVaultedCode(code, CodeType.Route, orgId, organisation);
-        _codeData[code] = Data({checksum: routeChecksum, blockNumber: registrationBlock});
+        _registerVaultedCode(code, CodeType.Route, orgId);
+        _codeData[code] =
+            Data({checksum: routeChecksum, blockNumber: registrationBlock, network: ""});
+        emit RouteCodeRegistered(code, orgId, organisation, organisation);
 
-        uint32[] storage links = _routeStaticCodes[code];
-        for (uint256 i; i < staticCodes.length; ++i) {
+        _registerLinkedStatics(
+            code, staticCodes, staticNetworks, staticChecksums, orgId, registrationBlock
+        );
+
+        emit RegisterStaticCodesLinked(code, staticCodes, orgId, organisation, organisation);
+    }
+
+    /// @inheritdoc IClueTreasury
+    function linkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+        external
+        override
+        nonReentrant
+        returns (uint64 orgId)
+    {
+        uint256 count = staticCodes.length;
+        if (count == 0) revert EmptyCodeList();
+        if (count > MAX_BATCH_SIZE) revert BatchTooLarge(count, MAX_BATCH_SIZE);
+        _requireNoDuplicates(staticCodes, count);
+
+        address organisation;
+        (orgId, organisation) = _callingOrganisation();
+
+        if (_codeOrg[routeCode] != orgId) {
+            revert CodeNotOwnedByOrganisation(routeCode, orgId);
+        }
+        if (_codeType[routeCode] != CodeType.Route) revert CodeNotRoute(routeCode);
+        CodeStatus routeStatus = _codeStatus[routeCode];
+        if (routeStatus != CodeStatus.Stateless) {
+            revert CodeNotStateless(routeCode, routeStatus);
+        }
+
+        uint32[] storage links = _routeStaticCodes[routeCode];
+        uint256 total = links.length + count;
+        uint32 max = _maxLinkedStatics(routeCode);
+        if (total > max) revert TooManyLinkedStatics(routeCode, total, max);
+
+        for (uint256 i; i < count; ++i) {
+            uint32 staticCode = staticCodes[i];
+
+            if (_codeOrg[staticCode] != orgId) {
+                revert CodeNotOwnedByOrganisation(staticCode, orgId);
+            }
+            if (_codeType[staticCode] != CodeType.Static) revert CodeNotStatic(staticCode);
+            CodeStatus staticStatus = _codeStatus[staticCode];
+            if (staticStatus != CodeStatus.Stateless) {
+                revert CodeNotStateless(staticCode, staticStatus);
+            }
+
+            uint32 linkedTo = _staticRoute[staticCode];
+            if (linkedTo != 0) revert StaticAlreadyLinked(staticCode, linkedTo);
+
+            _requireUniqueNetwork(routeCode, links, _codeData[staticCode].network);
+
+            links.push(staticCode);
+            _staticRoute[staticCode] = routeCode;
+        }
+
+        emit StaticCodesLinked(routeCode, staticCodes, orgId, organisation, organisation);
+    }
+
+    /// @inheritdoc IClueTreasury
+    function unlinkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+        external
+        override
+        nonReentrant
+        returns (uint64 orgId)
+    {
+        uint256 count = staticCodes.length;
+        if (count == 0) revert EmptyCodeList();
+        if (count > MAX_BATCH_SIZE) revert BatchTooLarge(count, MAX_BATCH_SIZE);
+        _requireNoDuplicates(staticCodes, count);
+
+        address organisation;
+        (orgId, organisation) = _callingOrganisation();
+
+        if (_codeOrg[routeCode] != orgId) {
+            revert CodeNotOwnedByOrganisation(routeCode, orgId);
+        }
+        if (_codeType[routeCode] != CodeType.Route) revert CodeNotRoute(routeCode);
+        CodeStatus routeStatus = _codeStatus[routeCode];
+        if (routeStatus != CodeStatus.Stateless && routeStatus != CodeStatus.Archived) {
+            revert RouteNotUnlinkable(routeCode, routeStatus);
+        }
+
+        uint32[] storage links = _routeStaticCodes[routeCode];
+        for (uint256 i; i < count; ++i) {
+            uint32 staticCode = staticCodes[i];
+
+            if (_codeOrg[staticCode] != orgId) {
+                revert CodeNotOwnedByOrganisation(staticCode, orgId);
+            }
+            if (_codeType[staticCode] != CodeType.Static) revert CodeNotStatic(staticCode);
+            CodeStatus staticStatus = _codeStatus[staticCode];
+            if (staticStatus != CodeStatus.Stateless) {
+                revert CodeNotStateless(staticCode, staticStatus);
+            }
+            if (_staticRoute[staticCode] != routeCode) {
+                revert StaticNotLinked(staticCode, routeCode);
+            }
+
+            _unlinkStatic(links, staticCode, routeCode);
+            delete _staticRoute[staticCode];
+        }
+
+        emit StaticCodesUnlinked(routeCode, staticCodes, orgId, organisation, organisation);
+    }
+
+    /// @dev Removes `staticCode` from `links`. The array order is not stable.
+    function _unlinkStatic(uint32[] storage links, uint32 staticCode, uint32 routeCode) private {
+        uint256 length = links.length;
+        for (uint256 i; i < length; ++i) {
+            if (links[i] == staticCode) {
+                links[i] = links[length - 1];
+                links.pop();
+                return;
+            }
+        }
+        revert StaticNotLinked(staticCode, routeCode);
+    }
+
+    /// @dev Reverts when `codes` contains the same code twice.
+    function _requireNoDuplicates(uint32[] calldata codes, uint256 count) private pure {
+        for (uint256 i; i < count; ++i) {
+            uint32 code = codes[i];
+            for (uint256 j; j < i; ++j) {
+                if (codes[j] == code) revert DuplicateCodeInBatch(code);
+            }
+        }
+    }
+
+    /// @dev Reverts when `network` is already served by a Static linked to `routeCode`.
+    function _requireUniqueNetwork(
+        uint32 routeCode,
+        uint32[] storage links,
+        string memory network
+    ) private view {
+        bytes32 networkHash = keccak256(bytes(network));
+        for (uint256 i; i < links.length; ++i) {
+            if (keccak256(bytes(_codeData[links[i]].network)) == networkHash) {
+                revert RouteNetworkAlreadyLinked(routeCode, links[i], network);
+            }
+        }
+    }
+
+    /// @dev Registers every linked Static in `staticCodes` and records it under
+    ///      `routeCode`. Split out of {registerRouteCode} to keep the stack shallow.
+    function _registerLinkedStatics(
+        uint32 routeCode,
+        uint32[] calldata staticCodes,
+        string[] calldata staticNetworks,
+        bytes32[] calldata staticChecksums,
+        uint64 orgId,
+        uint64 registrationBlock
+    ) private {
+        uint256 count = staticCodes.length;
+        if (count > MAX_BATCH_SIZE) revert BatchTooLarge(count, MAX_BATCH_SIZE);
+        _requireNoDuplicates(staticCodes, count);
+
+        uint32[] storage links = _routeStaticCodes[routeCode];
+        for (uint256 i; i < count; ++i) {
             bytes32 staticChecksum = staticChecksums[i];
             if (staticChecksum == bytes32(0)) revert InvalidCodeChecksum();
 
-            uint32 staticCode = staticCodes[i];
-            _registerVaultedCode(staticCode, CodeType.Static, orgId, organisation);
-            _codeData[staticCode] =
-                Data({checksum: staticChecksum, blockNumber: registrationBlock});
-            links.push(staticCode);
-        }
+            string calldata staticNetwork = staticNetworks[i];
+            if (!isNetwork(staticNetwork)) revert NetworkNotApproved(staticNetwork);
 
-        emit RouteStaticsLinked(code, staticCodes);
+            uint32 staticCode = staticCodes[i];
+            _requireUniqueNetwork(routeCode, links, staticNetwork);
+
+            _registerVaultedCode(staticCode, CodeType.Static, orgId);
+            _codeData[staticCode] = Data({
+                checksum: staticChecksum,
+                blockNumber: registrationBlock,
+                network: staticNetwork
+            });
+            links.push(staticCode);
+            _staticRoute[staticCode] = routeCode;
+        }
     }
 
     /// @dev Maximum number of Static Provider Codes the Route `code` may link, by grade.
@@ -372,12 +601,9 @@ contract ClueTreasury is
     /// @dev Shared provider-code registration. The code must already be vaulted in
     ///      treasury custody, still be `Vault`, belong to the calling organisation and
     ///      not have been registered before. Registration moves it to `Stateless`.
-    function _registerVaultedCode(
-        uint32 code,
-        CodeType codeType_,
-        uint64 orgId,
-        address organisation
-    ) private {
+    ///      Emitting is left to the caller so a Route can announce all of its linked
+    ///      Statics with a single event instead of one event per Static.
+    function _registerVaultedCode(uint32 code, CodeType codeType_, uint64 orgId) private {
         if (_clueCode.ownerOf(code) != address(this)) revert CodeNotVaulted(code);
         if (_codeOrg[code] != orgId) revert CodeNotOwnedByOrganisation(code, orgId);
         if (_codeType[code] != CodeType.None) revert CodeAlreadyRegistered(code);
@@ -386,7 +612,6 @@ contract ClueTreasury is
         if (current != CodeStatus.Vault) revert CodeNotVault(code, current);
 
         _codeType[code] = codeType_;
-        emit CodeRegistered(code, orgId, organisation, codeType_, organisation);
         _setCodeStatusStorage(code, CodeStatus.Stateless);
     }
 

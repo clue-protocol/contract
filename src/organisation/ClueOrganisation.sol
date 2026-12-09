@@ -9,6 +9,7 @@ import {IClueOrganisation, ClueOrgRoles} from "./IClueOrganisation.sol";
 import {IClueSigners} from "../zmodules/signers/IClueSigners.sol";
 import {ClueSigners} from "../zmodules/signers/ClueSigners.sol";
 import {IClueTreasury} from "../treasury/IClueTreasury.sol";
+import {MAX_BATCH_SIZE} from "../treasury/ClueConstants.sol";
 
 /**
  * @title ClueOrganisation
@@ -229,7 +230,43 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
         bytes32 checksum = keccak256(abi.encode(details));
         emit StaticCodeRegistered(code, details.Name, details.Network, checksum, msg.sender);
 
-        _treasury.registerStaticCode(code, checksum);
+        _treasury.registerStaticCode(code, checksum, details.Network);
+    }
+
+    /// @inheritdoc IClueOrganisation
+    function registerStaticCodes(Static[] calldata statics)
+        external
+        whenActive
+        onlyRole(ClueOrgRoles.ORG_CONTROLLER_ROLE)
+    {
+        uint256 count = statics.length;
+        if (count == 0) revert EmptyCodeList();
+        if (count > MAX_BATCH_SIZE) revert BatchTooLarge(count, MAX_BATCH_SIZE);
+        _requireUniqueStatics(statics, count);
+
+        uint32[] memory codes = new uint32[](count);
+        string[] memory networks = new string[](count);
+        bytes32[] memory checksums = new bytes32[](count);
+
+        for (uint256 i; i < count; ++i) {
+            Static calldata current = statics[i];
+            uint32 code = current.Code;
+            if (code == 0) revert InvalidCode();
+            _requireUnregistered(code);
+            if (_staticCodes[code].Code != 0) revert StaticCodeAlreadyRegistered(code);
+            if (_routes[code].Code != 0) revert RouteCodeAlreadyRegistered(code);
+
+            _staticCodes[code] = current;
+
+            bytes32 checksum = keccak256(abi.encode(current));
+            codes[i] = code;
+            networks[i] = current.Network;
+            checksums[i] = checksum;
+
+            emit StaticCodeRegistered(code, current.Name, current.Network, checksum, msg.sender);
+        }
+
+        _treasury.registerStaticCodes(codes, networks, checksums);
     }
 
     /// @inheritdoc IClueOrganisation
@@ -245,7 +282,11 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
         if (_staticCodes[code].Code != 0) revert StaticCodeAlreadyRegistered(code);
 
         uint256 count = statics.length;
+        if (count > MAX_BATCH_SIZE) revert BatchTooLarge(count, MAX_BATCH_SIZE);
+        _requireUniqueStatics(statics, count);
+
         uint32[] memory staticCodes = new uint32[](count);
+        string[] memory staticNetworks = new string[](count);
         bytes32[] memory staticChecksums = new bytes32[](count);
 
         for (uint256 i; i < count; ++i) {
@@ -270,6 +311,7 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
 
             _staticCodes[current.Code] = current;
             staticCodes[i] = current.Code;
+            staticNetworks[i] = current.Network;
 
             bytes32 staticChecksum = keccak256(abi.encode(current));
             staticChecksums[i] = staticChecksum;
@@ -283,7 +325,53 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
         bytes32 routeChecksum = keccak256(abi.encode(details));
         emit RouteCodeRegistered(code, details.Name, routeChecksum, msg.sender);
 
-        _treasury.registerRouteCode(code, routeChecksum, staticCodes, staticChecksums);
+        _treasury.registerRouteCode(
+            code, routeChecksum, staticCodes, staticNetworks, staticChecksums
+        );
+    }
+
+    /// @inheritdoc IClueOrganisation
+    function linkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+        external
+        whenActive
+        onlyRole(ClueOrgRoles.ORG_CONTROLLER_ROLE)
+    {
+        uint256 count = staticCodes.length;
+        if (count == 0) revert EmptyCodeList();
+        if (count > MAX_BATCH_SIZE) revert BatchTooLarge(count, MAX_BATCH_SIZE);
+        _requireNoDuplicateCodes(staticCodes, count);
+        if (_routes[routeCode].Code == 0) revert CodeNotRegistered(routeCode);
+
+        for (uint256 i; i < count; ++i) {
+            if (_staticCodes[staticCodes[i]].Code == 0) {
+                revert CodeNotRegistered(staticCodes[i]);
+            }
+        }
+
+        _treasury.linkStaticCodes(routeCode, staticCodes);
+        emit StaticCodesLinked(routeCode, staticCodes, msg.sender);
+    }
+
+    /// @inheritdoc IClueOrganisation
+    function unlinkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+        external
+        whenActive
+        onlyRole(ClueOrgRoles.ORG_CONTROLLER_ROLE)
+    {
+        uint256 count = staticCodes.length;
+        if (count == 0) revert EmptyCodeList();
+        if (count > MAX_BATCH_SIZE) revert BatchTooLarge(count, MAX_BATCH_SIZE);
+        _requireNoDuplicateCodes(staticCodes, count);
+        if (_routes[routeCode].Code == 0) revert CodeNotRegistered(routeCode);
+
+        for (uint256 i; i < count; ++i) {
+            if (_staticCodes[staticCodes[i]].Code == 0) {
+                revert CodeNotRegistered(staticCodes[i]);
+            }
+        }
+
+        _treasury.unlinkStaticCodes(routeCode, staticCodes);
+        emit StaticCodesUnlinked(routeCode, staticCodes, msg.sender);
     }
 
     /// @inheritdoc IClueOrganisation
@@ -328,6 +416,27 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
     function _requireActiveOrg() internal view override {
         OrgStatus status = _record.status;
         if (status != OrgStatus.Active) revert OrganisationNotActive(status);
+    }
+
+    /// @dev Reverts when the batch repeats a Static code or contains the zero code.
+    function _requireUniqueStatics(Static[] calldata statics, uint256 count) private pure {
+        for (uint256 i; i < count; ++i) {
+            uint32 code = statics[i].Code;
+            if (code == 0) revert InvalidCode();
+            for (uint256 j; j < i; ++j) {
+                if (statics[j].Code == code) revert DuplicateCodeInBatch(code);
+            }
+        }
+    }
+
+    /// @dev Reverts when the batch repeats a code.
+    function _requireNoDuplicateCodes(uint32[] calldata codes, uint256 count) private pure {
+        for (uint256 i; i < count; ++i) {
+            uint32 code = codes[i];
+            for (uint256 j; j < i; ++j) {
+                if (codes[j] == code) revert DuplicateCodeInBatch(code);
+            }
+        }
     }
 
     /// @dev Reverts unless the treasury holds `code` in `Vault`, meaning it is vaulted but

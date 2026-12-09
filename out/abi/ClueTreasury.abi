@@ -39,6 +39,22 @@
   {
     "inputs": [
       {
+        "internalType": "uint256",
+        "name": "count",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "max",
+        "type": "uint256"
+      }
+    ],
+    "name": "BatchTooLarge",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "address",
         "name": "account",
         "type": "address"
@@ -112,6 +128,17 @@
         "internalType": "uint32",
         "name": "code",
         "type": "uint32"
+      }
+    ],
+    "name": "CodeNotRoute",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "code",
+        "type": "uint32"
       },
       {
         "internalType": "enum IClueTreasury.CodeStatus",
@@ -120,6 +147,17 @@
       }
     ],
     "name": "CodeNotStateless",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "code",
+        "type": "uint32"
+      }
+    ],
+    "name": "CodeNotStatic",
     "type": "error"
   },
   {
@@ -147,6 +185,22 @@
       }
     ],
     "name": "CodeNotVaulted",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "code",
+        "type": "uint32"
+      }
+    ],
+    "name": "DuplicateCodeInBatch",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "EmptyCodeList",
     "type": "error"
   },
   {
@@ -237,7 +291,34 @@
   },
   {
     "inputs": [],
+    "name": "InvalidNetwork",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "InvalidOrganisationAddress",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "blockchain",
+        "type": "string"
+      }
+    ],
+    "name": "NetworkAlreadyAdded",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "network",
+        "type": "string"
+      }
+    ],
+    "name": "NetworkNotApproved",
     "type": "error"
   },
   {
@@ -299,8 +380,82 @@
     "type": "error"
   },
   {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint32",
+        "name": "staticCode",
+        "type": "uint32"
+      },
+      {
+        "internalType": "string",
+        "name": "network",
+        "type": "string"
+      }
+    ],
+    "name": "RouteNetworkAlreadyLinked",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "internalType": "enum IClueTreasury.CodeStatus",
+        "name": "current",
+        "type": "uint8"
+      }
+    ],
+    "name": "RouteNotUnlinkable",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "staticCode",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      }
+    ],
+    "name": "StaticAlreadyLinked",
+    "type": "error"
+  },
+  {
     "inputs": [],
     "name": "StaticChecksumLengthMismatch",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "StaticNetworkLengthMismatch",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "staticCode",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      }
+    ],
+    "name": "StaticNotLinked",
     "type": "error"
   },
   {
@@ -490,6 +645,31 @@
     "anonymous": false,
     "inputs": [
       {
+        "indexed": false,
+        "internalType": "string",
+        "name": "blockchain",
+        "type": "string"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "shortName",
+        "type": "string"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "NetworkAdded",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
         "indexed": true,
         "internalType": "uint64",
         "name": "orgId",
@@ -509,6 +689,43 @@
       }
     ],
     "name": "OrganisationRegistered",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint32[]",
+        "name": "code",
+        "type": "uint32[]"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "organisation",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "RegisterStaticCodesLinked",
     "type": "event"
   },
   {
@@ -592,17 +809,134 @@
       {
         "indexed": true,
         "internalType": "uint32",
+        "name": "code",
+        "type": "uint32"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "organisation",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "RouteCodeRegistered",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint32",
         "name": "routeCode",
         "type": "uint32"
       },
       {
         "indexed": false,
         "internalType": "uint32[]",
-        "name": "staticCodes",
+        "name": "code",
         "type": "uint32[]"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "organisation",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
       }
     ],
-    "name": "RouteStaticsLinked",
+    "name": "StaticCodesLinked",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "organisation",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint32[]",
+        "name": "codes",
+        "type": "uint32[]"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "StaticCodesRegistered",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint32[]",
+        "name": "code",
+        "type": "uint32[]"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "organisation",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "StaticCodesUnlinked",
     "type": "event"
   },
   {
@@ -749,6 +1083,24 @@
     "type": "function"
   },
   {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "blockchain",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "shortName",
+        "type": "string"
+      }
+    ],
+    "name": "addNetwork",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
     "inputs": [],
     "name": "allVaultCodes",
     "outputs": [
@@ -799,6 +1151,25 @@
   {
     "inputs": [
       {
+        "internalType": "string",
+        "name": "blockchain",
+        "type": "string"
+      }
+    ],
+    "name": "approvedNetwork",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "uint32",
         "name": "code",
         "type": "uint32"
@@ -843,6 +1214,11 @@
             "internalType": "uint64",
             "name": "blockNumber",
             "type": "uint64"
+          },
+          {
+            "internalType": "string",
+            "name": "network",
+            "type": "string"
           }
         ],
         "internalType": "struct IClueTreasury.Data",
@@ -1157,6 +1533,49 @@
   {
     "inputs": [
       {
+        "internalType": "string",
+        "name": "blockchain",
+        "type": "string"
+      }
+    ],
+    "name": "isNetwork",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint32[]",
+        "name": "staticCodes",
+        "type": "uint32[]"
+      }
+    ],
+    "name": "linkStaticCodes",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "address",
         "name": "to",
         "type": "address"
@@ -1188,6 +1607,37 @@
     "name": "mintBatch",
     "outputs": [],
     "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "blockchain",
+        "type": "string"
+      }
+    ],
+    "name": "networkOf",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "string",
+            "name": "blockchain",
+            "type": "string"
+          },
+          {
+            "internalType": "string",
+            "name": "shortName",
+            "type": "string"
+          }
+        ],
+        "internalType": "struct ClueConstants.Network",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
     "type": "function"
   },
   {
@@ -1312,6 +1762,11 @@
         "type": "uint32[]"
       },
       {
+        "internalType": "string[]",
+        "name": "staticNetworks",
+        "type": "string[]"
+      },
+      {
         "internalType": "bytes32[]",
         "name": "staticChecksums",
         "type": "bytes32[]"
@@ -1339,9 +1794,43 @@
         "internalType": "bytes32",
         "name": "checksum",
         "type": "bytes32"
+      },
+      {
+        "internalType": "string",
+        "name": "network",
+        "type": "string"
       }
     ],
     "name": "registerStaticCode",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32[]",
+        "name": "codes",
+        "type": "uint32[]"
+      },
+      {
+        "internalType": "string[]",
+        "name": "networks",
+        "type": "string[]"
+      },
+      {
+        "internalType": "bytes32[]",
+        "name": "checksums",
+        "type": "bytes32[]"
+      }
+    ],
+    "name": "registerStaticCodes",
     "outputs": [
       {
         "internalType": "uint64",
@@ -1423,6 +1912,44 @@
   {
     "inputs": [
       {
+        "internalType": "uint32",
+        "name": "code",
+        "type": "uint32"
+      }
+    ],
+    "name": "routeStaticCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "staticCode",
+        "type": "uint32"
+      }
+    ],
+    "name": "staticRoute",
+    "outputs": [
+      {
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "bytes4",
         "name": "id",
         "type": "bytes4"
@@ -1437,6 +1964,30 @@
       }
     ],
     "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "routeCode",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint32[]",
+        "name": "staticCodes",
+        "type": "uint32[]"
+      }
+    ],
+    "name": "unlinkStaticCodes",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "nonpayable",
     "type": "function"
   },
   {

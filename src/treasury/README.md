@@ -2,7 +2,8 @@
 
 `ClueTreasury.sol` is the control plane for Provider Codes. It is the sole authority
 for organisation ids, the vault for vaulted Provider Code NFTs, the owner of Provider
-Code lifecycle status, and the registry of approved executors.
+Code lifecycle status, the registry of approved executors, and the registry of approved
+blockchain networks.
 
 `ClueCode` registers `type(IClueTreasuryMinter).interfaceId` as the constrict type named
 `"Treasury"`. That is the minimal minting surface, not the whole treasury, so later
@@ -32,6 +33,35 @@ Route link caps are enforced at registration. A Grade B (or unknown) Route may n
 Static codes. The serial allocation constants are published for clients and are not enforced
 by the treasury.
 
+## Approved networks
+
+`ClueConstants` also holds the approved-network registry:
+
+```solidity
+struct Network {
+    string blockchain; // full name, the registry key (e.g. "Ethereum")
+    string shortName;  // short name used by codes (e.g. "ETH")
+}
+mapping(bytes32 blockchainHash => Network record) private _networks;
+```
+
+The `ClueConstants` constructor seeds the major networks so a fresh deployment is usable
+immediately: Ethereum/ETH, Binance/BNB, Polygon/POL, Arbitrum/ARB, Optimism/OP,
+Base/BASE, Avalanche/AVAX, Solana/SOL, Tron/TRX and Bitcoin/BTC. Admins can add more.
+
+- `addNetwork(blockchain, shortName)` — external entry point on `ClueTreasury`,
+  `DEFAULT_ADMIN_ROLE`; calls the internal `addNetwork(Network)` in `ClueConstants`, which
+  keys by `keccak256(bytes(blockchain))` and stores both names. Both strings must be non-empty
+  (`InvalidNetwork`) and a blockchain can be added only once (`NetworkAlreadyAdded`);
+  there is no update or removal path. Emits `NetworkAdded`.
+- `isNetwork(blockchain)` — true when the full blockchain name is approved.
+- `approvedNetwork(blockchain)` — alias of `isNetwork`.
+- `networkOf(blockchain)` — returns the stored `Network`, or an empty struct when unknown.
+
+Registration validates the network: `registerStaticCode` takes the network name and every
+linked Static in `registerRouteCode` carries its own. A name that is not registered
+reverts with `NetworkNotApproved`.
+
 ## Roles
 
 The treasury uses OpenZeppelin `AccessControlEnumerable`, not `Ownable`, so role
@@ -39,7 +69,7 @@ membership can be enumerated:
 
 | Role | Power |
 | --- | --- |
-| `DEFAULT_ADMIN_ROLE` | manages `DELEGATOR_ROLE` and `REGISTRY_ROLE` membership |
+| `DEFAULT_ADMIN_ROLE` | manages `DELEGATOR_ROLE`/`REGISTRY_ROLE` membership and adds approved networks |
 | `DELEGATOR_ROLE` | grants/revokes `MINTER_ROLE` and `EXECUTOR_MANAGER_ROLE` |
 | `MINTER_ROLE` | `mint` / `mintBatch` |
 | `EXECUTOR_MANAGER_ROLE` | `approveExecutor` / `revokeExecutor` |
@@ -100,6 +130,7 @@ Reads:
 - `organisationVaultCodes(orgId)` — every code vaulted for an organisation
 - `allVaultCodes()` — every code vaulted, plus the total count
 - `routeStaticCodes(code)` — the Static codes linked to a registered Route
+- `staticRoute(staticCode)` — the Route a Static is linked to, or `0` when unlinked
 
 The treasury only accepts the NFT during the in-progress vault transfer. Any other
 `onERC721Received` call reverts with `InvalidERC721Sender`.
@@ -107,15 +138,27 @@ The treasury only accepts the NFT during the in-progress vault transfer. Any oth
 ## Provider registration (organisation-gated)
 
 ```solidity
-function registerStaticCode(uint32 code, bytes32 checksum)
+function registerStaticCode(uint32 code, bytes32 checksum, string calldata network)
     external
     returns (uint64 orgId);
 function registerRouteCode(
     uint32 code,
     bytes32 routeChecksum,
     uint32[] calldata staticCodes,
+    string[] calldata staticNetworks,
     bytes32[] calldata staticChecksums
 ) external returns (uint64 orgId);
+function registerStaticCodes(
+    uint32[] calldata codes,
+    string[] calldata networks,
+    bytes32[] calldata checksums
+) external returns (uint64 orgId);
+function linkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+    external
+    returns (uint64 orgId);
+function unlinkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes)
+    external
+    returns (uint64 orgId);
 ```
 
 Registration is how provider codes bind to their provider type after they are vaulted. The
@@ -142,39 +185,74 @@ returned by `codeData(code)`:
 
 ```solidity
 struct Data {
-    bytes32 checksum;    // keccak256 of the organisation's Static or Route details
-    uint256 blockNumber; // stamped by the treasury at registration (block.number)
+    bytes32 checksum;   // keccak256 of the organisation's Static or Route details
+    uint64 blockNumber; // stamped by the treasury at registration (block.number)
+    string network;     // approved blockchain name; empty for a Route
 }
 ```
 
 The treasury stamps the registration block itself; the organisation does not supply it.
-
-The human-readable `Name`/`Network` strings are intentionally not duplicated here. They
-live in the organisation's `Static`/`Route` records and their registration events; the
-treasury stores only the checksum so a third party can verify the event data against it.
+The approved network name is stored alongside the checksum; the remaining human-readable
+strings live in the organisation's `Static`/`Route` records and their registration events,
+so a third party can verify the event data against the checksum.
 
 `registerRouteCode` registers the Route and all linked Statics in the same transaction
 (N+1 codes). The Route and every entry in `staticCodes` must be vaulted, owned by the
 calling organisation and still `Vault`; each linked Static becomes type `Static` with its
-own checksum from `staticChecksums[i]`. All of them share the block number stamped by the
+own checksum from `staticChecksums[i]` and its approved network from `staticNetworks[i]`.
+The Route's own `Data.network` is empty. All of them share the block number stamped by the
 treasury, are stored in `routeStaticCodes`, and move to `Stateless`. Linked Statics remain
 independent Provider Codes. The linked count is capped by the Route code's grade
-(`TooManyLinkedStatics`); a Grade B Route may link none. Registration emits one
-`RouteStaticsLinked` event carrying the full link set.
+(`TooManyLinkedStatics`); a Grade B Route may link none. The Route emits one
+`RouteCodeRegistered` event; the linked Statics are registered and announced
+collectively by a single `RegisterStaticCodesLinked` event carrying the full link set,
+instead of one `CodeRegistered` per Static.
+
+`registerStaticCodes(codes, networks, checksums)` is the batch form of
+`registerStaticCode`: every code must be vaulted, owned by the calling organisation and
+`Vault`, and each `networks[i]` must be approved. All codes share the registration block
+number, become type `Static` and move to `Stateless`; the batch emits one
+`StaticCodesRegistered` event. A batch holds at most `MAX_BATCH_SIZE` (50) codes, and
+repeating a code in one batch reverts with `DuplicateCodeInBatch`.
+
+`linkStaticCodes(routeCode, staticCodes)` attaches already-registered Statics to an
+already-registered Route. Both the Route and every Static must belong to the calling
+organisation and be `Stateless` in the treasury; the Route must be type `Route` and every
+linked code type `Static`. A Static may be linked to one Route only, no two Statics on the
+same Route may report the same network, and the total link count is capped by the Route's
+grade. Linking does not change any code status and emits one `StaticCodesLinked` event.
+The batch is bounded by `MAX_BATCH_SIZE` and must not repeat a code.
+
+`unlinkStaticCodes(routeCode, staticCodes)` detaches linked Statics so they can serve
+another Route. The Route must be `Stateless` or `Archived`, and every Static must be
+`Stateless` and currently linked to that Route; an `Active` Route's links are immutable.
+Unlinking does not change any code status, leaves the array order unspecified, and emits
+one `StaticCodesUnlinked` event.
 
 Reads:
 
 - `codeType(code)` — the provider type of a registered code
 - `codeData(code)` — the checksum and registration block of a Static or Route code
 - `routeStaticCodes(code)` — the linked Static codes of a registered Route
+- `routeStaticCount(code)` — the number of Statics linked to a Route, without copying the array
+- `staticRoute(staticCode)` — the Route `staticCode` is linked to, or `0`
 
 Events:
 
-- `CodeRegistered(code, orgId, organisation, codeType, sender)` — emitted by both
-  registration entry points
-- `RouteStaticsLinked(routeCode, staticCodes)` — emitted once by `registerRouteCode`
-  with the Route code and its linked Static codes in calldata order (the array is empty
-  when the Route links none)
+- `CodeRegistered(code, orgId, organisation, codeType, sender)` — emitted once for a
+  code registered through `registerStaticCode`
+- `RouteCodeRegistered(code, orgId, organisation, sender)` — emitted once by
+  `registerRouteCode` for the Route it registers
+- `RegisterStaticCodesLinked(routeCode, code, orgId, organisation, sender)` — emitted
+  once by `registerRouteCode` for all Static codes it registers and links, in calldata
+  order (the array is empty when the Route links none); no `CodeRegistered` is emitted
+  per linked Static
+- `StaticCodesRegistered(orgId, organisation, codes, sender)` — emitted once by
+  `registerStaticCodes` for the whole batch
+- `StaticCodesLinked(routeCode, code, orgId, organisation, sender)` — emitted once by
+  `linkStaticCodes` for the Statics linked to the Route
+- `StaticCodesUnlinked(routeCode, code, orgId, organisation, sender)` — emitted once by
+  `unlinkStaticCodes` for the Statics detached from the Route
 
 
 ## Withdraw
@@ -188,12 +266,14 @@ A controller of the organisation that holds `code` may withdraw it while it is
 it back to `Open` and transfers the NFT to the caller. Registered (`Stateless` or later)
 codes are not withdrawable.
 
-The call also clears any stored `routeStaticCodes(code)` entries. This is defensive: links
-are only created by `registerRouteCode`, which moves the Route to `Stateless` in the same
-transaction, so a Route with links is never `Vault` and cannot be withdrawn. Links are
-therefore immutable once registered — a linked Route can only be archived, and its
-`routeStaticCodes` stay readable. `RouteStaticsLinked` is the complete link history for
-indexers, and `CodeReleased` ends the history of a withdrawn code (which never had links).
+The call also clears any stored `routeStaticCodes(code)` and `staticRoute(code)` entries.
+This is defensive: links are only created by `registerRouteCode` or `linkStaticCodes`,
+which move both the Route and the linked Statics out of `Vault` in the same transaction,
+so a code with links is never `Vault` and cannot be withdrawn. Links stay readable until
+explicitly removed with `unlinkStaticCodes`; an `Active` Route's links are immutable, so
+indexers should still treat `RegisterStaticCodesLinked`, `StaticCodesLinked` and
+`StaticCodesUnlinked` as the complete link history. `CodeReleased` ends the history of a
+withdrawn code (which never had links).
 
 ## Code status
 
@@ -202,7 +282,9 @@ enum CodeStatus { Open, Vault, Stateless, Active, Archived }
 ```
 
 - `vaultCodeAndRegister`: `Open -> Vault`
-- `registerStaticCode` / `registerRouteCode`: `Vault -> Stateless`
+- `registerStaticCode` / `registerStaticCodes` / `registerRouteCode`: `Vault -> Stateless`
+- `linkStaticCodes`: no status change (Route and Statics must already be `Stateless`)
+- `unlinkStaticCodes`: no status change (Route `Stateless` or `Archived`, Statics `Stateless`)
 - `activateCode` (`REGISTRY_ROLE`, on the first confirmed record): `Stateless -> Active`
 - `archiveCode` (owning organisation only): `Stateless | Active -> Archived`
 - `withdrawCode`: `Vault -> Open`
@@ -262,7 +344,7 @@ treasury.
 
 | File | Purpose |
 | --- | --- |
-| `ClueConstants.sol` | Shared public protocol constants (serial allocations, Route link caps) |
+| `ClueConstants.sol` | Shared public protocol constants (serial allocations, Route link caps, batch size) |
 | `ClueTreasury.sol` | Organisation ids, vault, code status, executor registry and minting |
 | `IClueTreasury.sol` | Interface, types, events and errors |
 | `IClueTreasuryMinter.sol` | Minimal minting interface bound by `ClueCode` |

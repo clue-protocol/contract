@@ -108,6 +108,8 @@ interface IClueOrganisation is IERC165, IClueSigners {
     event RouteCodeRegistered(
         uint32 indexed code, string name, bytes32 checksum, address indexed sender
     );
+    event StaticCodesLinked(uint32 indexed routeCode, uint32[] code, address indexed sender);
+    event StaticCodesUnlinked(uint32 indexed routeCode, uint32[] code, address indexed sender);
     event SentinelRegistryURISet(
         address indexed organisation, string uri, address indexed sender
     );
@@ -131,6 +133,9 @@ interface IClueOrganisation is IERC165, IClueSigners {
     error RouteCodeAlreadyRegistered(uint32 code);
     error RouteNetworkAlreadyLinked(uint32 routeCode, uint32 staticCode, string network);
     error RouteLinkedToItself(uint32 code);
+    error EmptyCodeList();
+    error BatchTooLarge(uint256 count, uint256 max);
+    error DuplicateCodeInBatch(uint32 code);
 
     // Organisation views
 
@@ -200,9 +205,10 @@ interface IClueOrganisation is IERC165, IClueSigners {
     ///      (`CodeAlreadyRegistered` for `Stateless`/`Active`/`Archived`, `CodeNotVaulted`
     ///      for `Open`). It then rejects a code already recorded locally as a Static or
     ///      Route, stores `details`, emits {StaticCodeRegistered} and forwards the
-    ///      keccak256 checksum of the struct to {ClueTreasury.registerStaticCode}. The
-    ///      treasury verifies ownership and vault custody, stores only the checksum and
-    ///      stamps it with the current block number. A code can be registered once.
+    ///      keccak256 checksum of the struct and `details.Network` to
+    ///      {ClueTreasury.registerStaticCode}. The treasury verifies ownership and vault
+    ///      custody, requires the network to be approved, stores the checksum and network,
+    ///      and stamps the current block number. A code can be registered once.
     function registerStaticCode(Static calldata details) external;
 
     /// @notice Registers a vaulted Provider (Route) code and the Static codes it serves on
@@ -218,11 +224,39 @@ interface IClueOrganisation is IERC165, IClueSigners {
     ///      {StaticCodeRegistered}; the Route is stored and emits {RouteCodeRegistered}.
     ///      Forwards to
     ///      {ClueTreasury.registerRouteCode} with the Route checksum and the matching
-    ///      Static checksums, which registers the Route and all linked Statics in one
-    ///      transaction and stamps them with one block number. Linked Statics remain
-    ///      independent. Linked count is capped by the Route code's grade, enforced by
-    ///      the treasury.
+    ///      Static networks and checksums, which registers the Route and all linked
+    ///      Statics in one transaction, requires each network to be approved, and stamps
+    ///      them with one block number. Linked Statics remain independent. Linked count
+    ///      is capped by the Route code's grade, enforced by the treasury.
     function registerRouteCode(Route calldata details, Static[] calldata statics) external;
+
+    /// @notice Registers a batch of vaulted Static Provider Codes and records their
+    ///         human-readable details. The caller must hold ORG_CONTROLLER_ROLE and the
+    ///         organisation must be Active.
+    /// @dev Every `statics[i]` must be `Vault` according to the treasury; already
+    ///      registered codes revert as in {registerStaticCode}. A batch may hold at most
+    ///      50 codes and must not repeat a code. Each Static is stored and emits
+    ///      {StaticCodeRegistered}; the treasury registers the whole batch with one
+    ///      {ClueTreasury.StaticCodesRegistered} event.
+    function registerStaticCodes(Static[] calldata statics) external;
+
+    /// @notice Links already-registered Static Provider Codes to an already-registered
+    ///         Route code. The caller must hold ORG_CONTROLLER_ROLE and the organisation
+    ///         must be Active.
+    /// @dev Both the Route and every Static must already be registered by this
+    ///      organisation and be `Stateless` in the treasury. Each Static may be linked to
+    ///      one Route only, no two Statics on a Route may share a network, and the total
+    ///      link count is capped by the Route grade. A batch may hold at most 50 codes and
+    ///      must not repeat a code. Emits {StaticCodesLinked}.
+    function linkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes) external;
+
+    /// @notice Detaches already-linked Static Provider Codes from a Route. The caller
+    ///         must hold ORG_CONTROLLER_ROLE and the organisation must be Active.
+    /// @dev The Route must be `Stateless` or `Archived` and every Static must be
+    ///      `Stateless` and currently linked to `routeCode`; an `Active` Route's links are
+    ///      immutable. Unlinking lets each Static be linked to another Route later. Emits
+    ///      {StaticCodesUnlinked}.
+    function unlinkStaticCodes(uint32 routeCode, uint32[] calldata staticCodes) external;
 
     /// @notice Archives a registered (`Stateless` or `Active`) Provider Code owned by
     ///         this organisation.
