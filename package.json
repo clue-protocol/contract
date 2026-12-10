@@ -1,8 +1,8 @@
 {
   "name": "cluecode",
-  "version": "0.1.0",
+  "version": "1.3.0-beta",
   "description": "ClueCode: ERC-721 Provider Code NFT for the Clue Protocol (CISP)",
-  "license": "MIT",
+  "license": "BSD-3-Clause",
   "private": true,
   "scripts": {
     "compile": "hardhat compile",

@@ -8,10 +8,10 @@
   <a href="https://github.com/clue-protocol/contract">
     <img src="https://img.shields.io/badge/GitHub-clue--protocol%2Fcontract-181717?logo=github&logoColor=white" alt="GitHub repository">
   </a>
-  <img src="https://img.shields.io/badge/License-MIT-yellow" alt="License: MIT">
+  <img src="https://img.shields.io/badge/License-BSD--3--Clause-blue" alt="License: BSD 3-Clause">
   <img src="https://img.shields.io/badge/Solidity-0.8.24-363636?logo=solidity&logoColor=white" alt="Solidity 0.8.24">
   <img src="https://img.shields.io/badge/Go-1.25.6-00ADD8?logo=go&logoColor=white" alt="Go 1.25.6">
-  <img src="https://img.shields.io/badge/Version-1.0.8--beta-blue" alt="Version 1.0.8-beta">
+  <img src="https://img.shields.io/badge/Version-1.3.0--beta-blue" alt="Version 1.3.0-beta">
   <img src="https://img.shields.io/badge/Audit-Not%20audited-critical" alt="Audit: not audited">
 </p>
 
@@ -119,4 +119,4 @@ CLUECODE=0x… BATCH=250 DISTRIBUTOR=0x… RENOUNCE_MINTER=1 \
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+BSD 3-Clause. See [LICENSE](LICENSE).
