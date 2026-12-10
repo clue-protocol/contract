@@ -291,6 +291,12 @@ enum CodeStatus { Open, Vault, Stateless, Active, Archived }
 - `Archived` is terminal; `Open` is reachable only through vault/withdraw
 - Registered (`Stateless` or later) codes cannot be withdrawn
 
+Archiving is per code and never cascades. Archiving a Route leaves its linked Statics,
+their statuses and the `routeStaticCodes`/`staticRoute` entries untouched. Because an
+`Archived` Route can still be unlinked, the owning organisation may detach those Statics
+with `unlinkStaticCodes` and link them to another Route; the Statics must remain
+`Stateless`. An `Active` Route's links stay immutable.
+
 ## Executor registry
 
 Executors are stored in a mapping keyed by their ECDSA address:

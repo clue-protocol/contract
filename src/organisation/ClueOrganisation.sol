@@ -26,7 +26,6 @@ import {MAX_BATCH_SIZE} from "../treasury/ClueConstants.sol";
  *      not stored here: {sentinelRegistryURI} points the Clue Authenticator at the
  *      off-chain rules, and those systems authenticate with ECDSA crypto addresses.
  *
- *      NOTE: reference implementation, not audited.
  */
 contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisation {
     /// @dev The single organisation record.

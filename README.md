@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="Clue Protocol logo" width="220">
+</p>
+
 # Clue Protocol: Contracts
 
 Smart contracts for the **Clue Protocol** (Crypto Identification Secure Protocol, CISP): an identity layer for digital finance anchored on an EVM Layer 2.
@@ -153,7 +157,7 @@ See [`src/code/README.md`](src/code/README.md) for the token model.
 - `linkStaticCodes(routeCode, staticCodes)` links already-registered codes: the Route and every Static must belong to the same organisation and be `Stateless`. A Static may be linked to one Route only, no two Statics on one Route may share a network, and the Route grade cap still applies. Linking emits one `StaticCodesLinked` and does not change any status. `routeStaticCount(routeCode)` returns the link count and `staticRoute(staticCode)` the Route a Static serves (`0` when unlinked).
 - `unlinkStaticCodes(routeCode, staticCodes)` detaches linked Statics so they can serve another Route. The Route must be `Stateless` or `Archived` and every Static `Stateless` and currently linked; an `Active` Route's links are immutable. Unlinking emits one `StaticCodesUnlinked` and does not change any status.
 - `withdrawCode(code)` lets a controller withdraw a `Vault` code back to itself. Registered (`Stateless` or later) codes cannot be withdrawn.
-- `codeStatus(code)` is `Open`, `Vault`, `Stateless`, `Active` or `Archived`. Vaulting moves `Open -> Vault`, registration moves `Vault -> Stateless`, the registry's first confirmed record moves `Stateless -> Active` (`activateCode`, `REGISTRY_ROLE`), and only the owning organisation can move `Stateless | Active -> Archived` (`archiveCode`). Linking and unlinking do not change status. `Archived` is terminal and `Open` is reachable only through vault/withdraw.
+- `codeStatus(code)` is `Open`, `Vault`, `Stateless`, `Active` or `Archived`. Vaulting moves `Open -> Vault`, registration moves `Vault -> Stateless`, the registry's first confirmed record moves `Stateless -> Active` (`activateCode`, `REGISTRY_ROLE`), and only the owning organisation can move `Stateless | Active -> Archived` (`archiveCode`). Linking and unlinking do not change status. Archiving never cascades: archiving a Route leaves its linked Statics and their links untouched, though an Archived Route's links can be detached with `unlinkStaticCodes`. `Archived` is terminal and `Open` is reachable only through vault/withdraw.
 - Executors live in a mapping keyed by ECDSA address: `approveExecutor(Executor)`, `revokeExecutor(address)`, `executorOf`, `executorByKey`, `isExecutor`, `executorCount` and `executorAt`. The struct carries a non-empty `name`, `account` and `ed25519Key`; the key is published for off-chain verification.
 - `mint` / `mintBatch` are `MINTER_ROLE` passthroughs to `ClueCode`; users normally receive codes from a minter, then approve and vault them.
 
