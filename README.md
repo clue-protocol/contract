@@ -8,7 +8,11 @@
   <a href="https://github.com/clue-protocol/contract">
     <img src="https://img.shields.io/badge/GitHub-clue--protocol%2Fcontract-181717?logo=github&logoColor=white" alt="GitHub repository">
   </a>
+<<<<<<< HEAD
   <img src="https://img.shields.io/badge/License-BSD--3--Clause-blue" alt="License: BSD 3-Clause">
+=======
+  <img src="https://img.shields.io/badge/License-BSD_3--Clause-blue" alt="License: BSD 3-Clause">
+>>>>>>> 1609171 (contract: LICENSE BSD 3-Clause)
   <img src="https://img.shields.io/badge/Solidity-0.8.24-363636?logo=solidity&logoColor=white" alt="Solidity 0.8.24">
   <img src="https://img.shields.io/badge/Go-1.25.6-00ADD8?logo=go&logoColor=white" alt="Go 1.25.6">
   <img src="https://img.shields.io/badge/Version-1.3.0--beta-blue" alt="Version 1.3.0-beta">
