@@ -2,46 +2,73 @@
 pragma solidity ^0.8.24;
 
 import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
-import {ClueAccounts} from "./ClueAccounts.sol";
-import {ClueChainNetwork} from "./ClueChainNetwork.sol";
-import {ClueProvider} from "./ClueProvider.sol";
-import {SerialMapper} from "./SerialMapper.sol";
+import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {IClueRegistry} from "./IClueRegistry.sol";
-import {ClueConstrict} from "../zlibs/constrict/ClueConstrict.sol";
-import {IClueAnchor} from "../anchor/IClueAnchor.sol";
-import {IClueCode} from "../code/IClueCode.sol";
-import {IClueTreasury} from "../code/IClueTreasury.sol";
-import {IClueEntities} from "../entities/IClueEntities.sol";
-import {IClueOrganisation} from "../entities/IClueOrganisation.sol";
+import {IClueTreasury} from "../treasury/IClueTreasury.sol";
+import {IClueOrganisation} from "../organisation/IClueOrganisation.sol";
+import {IClueSigners} from "../zmodules/signers/IClueSigners.sol";
 
 /**
  * @title ClueRegistry
- * @notice On-chain registry of confirmed Provider Code anchors. Inherits {ClueAccounts}
- *         so the leaf a client resolves against is checked against the same append-only
- *         record the registry registers into.
- * @dev Types and the external API are declared in {IClueRegistry}. Confirmed records are
- *      written through {update} and {updateBatch}, which only an {IClueAnchor} holding the
- *      matching constrict role can call. The current record per code is kept in {_chains};
- *      superseded records are kept in {_pastChains} for a bounded version window.
+ * @notice Executor-stored confirmed Provider Code update store.
+ * @dev The registry keeps the current confirmed chain record per Provider Code and a
+ *      bounded version history. The contract owns the anchoring evidence fields
+ *      (`blockNumber`, `timeStamp`); callers only supply the root/version/continuity data.
  *
- *      NOTE: reference implementation, not audited.
+ *      Writes are temporarily owner-gated while the executor authorisation decision is open;
+ *      the write surface below must move to the treasury executor check before deployment.
+ *      The first version of a code is 1; every later version is previous + 1, and the
+ *      previous root/version must match the stored record.
+ *
+ *      Confirming a Route also updates the Static codes linked to it.
+ *
+ *      {ClueTreasury} is the source of truth for a code's provider type and lifecycle
+ *      status. `updateStatic` requires a treasury type of `Static`, `updateRoute` requires
+ *      `Route`, and only `Stateless` or `Active` codes accept records. A code whose
+ *      treasury status is `Archived` is terminal and receives no further records;
+ *      archived linked Statics are skipped. Organisation archive status is not consulted
+ *      here: the organisation contract gates its own active-only entry points.
+ *
+ *      NOTE: reference implementation, not audited. The executor write gate and the
+ *      upload commitment binding are still open. The first confirmed record activates
+ *      the code in {ClueTreasury} (`Stateless -> Active`).
  */
-contract ClueRegistry is IClueRegistry, ClueAccounts, ClueChainNetwork, ClueProvider, ClueConstrict {
+contract ClueRegistry is Ownable, IClueRegistry {
     /// @notice Number of versions retained per Provider Code, including the current one.
     uint32 public constant CHAIN_RECORD_WINDOW = 10;
 
+    /// @dev Provider type: Static.
+    uint8 internal constant PROVIDER_TYPE_STATIC = 0;
+
+    /// @dev Provider type: Route.
+    uint8 internal constant PROVIDER_TYPE_ROUTE = 1;
+
+    /// @dev The ClueTreasury controlled by this registry.
+    IClueTreasury private immutable _treasury;
+
     /// @dev Provider Code => last confirmed chain record.
-    mapping(uint32 code => ChainRegistry record) private _chains;
+    mapping(uint32 code => ChainRegistry) private _chains;
 
     /// @dev Provider Code => version => confirmed chain record from a past version.
     ///      Holds the history of the last {CHAIN_RECORD_WINDOW} versions including the
     ///      current one in {_chains}.
-    mapping(uint32 code => mapping(uint32 version => ChainRecord record)) private _pastChains;
+    mapping(uint32 code => mapping(uint32 version => ChainRecord)) private _pastChains;
 
-    constructor(IClueCode clueCode_, IClueEntities clueEntities_)
-        ClueProvider(clueCode_, clueEntities_)
-    {
-        registerContractInterface("IClueAnchor", type(IClueAnchor).interfaceId);
+    // Errors
+
+    /// @dev The supplied treasury address is the zero address.
+    error InvalidTreasury();
+
+    constructor(address initialOwner, IClueTreasury treasury_) Ownable(initialOwner) {
+        if (address(treasury_) == address(0)) revert InvalidTreasury();
+        _treasury = treasury_;
+    }
+
+    // Treasury
+
+    /// @inheritdoc IClueRegistry
+    function treasury() external view override returns (address) {
+        return address(_treasury);
     }
 
     // Views: current and archived chains
@@ -52,101 +79,185 @@ contract ClueRegistry is IClueRegistry, ClueAccounts, ClueChainNetwork, ClueProv
     }
 
     /// @inheritdoc IClueRegistry
-    function chainRecord(uint32 code, uint32 version)
-        external
-        view
-        override
-        returns (ChainRecord memory)
-    {
+    function chainRecord(uint32 code, uint32 version) external view override returns (ChainRecord memory) {
         return _pastChains[code][version];
     }
 
+    // External: confirmations
+
     /// @inheritdoc IClueRegistry
-    function serialOfPosition(uint64 position) external pure override returns (uint32) {
-        if (!SerialMapper.isValidPosition(position)) revert InvalidAccountPosition(position);
-        return SerialMapper.positionToSerial(position);
+    function updateStatic(StaticUpdate calldata update) external override onlyOwner {
+        _update(_staticToChain(update), IClueTreasury.CodeType.Static);
     }
 
-    // Views: resolve
-
     /// @inheritdoc IClueRegistry
-    function resolve(uint32 code, bytes calldata leaf)
-        external
-        view
-        override
-        returns (ResolveResult memory)
+    function updateRoute(RouteUpdate calldata update) external override onlyOwner {
+        ChainRegistry memory route = _routeToChain(update);
+        _update(route, IClueTreasury.CodeType.Route);
+        _updateLinkedStatics(update.providerCode, route);
+    }
+
+    // Internal: helpers
+
+    /// @dev Converts a Static update into the stored chain record shape.
+    function _staticToChain(StaticUpdate calldata update)
+        private
+        pure
+        returns (ChainRegistry memory chain)
     {
-        ChainRegistry storage chain = _chains[code];
-        if (chain.providerCode == 0) revert UnknownProviderCode(code);
-        if (
-            chain.status != CommitStatus.Success
-                || chain.version == 0
-                || chain.root == bytes32(0)
-        ) revert NoConfirmedRoot(code);
-
-        _requireRegistered(_leafHash(leaf));
-
-        return ResolveResult({
-            root: chain.root,
-            version: uint64(chain.version),
-            position: _registered[_leafHash(leaf)].position,
-            providerType: chain.providerType,
-            organisationSigner: chain.organisationSigner
+        chain = ChainRegistry({
+            providerCode: update.providerCode,
+            providerName: update.providerName,
+            providerType: PROVIDER_TYPE_STATIC,
+            root: update.root,
+            prevRoot: update.prevRoot,
+            totalAccountHash: update.totalAccountHash,
+            organisationSigner: update.organisationSigner,
+            version: update.version,
+            prevVersion: update.prevVersion,
+            status: CommitStatus.Success,
+            commitSequence: update.commitSequence,
+            commitSequenceEnd: update.commitSequenceEnd,
+            updatedSerialCount: update.updatedSerialCount,
+            serialCount: update.serialCount,
+            infectedBy: InfectedBy({routeCode: 0, routeVersion: 0}),
+            validatorsID: new uint256[](0),
+            approvalCount: 0,
+            required: 0,
+            blockNumber: 0,
+            timeStamp: 0
         });
     }
 
-    // External: confirmations (IClueAnchor only)
-
-    /// @inheritdoc IClueRegistry
-    function update(ChainRegistry calldata chain, Account[] calldata accounts)
-        external
-        override
-        hasConstrictRole(type(IClueAnchor).interfaceId, msg.sender)
+    /// @dev Converts a Route update into the stored chain record shape.
+    function _routeToChain(RouteUpdate calldata update)
+        private
+        pure
+        returns (ChainRegistry memory chain)
     {
-        _update(chain, accounts);
+        chain = ChainRegistry({
+            providerCode: update.providerCode,
+            providerName: update.providerName,
+            providerType: PROVIDER_TYPE_ROUTE,
+            root: update.root,
+            prevRoot: update.prevRoot,
+            totalAccountHash: update.totalAccountHash,
+            organisationSigner: update.organisationSigner,
+            version: update.version,
+            prevVersion: update.prevVersion,
+            status: CommitStatus.Success,
+            commitSequence: update.commitSequence,
+            commitSequenceEnd: update.commitSequenceEnd,
+            updatedSerialCount: update.updatedSerialCount,
+            serialCount: update.serialCount,
+            infectedBy: InfectedBy({routeCode: 0, routeVersion: 0}),
+            validatorsID: new uint256[](0),
+            approvalCount: 0,
+            required: 0,
+            blockNumber: 0,
+            timeStamp: 0
+        });
     }
 
-    /// @inheritdoc IClueRegistry
-    function updateBatch(ChainRegistry[] calldata chains, Account[][] calldata accounts)
-        external
-        override
-        hasConstrictRole(type(IClueAnchor).interfaceId, msg.sender)
-    {
-        uint256 n = chains.length;
-        if (n == 0) revert EmptyUpdateBatch();
-        if (n != accounts.length) revert UpdateBatchLengthMismatch();
+    // Internal: linked statics
 
-        for (uint256 i; i < n; ++i) {
-            for (uint256 j; j < i; ++j) {
-                if (chains[j].providerCode == chains[i].providerCode) {
-                    revert RegistryDuplicateProviderCode(chains[i].providerCode);
-                }
-            }
-            _update(chains[i], accounts[i]);
+    /// @dev Updates the Static codes linked to a confirmed Route. Each linked static
+    ///      continues its own version chain from the confirmed Route root. Links are
+    ///      read from the treasury, which records them at Route registration.
+    function _updateLinkedStatics(uint32 routeCode, ChainRegistry memory route) private {
+        uint32[] memory statics = _treasury.routeStaticCodes(routeCode);
+        for (uint256 i; i < statics.length; ++i) {
+            uint32 staticCode = statics[i];
+            ChainRegistry memory linked = _chains[staticCode];
+            if (linked.providerCode == 0) continue;
+            if (_treasury.codeStatus(staticCode) == IClueTreasury.CodeStatus.Archived) continue;
+
+            ChainRegistry memory next = ChainRegistry({
+                providerCode: staticCode,
+                providerName: linked.providerName,
+                providerType: PROVIDER_TYPE_STATIC,
+                root: route.root,
+                prevRoot: linked.root,
+                totalAccountHash: route.totalAccountHash,
+                organisationSigner: route.organisationSigner,
+                version: linked.version + 1,
+                prevVersion: linked.version,
+                status: CommitStatus.Success,
+                commitSequence: route.commitSequence,
+                commitSequenceEnd: route.commitSequenceEnd,
+                updatedSerialCount: route.updatedSerialCount,
+                serialCount: route.serialCount,
+                infectedBy: InfectedBy({routeCode: 0, routeVersion: 0}),
+                validatorsID: new uint256[](0),
+                approvalCount: 0,
+                required: 0,
+                blockNumber: 0,
+                timeStamp: 0
+            });
+            _update(next, IClueTreasury.CodeType.Static);
         }
     }
 
     // Internal: confirmation
 
-    /// @dev Archives the current record, checks the accounts, registers them and stores the
-    ///      new current record. The version must continue from the stored one; the oldest
-    ///      record is pruned once the new version leaves the retention window.
-    function _update(ChainRegistry calldata chain, Account[] calldata accounts) internal {
+    /// @dev Stores the confirmed record for `code` and emits {ChainUpdated}. The treasury
+    ///      is the source of truth for the code's type and status: `expectedType` must
+    ///      match `treasury.codeType(code)`, and only `Stateless` or `Active` codes accept
+    ///      records. The version must continue from the stored one; the oldest record is
+    ///      pruned once the new version leaves the retention window.
+    function _update(ChainRegistry memory chain, IClueTreasury.CodeType expectedType) private {
         uint32 code = chain.providerCode;
         if (code == 0) revert UnknownProviderCode(code);
+        if (chain.status != CommitStatus.Success) revert RegistryInvalidChainRecord(code);
+        if (chain.root == bytes32(0)) revert RegistryInvalidChainRecord(code);
 
-        _validateUpdate(chain);
+        uint64 orgId = _treasury.codeOrg(code);
+        if (orgId == 0) revert RegistryCodeNotVaulted(code);
+
+        IClueTreasury.CodeStatus status = _treasury.codeStatus(code);
+        if (status == IClueTreasury.CodeStatus.Archived) revert RegistryCodeArchived(code);
+        if (
+            status != IClueTreasury.CodeStatus.Stateless
+                && status != IClueTreasury.CodeStatus.Active
+        ) {
+            revert RegistryCodeNotRegistered(code);
+        }
+
+        IClueTreasury.CodeType actualType = _treasury.codeType(code);
+        if (actualType != expectedType) {
+            revert RegistryCodeTypeMismatch(code, expectedType, actualType);
+        }
+
+        address orgAddress = _treasury.organisationAddress(orgId);
+        if (
+            IClueOrganisation(orgAddress).signerExists(chain.organisationSigner)
+                != IClueSigners.SignerStatus.Active
+        ) {
+            revert RegistryInvalidOrganisationSigner(orgId, chain.organisationSigner);
+        }
 
         ChainRegistry storage current = _chains[code];
-        if (current.providerCode == 0) {
+        bool firstRecord = current.providerCode == 0;
+        if (firstRecord) {
             if (chain.version != 1) revert InvalidChainVersion(code, 1, chain.version);
         } else {
             uint32 expected = current.version + 1;
             if (chain.version != expected) {
                 revert InvalidChainVersion(code, expected, chain.version);
             }
+            if (chain.prevVersion != current.version || chain.prevRoot != current.root) {
+                revert RegistryInvalidChainRecord(code);
+            }
 
-            _archive(code, current);
+            _pastChains[code][current.version] = ChainRecord({
+                root: current.root,
+                version: current.version,
+                providerCode: current.providerCode,
+                commitSequence: current.commitSequence,
+                serialCount: current.serialCount,
+                organisationSigner: current.organisationSigner
+            });
+            emit ChainRecordArchived(code, current.version, current.root);
 
             if (chain.version > CHAIN_RECORD_WINDOW) {
                 uint32 expired = chain.version - CHAIN_RECORD_WINDOW;
@@ -155,140 +266,14 @@ contract ClueRegistry is IClueRegistry, ClueAccounts, ClueChainNetwork, ClueProv
             }
         }
 
-        _requireAccountsUnregistered(accounts);
-        if (accounts.length != 0) _registerVerifiedAccounts(accounts);
+        ChainRegistry memory stored = chain;
+        stored.blockNumber = uint64(block.number);
+        stored.timeStamp = uint64(block.timestamp);
+        _chains[code] = stored;
 
-        // A first confirmed root moves the vaulted code from Stateless to Active.
-        if (current.providerCode == 0) {
-            IClueTreasury(address(clueCode)).setCodeStatus(code, IClueTreasury.CodeStatus.Active);
-        }
+        if (firstRecord) _treasury.activateCode(code);
 
-        _setChain(code, chain);
         emit ChainUpdated(code, chain.version, chain.root);
-    }
-
-    /// @dev Validates an incoming chain record against code, org, provider and continuity rules.
-    function _validateUpdate(ChainRegistry calldata chain) private view {
-        uint32 code = chain.providerCode;
-
-        if (chain.status != CommitStatus.Success || chain.root == bytes32(0)) {
-            revert RegistryInvalidChainRecord(code);
-        }
-
-        IClueTreasury treasury = IClueTreasury(address(clueCode));
-        uint256 orgId = treasury.codeOrg(code);
-        if (orgId == 0) revert RegistryCodeNotVaulted(code);
-
-        IClueTreasury.CodeStatus status = treasury.codeStatus(code);
-        ChainRegistry storage current = _chains[code];
-        if (current.providerCode == 0) {
-            if (status != IClueTreasury.CodeStatus.Stateless) {
-                revert RegistryInvalidCodeStatus(code, uint8(status));
-            }
-            if (chain.prevVersion != 0 || chain.prevRoot != bytes32(0)) {
-                revert RegistryInvalidChainRecord(code);
-            }
-        } else {
-            if (status != IClueTreasury.CodeStatus.Active) {
-                revert RegistryInvalidCodeStatus(code, uint8(status));
-            }
-            if (chain.prevVersion != current.version || chain.prevRoot != current.root) {
-                revert RegistryInvalidChainRecord(code);
-            }
-        }
-
-        IClueOrganisation.Organisation memory org = clueEntities.organisationOf(orgId);
-        if (org.status != IClueOrganisation.OrgStatus.Active) {
-            revert RegistryOrganisationNotActive(orgId);
-        }
-
-        if (
-            clueEntities.orgSignerExists(orgId, chain.organisationSigner)
-                != IClueOrganisation.OrgSignerStatus.Active
-        ) {
-            revert RegistryInvalidOrganisationSigner(orgId, chain.organisationSigner);
-        }
-
-        _requireConfiguredProvider(code, chain.providerType);
-    }
-
-    /// @dev Reverts unless `code` has a provider configuration matching `providerType`.
-    function _requireConfiguredProvider(uint32 code, uint8 providerType) private view {
-        bool configured;
-        uint8 expected;
-        if (_staticProvider[code].configured) {
-            configured = true;
-            expected = uint8(ProviderType.Static);
-        } else if (_routeProvider[code].configured) {
-            configured = true;
-            expected = uint8(ProviderType.Route);
-        }
-
-        if (!configured) revert RegistryProviderNotConfigured(code);
-        if (providerType != expected) {
-            revert RegistryProviderTypeMismatch(code, expected, providerType);
-        }
-    }
-
-    /// @dev Copies the current record into the bounded version history.
-    function _archive(uint32 code, ChainRegistry storage current) private {
-        _pastChains[code][current.version] = ChainRecord({
-            root: current.root,
-            version: current.version,
-            providerCode: current.providerCode,
-            commitSequence: current.commitSequence,
-            serialCount: current.serialCount,
-            organisationSigner: current.organisationSigner
-        });
-        emit ChainRecordArchived(code, current.version, current.root);
-    }
-
-    /// @dev Reverts if any supplied account has an out-of-range position, a leaf that does
-    ///      not match its position/account hash, is already registered, or is duplicated
-    ///      within this batch.
-    function _requireAccountsUnregistered(Account[] calldata accounts) private view {
-        uint256 n = accounts.length;
-        for (uint256 i; i < n; ++i) {
-            if (!SerialMapper.isValidPosition(accounts[i].position)) {
-                revert InvalidAccountPosition(accounts[i].position);
-            }
-
-            bytes32 leaf = _verifyAccount(accounts[i]);
-
-            if (_registered[leaf].exists) revert AccountAlreadyRegistered(leaf);
-            for (uint256 j; j < i; ++j) {
-                if (accounts[j].leaf == leaf) revert DuplicateAccountLeaf(leaf);
-            }
-        }
-    }
-
-    // Internal: chain records
-
-    /// @dev Stores the confirmed record for `code`. Only callable by registry logic that
-    ///      inherits this contract; `providerCode` in the record must match the mapping key.
-    function _setChain(uint32 code, ChainRegistry calldata chain) internal {
-        if (code == 0 || chain.providerCode != code) revert UnknownProviderCode(code);
-        _chains[code] = chain;
-    }
-
-    // Constrict administration
-
-    /// @inheritdoc IClueRegistry
-    function grantConstrictRole(bytes4 interfaceId, address account)
-        external
-        override
-        onlyOwner
-    {
-        grantConstrict(interfaceId, account);
-    }
-
-    /// @inheritdoc IClueRegistry
-    function revokeConstrictRole(bytes4 interfaceId, address account)
-        external
-        override
-        onlyOwner
-    {
-        revokeConstrict(interfaceId, account);
     }
 
     // ERC-165
@@ -296,19 +281,5 @@ contract ClueRegistry is IClueRegistry, ClueAccounts, ClueChainNetwork, ClueProv
     /// @inheritdoc IERC165
     function supportsInterface(bytes4 id) public pure override returns (bool) {
         return id == type(IClueRegistry).interfaceId || id == type(IERC165).interfaceId;
-    }
-
-    /// @dev Accepts either a precomputed leaf hash or the bytes to hash into one. An empty
-    ///      value fails closed; a zero hash can never be registered in {ClueAccounts}.
-    function _leafHash(bytes calldata leaf) private pure returns (bytes32 h) {
-        if (leaf.length == 0) revert EmptyLeaf();
-        if (leaf.length == 32) {
-            bytes calldata l = leaf;
-            assembly {
-                h := calldataload(l.offset)
-            }
-        } else {
-            h = keccak256(leaf);
-        }
     }
 }

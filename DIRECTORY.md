@@ -1,39 +1,10 @@
 # Directory Structure: `.`
 
-> **Generated:** 2026-12-03 03:00:53 | **Directories:** 22 | **Files:** 55
+> **Generated:** 2026-12-07 00:17:41 | **Directories:** 34 | **Files:** 87
 
 ```txt
 contract/
 |---- examples/
-|       |---- multisig/
-|               |---- main.go
-|---- out/
-|       |---- abi/
-|       |       |---- ClueCode.abi
-|       |       |---- ClueEntities.abi
-|       |       |---- ClueRegistry.abi
-|       |---- bin/
-|       |       |---- ClueCode.bin
-|       |       |---- ClueEntities.bin
-|       |       |---- ClueRegistry.bin
-|       |---- go/
-|               |---- code/
-|               |       |---- ClueCode.go
-|               |---- entities/
-|               |       |---- ClueEntities.go
-|               |---- registry/
-|                       |---- ClueRegistry.go
-|---- pkg/
-|       |---- events/
-|               |---- doc.go
-|               |---- events.go
-|               |---- events_test.go
-|               |---- logger.go
-|---- scripts/
-|       |---- deploy.ts
-|       |---- export-abi-bin.ts
-|       |---- genesis.ts
-|---- src/
 |       |---- anchor/
 |       |       |---- ClueMultiSig.sol
 |       |       |---- ClueRegistry.sol
@@ -53,24 +24,92 @@ contract/
 |       |       |---- IClueOrganisation.sol
 |       |       |---- IClueSentinel.sol
 |       |       |---- README.md
+|       |---- multisig/
+|       |       |---- main.go
 |       |---- registry/
-|       |       |---- ClueAccounts.sol
-|       |       |---- ClueChainNetwork.sol
-|       |       |---- ClueProvider.sol
+|               |---- ClueAccounts.sol
+|               |---- ClueChainNetwork.sol
+|               |---- ClueProvider.sol
+|               |---- ClueRegistry.sol
+|               |---- IClueRegistry.sol
+|               |---- README.md
+|               |---- SerialMapper.sol
+|---- out/
+|       |---- abi/
+|       |       |---- ClueCode.abi
+|       |       |---- ClueEntities.abi
+|       |       |---- ClueOrganisation.abi
+|       |       |---- ClueRegistry.abi
+|       |       |---- ClueTreasury.abi
+|       |---- bin/
+|       |       |---- ClueCode.bin
+|       |       |---- ClueEntities.bin
+|       |       |---- ClueOrganisation.bin
+|       |       |---- ClueRegistry.bin
+|       |       |---- ClueTreasury.bin
+|       |---- go/
+|               |---- code/
+|               |       |---- ClueCode.go
+|               |---- entities/
+|               |       |---- ClueEntities.go
+|               |---- organisation/
+|               |       |---- ClueOrganisation.go
+|               |---- registry/
+|               |       |---- ClueRegistry.go
+|               |---- treasury/
+|                       |---- ClueTreasury.go
+|---- pkg/
+|       |---- events/
+|               |---- doc.go
+|               |---- events.go
+|               |---- events_test.go
+|               |---- logger.go
+|---- scripts/
+|       |---- deploy.ts
+|       |---- export-abi-bin.ts
+|       |---- genesis.ts
+|---- src/
+|       |---- code/
+|       |       |---- ClueCode.sol
+|       |       |---- IClueCode.sol
+|       |       |---- README.md
+|       |---- organisation/
+|       |       |---- ClueOrganisation.sol
+|       |       |---- IClueOrganisation.sol
+|       |       |---- README.md
+|       |---- registry/
 |       |       |---- ClueRegistry.sol
 |       |       |---- IClueRegistry.sol
-|       |       |---- SerialMapper.sol
+|       |       |---- README.md
+|       |---- treasury/
+|       |       |---- ClueTreasury.sol
+|       |       |---- IClueTreasury.sol
+|       |       |---- IClueTreasuryMinter.sol
+|       |       |---- README.md
 |       |---- zlibs/
+|       |       |---- authorizers/
+|       |       |       |---- ClueAuthorizer.sol
+|       |       |---- constrict/
+|       |       |       |---- ClueConstrict.sol
+|       |       |       |---- IClueConstrict.sol
+|       |       |---- SerialMapper.sol
+|       |       |---- SMTVerifier.sol
+|       |---- zmodules/
 |               |---- authorizers/
 |               |       |---- ClueAuthorizer.sol
 |               |---- constrict/
-|                       |---- ClueConstrict.sol
-|                       |---- IClueConstrict.sol
+|               |       |---- ClueConstrict.sol
+|               |       |---- IClueConstrict.sol
+|               |---- signers/
+|                       |---- ClueSigners.sol
+|                       |---- IClueSigners.sol
+|                       |---- README.md
 |---- tests/
-|       |---- deploy_files/
-|       |       |---- out_36f61166.json
-|       |       |---- out_44c38759.json
-|       |---- code_test.go
+|       |---- contracts/
+|       |       |---- SMTVerifierHarness.sol
+|       |---- smt/
+|       |       |---- smt.go
+|       |---- smt_verifier_test.go
 |---- go.mod
 |---- go.sum
 |---- hardhat.config.ts

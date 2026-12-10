@@ -2,211 +2,18 @@
   {
     "inputs": [
       {
-        "internalType": "contract IClueCode",
-        "name": "clueCode_",
+        "internalType": "address",
+        "name": "initialOwner",
         "type": "address"
       },
       {
-        "internalType": "contract IClueEntities",
-        "name": "clueEntities_",
+        "internalType": "contract IClueTreasury",
+        "name": "treasury_",
         "type": "address"
       }
     ],
     "stateMutability": "nonpayable",
     "type": "constructor"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "leaf",
-        "type": "bytes32"
-      }
-    ],
-    "name": "AccountAlreadyRegistered",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "position",
-        "type": "uint64"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "accountHash",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "leaf",
-        "type": "bytes32"
-      }
-    ],
-    "name": "AccountLeafMismatch",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "AlreadyAuthorizer",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      }
-    ],
-    "name": "AlreadyConfigured",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      }
-    ],
-    "name": "CodeNotVaulted",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "ConstrictEmptyName",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      }
-    ],
-    "name": "ConstrictInterfaceAlreadyRegistered",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      }
-    ],
-    "name": "ConstrictInterfaceNotRegistered",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      },
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "ConstrictInterfaceNotSupported",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      }
-    ],
-    "name": "ConstrictInvalidInterfaceId",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      },
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "ConstrictMissingRole",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      },
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "ConstrictRoleNotGranted",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "ConstrictZeroAddress",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "leaf",
-        "type": "bytes32"
-      }
-    ],
-    "name": "DuplicateAccountLeaf",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "EmptyLeaf",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "EmptyLeafBatch",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "EmptyUpdateBatch",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "position",
-        "type": "uint64"
-      }
-    ],
-    "name": "InvalidAccountPosition",
-    "type": "error"
   },
   {
     "inputs": [
@@ -230,99 +37,8 @@
     "type": "error"
   },
   {
-    "inputs": [
-      {
-        "internalType": "enum ClueAccounts.LeafCheck",
-        "name": "reason",
-        "type": "uint8"
-      }
-    ],
-    "name": "InvalidLeaf",
-    "type": "error"
-  },
-  {
     "inputs": [],
-    "name": "InvalidName",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "InvalidNetwork",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "InvalidNetworkName",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "InvalidPartition",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      },
-      {
-        "internalType": "uint8",
-        "name": "grade",
-        "type": "uint8"
-      }
-    ],
-    "name": "InvalidRouteGrade",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "InvalidToken",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "leaf",
-        "type": "bytes32"
-      }
-    ],
-    "name": "LeafNotRegistered",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      }
-    ],
-    "name": "NameTaken",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      }
-    ],
-    "name": "NetworkAlreadyRegistered",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      }
-    ],
-    "name": "NetworkNotFound",
+    "name": "InvalidTreasury",
     "type": "error"
   },
   {
@@ -334,28 +50,6 @@
       }
     ],
     "name": "NoConfirmedRoot",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "NotAnAuthorizer",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "caller",
-        "type": "address"
-      }
-    ],
-    "name": "NotAuthorizer",
     "type": "error"
   },
   {
@@ -383,12 +77,23 @@
   {
     "inputs": [
       {
-        "internalType": "uint64",
-        "name": "position",
-        "type": "uint64"
+        "internalType": "uint32",
+        "name": "code",
+        "type": "uint32"
       }
     ],
-    "name": "PositionOutOfRange",
+    "name": "RegistryCodeArchived",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint32",
+        "name": "code",
+        "type": "uint32"
+      }
+    ],
+    "name": "RegistryCodeNotRegistered",
     "type": "error"
   },
   {
@@ -408,9 +113,19 @@
         "internalType": "uint32",
         "name": "code",
         "type": "uint32"
+      },
+      {
+        "internalType": "enum IClueTreasury.CodeType",
+        "name": "expected",
+        "type": "uint8"
+      },
+      {
+        "internalType": "enum IClueTreasury.CodeType",
+        "name": "actual",
+        "type": "uint8"
       }
     ],
-    "name": "RegistryDuplicateProviderCode",
+    "name": "RegistryCodeTypeMismatch",
     "type": "error"
   },
   {
@@ -427,25 +142,9 @@
   {
     "inputs": [
       {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      },
-      {
-        "internalType": "uint8",
-        "name": "current",
-        "type": "uint8"
-      }
-    ],
-    "name": "RegistryInvalidCodeStatus",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
+        "internalType": "uint64",
         "name": "orgId",
-        "type": "uint256"
+        "type": "uint64"
       },
       {
         "internalType": "bytes32",
@@ -459,151 +158,6 @@
   {
     "inputs": [
       {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      }
-    ],
-    "name": "RegistryOrganisationNotActive",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      }
-    ],
-    "name": "RegistryProviderNotConfigured",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      },
-      {
-        "internalType": "uint8",
-        "name": "expected",
-        "type": "uint8"
-      },
-      {
-        "internalType": "uint8",
-        "name": "got",
-        "type": "uint8"
-      }
-    ],
-    "name": "RegistryProviderTypeMismatch",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "routeCode",
-        "type": "uint32"
-      },
-      {
-        "internalType": "string",
-        "name": "network",
-        "type": "string"
-      }
-    ],
-    "name": "RouteNetworkAlreadyUsed",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      }
-    ],
-    "name": "RouteNotConfigured",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "routeCode",
-        "type": "uint32"
-      },
-      {
-        "internalType": "uint32",
-        "name": "staticCode",
-        "type": "uint32"
-      }
-    ],
-    "name": "RouteOrganisationMismatch",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "staticCode",
-        "type": "uint32"
-      },
-      {
-        "internalType": "uint256",
-        "name": "linkId",
-        "type": "uint256"
-      }
-    ],
-    "name": "StaticAlreadyLinked",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      }
-    ],
-    "name": "StaticNotConfigured",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "staticCode",
-        "type": "uint32"
-      }
-    ],
-    "name": "StaticNotLinked",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "role",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "UnauthorizedOrgRole",
-    "type": "error"
-  },
-  {
-    "inputs": [
-      {
         "internalType": "uint32",
         "name": "code",
         "type": "uint32"
@@ -611,47 +165,6 @@
     ],
     "name": "UnknownProviderCode",
     "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "UpdateBatchLengthMismatch",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "ZeroAccountHash",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "ZeroLeaf",
-    "type": "error"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "authorizer",
-        "type": "address"
-      }
-    ],
-    "name": "AuthorizerAdded",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "authorizer",
-        "type": "address"
-      }
-    ],
-    "name": "AuthorizerRevoked",
-    "type": "event"
   },
   {
     "anonymous": false,
@@ -688,7 +201,7 @@
         "type": "uint32"
       },
       {
-        "indexed": true,
+        "indexed": false,
         "internalType": "uint32",
         "name": "version",
         "type": "uint32"
@@ -727,95 +240,6 @@
     "inputs": [
       {
         "indexed": true,
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "ConstrictGranted",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      },
-      {
-        "indexed": true,
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "ConstrictRevoked",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      },
-      {
-        "indexed": false,
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      }
-    ],
-    "name": "ContractInterfaceRegistered",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "leaf",
-        "type": "bytes32"
-      }
-    ],
-    "name": "LeafRegistered",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "bytes32",
-        "name": "nameHash",
-        "type": "bytes32"
-      },
-      {
-        "indexed": false,
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      }
-    ],
-    "name": "NetworkRegistered",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
         "internalType": "address",
         "name": "previousOwner",
         "type": "address"
@@ -831,87 +255,6 @@
     "type": "event"
   },
   {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      },
-      {
-        "indexed": false,
-        "internalType": "enum ClueProvider.ProviderType",
-        "name": "providerType",
-        "type": "uint8"
-      },
-      {
-        "indexed": false,
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      },
-      {
-        "indexed": false,
-        "internalType": "uint256",
-        "name": "orgId",
-        "type": "uint256"
-      }
-    ],
-    "name": "ProviderConfigured",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint32",
-        "name": "routeCode",
-        "type": "uint32"
-      },
-      {
-        "indexed": true,
-        "internalType": "uint32",
-        "name": "staticCode",
-        "type": "uint32"
-      },
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "linkId",
-        "type": "uint256"
-      }
-    ],
-    "name": "StaticLinked",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint32",
-        "name": "routeCode",
-        "type": "uint32"
-      },
-      {
-        "indexed": true,
-        "internalType": "uint32",
-        "name": "staticCode",
-        "type": "uint32"
-      },
-      {
-        "indexed": true,
-        "internalType": "uint256",
-        "name": "linkId",
-        "type": "uint256"
-      }
-    ],
-    "name": "StaticUnlinked",
-    "type": "event"
-  },
-  {
     "inputs": [],
     "name": "CHAIN_RECORD_WINDOW",
     "outputs": [
@@ -919,43 +262,6 @@
         "internalType": "uint32",
         "name": "",
         "type": "uint32"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "addAuthorizer",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32[]",
-        "name": "leaves",
-        "type": "bytes32[]"
-      }
-    ],
-    "name": "areRegistered",
-    "outputs": [
-      {
-        "internalType": "bool[]",
-        "name": "results",
-        "type": "bool[]"
-      },
-      {
-        "internalType": "bool",
-        "name": "allRegistered",
-        "type": "bool"
       }
     ],
     "stateMutability": "view",
@@ -1152,346 +458,6 @@
   },
   {
     "inputs": [],
-    "name": "clueCode",
-    "outputs": [
-      {
-        "internalType": "contract IClueCode",
-        "name": "",
-        "type": "address"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "clueEntities",
-    "outputs": [
-      {
-        "internalType": "contract IClueEntities",
-        "name": "",
-        "type": "address"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "position",
-        "type": "uint64"
-      },
-      {
-        "internalType": "bytes32",
-        "name": "accountHash",
-        "type": "bytes32"
-      }
-    ],
-    "name": "computeLeafHash",
-    "outputs": [
-      {
-        "internalType": "bytes32",
-        "name": "",
-        "type": "bytes32"
-      }
-    ],
-    "stateMutability": "pure",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "components": [
-          {
-            "internalType": "bytes32",
-            "name": "accountHash",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "position",
-            "type": "uint64"
-          },
-          {
-            "internalType": "bytes32[]",
-            "name": "siblings",
-            "type": "bytes32[]"
-          }
-        ],
-        "internalType": "struct ClueAccounts.LeafProof",
-        "name": "proof",
-        "type": "tuple"
-      }
-    ],
-    "name": "computeRoot",
-    "outputs": [
-      {
-        "internalType": "bytes32",
-        "name": "",
-        "type": "bytes32"
-      }
-    ],
-    "stateMutability": "pure",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "components": [
-          {
-            "internalType": "uint32",
-            "name": "code",
-            "type": "uint32"
-          },
-          {
-            "internalType": "string",
-            "name": "name",
-            "type": "string"
-          },
-          {
-            "internalType": "enum ClueProvider.PartitionType",
-            "name": "partitionType",
-            "type": "uint8"
-          },
-          {
-            "internalType": "uint32",
-            "name": "domainStart",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "domainEnd",
-            "type": "uint32"
-          }
-        ],
-        "internalType": "struct ClueProvider.RouteConfig",
-        "name": "cfg",
-        "type": "tuple"
-      }
-    ],
-    "name": "configureRouteCode",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "components": [
-          {
-            "internalType": "uint32",
-            "name": "code",
-            "type": "uint32"
-          },
-          {
-            "internalType": "string",
-            "name": "baseName",
-            "type": "string"
-          },
-          {
-            "internalType": "string",
-            "name": "network",
-            "type": "string"
-          },
-          {
-            "internalType": "string",
-            "name": "tokenSymbol",
-            "type": "string"
-          },
-          {
-            "internalType": "bytes",
-            "name": "tokenAddress",
-            "type": "bytes"
-          }
-        ],
-        "internalType": "struct ClueProvider.StaticConfig",
-        "name": "cfg",
-        "type": "tuple"
-      }
-    ],
-    "name": "configureStaticCode",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      },
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "grantConstrictRole",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
-      }
-    ],
-    "name": "isAuthorizer",
-    "outputs": [
-      {
-        "internalType": "bool",
-        "name": "",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      }
-    ],
-    "name": "isNetworkRegistered",
-    "outputs": [
-      {
-        "internalType": "bool",
-        "name": "",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "leaf",
-        "type": "bytes32"
-      }
-    ],
-    "name": "isRegistered",
-    "outputs": [
-      {
-        "internalType": "bool",
-        "name": "",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "staticCode",
-        "type": "uint32"
-      }
-    ],
-    "name": "linkOfStatic",
-    "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "linkId",
-        "type": "uint256"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "routeCode",
-        "type": "uint32"
-      },
-      {
-        "internalType": "uint32",
-        "name": "staticCode",
-        "type": "uint32"
-      }
-    ],
-    "name": "linkStaticToRoute",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "networkCount",
-    "outputs": [
-      {
-        "internalType": "uint256",
-        "name": "",
-        "type": "uint256"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      }
-    ],
-    "name": "networkOf",
-    "outputs": [
-      {
-        "components": [
-          {
-            "internalType": "bool",
-            "name": "registered",
-            "type": "bool"
-          },
-          {
-            "internalType": "string",
-            "name": "name",
-            "type": "string"
-          },
-          {
-            "internalType": "string",
-            "name": "symbol",
-            "type": "string"
-          }
-        ],
-        "internalType": "struct ClueChainNetwork.Network",
-        "name": "",
-        "type": "tuple"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "nextLinkId",
-    "outputs": [
-      {
-        "internalType": "uint64",
-        "name": "",
-        "type": "uint64"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
     "name": "owner",
     "outputs": [
       {
@@ -1504,293 +470,10 @@
     "type": "function"
   },
   {
-    "inputs": [
-      {
-        "components": [
-          {
-            "internalType": "bytes32",
-            "name": "accountHash",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "position",
-            "type": "uint64"
-          }
-        ],
-        "internalType": "struct ClueAccounts.AccountLeaf[]",
-        "name": "accounts",
-        "type": "tuple[]"
-      }
-    ],
-    "name": "registerAccounts",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "leaf",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "uint64",
-        "name": "position",
-        "type": "uint64"
-      }
-    ],
-    "name": "registerLeaf",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "components": [
-          {
-            "internalType": "bytes32",
-            "name": "leaf",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "position",
-            "type": "uint64"
-          }
-        ],
-        "internalType": "struct ClueAccounts.LeafRegistration[]",
-        "name": "leaves",
-        "type": "tuple[]"
-      }
-    ],
-    "name": "registerLeaves",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "string",
-        "name": "name",
-        "type": "string"
-      },
-      {
-        "internalType": "string",
-        "name": "sym",
-        "type": "string"
-      }
-    ],
-    "name": "registerNetwork",
-    "outputs": [
-      {
-        "internalType": "bytes32",
-        "name": "nameHash",
-        "type": "bytes32"
-      }
-    ],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "leaf",
-        "type": "bytes32"
-      }
-    ],
-    "name": "registeredLeaf",
-    "outputs": [
-      {
-        "components": [
-          {
-            "internalType": "bool",
-            "name": "exists",
-            "type": "bool"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "leaf",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "position",
-            "type": "uint64"
-          }
-        ],
-        "internalType": "struct ClueAccounts.Leaf",
-        "name": "",
-        "type": "tuple"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
     "inputs": [],
     "name": "renounceOwnership",
     "outputs": [],
     "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "leaf",
-        "type": "bytes32"
-      }
-    ],
-    "name": "requireRegistered",
-    "outputs": [],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "code",
-        "type": "uint32"
-      },
-      {
-        "internalType": "bytes",
-        "name": "leaf",
-        "type": "bytes"
-      }
-    ],
-    "name": "resolve",
-    "outputs": [
-      {
-        "components": [
-          {
-            "internalType": "bytes32",
-            "name": "root",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "version",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint64",
-            "name": "position",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint8",
-            "name": "providerType",
-            "type": "uint8"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "organisationSigner",
-            "type": "bytes32"
-          }
-        ],
-        "internalType": "struct IClueRegistry.ResolveResult",
-        "name": "",
-        "type": "tuple"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "revokeAuthorizer",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes4",
-        "name": "interfaceId",
-        "type": "bytes4"
-      },
-      {
-        "internalType": "address",
-        "name": "account",
-        "type": "address"
-      }
-    ],
-    "name": "revokeConstrictRole",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint64",
-        "name": "position",
-        "type": "uint64"
-      }
-    ],
-    "name": "serialOfPosition",
-    "outputs": [
-      {
-        "internalType": "uint32",
-        "name": "",
-        "type": "uint32"
-      }
-    ],
-    "stateMutability": "pure",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "staticCode",
-        "type": "uint32"
-      }
-    ],
-    "name": "staticLinkOf",
-    "outputs": [
-      {
-        "components": [
-          {
-            "internalType": "uint32",
-            "name": "staticCode",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "d",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "capacity",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "linkedCount",
-            "type": "uint32"
-          }
-        ],
-        "internalType": "struct ClueProvider.LinkStatic",
-        "name": "",
-        "type": "tuple"
-      }
-    ],
-    "stateMutability": "view",
     "type": "function"
   },
   {
@@ -1826,352 +509,13 @@
     "type": "function"
   },
   {
-    "inputs": [
-      {
-        "internalType": "uint32",
-        "name": "staticCode",
-        "type": "uint32"
-      }
-    ],
-    "name": "unlinkStaticFromRoute",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "components": [
-          {
-            "internalType": "uint32",
-            "name": "providerCode",
-            "type": "uint32"
-          },
-          {
-            "internalType": "string",
-            "name": "providerName",
-            "type": "string"
-          },
-          {
-            "internalType": "uint8",
-            "name": "providerType",
-            "type": "uint8"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "root",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "prevRoot",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "totalAccountHash",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "organisationSigner",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "version",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "prevVersion",
-            "type": "uint32"
-          },
-          {
-            "internalType": "enum IClueRegistry.CommitStatus",
-            "name": "status",
-            "type": "uint8"
-          },
-          {
-            "internalType": "uint64",
-            "name": "commitSequence",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint64",
-            "name": "commitSequenceEnd",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint32",
-            "name": "updatedSerialCount",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "serialCount",
-            "type": "uint64"
-          },
-          {
-            "components": [
-              {
-                "internalType": "uint32",
-                "name": "routeCode",
-                "type": "uint32"
-              },
-              {
-                "internalType": "uint32",
-                "name": "routeVersion",
-                "type": "uint32"
-              }
-            ],
-            "internalType": "struct IClueRegistry.InfectedBy",
-            "name": "infectedBy",
-            "type": "tuple"
-          },
-          {
-            "internalType": "uint256[]",
-            "name": "validatorsID",
-            "type": "uint256[]"
-          },
-          {
-            "internalType": "uint32",
-            "name": "approvalCount",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "required",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "blockNumber",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint64",
-            "name": "timeStamp",
-            "type": "uint64"
-          }
-        ],
-        "internalType": "struct IClueRegistry.ChainRegistry",
-        "name": "chain",
-        "type": "tuple"
-      },
-      {
-        "components": [
-          {
-            "internalType": "bytes32",
-            "name": "accountHash",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "leaf",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "position",
-            "type": "uint64"
-          }
-        ],
-        "internalType": "struct ClueAccounts.Account[]",
-        "name": "accounts",
-        "type": "tuple[]"
-      }
-    ],
-    "name": "update",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "components": [
-          {
-            "internalType": "uint32",
-            "name": "providerCode",
-            "type": "uint32"
-          },
-          {
-            "internalType": "string",
-            "name": "providerName",
-            "type": "string"
-          },
-          {
-            "internalType": "uint8",
-            "name": "providerType",
-            "type": "uint8"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "root",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "prevRoot",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "totalAccountHash",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "organisationSigner",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "version",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "prevVersion",
-            "type": "uint32"
-          },
-          {
-            "internalType": "enum IClueRegistry.CommitStatus",
-            "name": "status",
-            "type": "uint8"
-          },
-          {
-            "internalType": "uint64",
-            "name": "commitSequence",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint64",
-            "name": "commitSequenceEnd",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint32",
-            "name": "updatedSerialCount",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "serialCount",
-            "type": "uint64"
-          },
-          {
-            "components": [
-              {
-                "internalType": "uint32",
-                "name": "routeCode",
-                "type": "uint32"
-              },
-              {
-                "internalType": "uint32",
-                "name": "routeVersion",
-                "type": "uint32"
-              }
-            ],
-            "internalType": "struct IClueRegistry.InfectedBy",
-            "name": "infectedBy",
-            "type": "tuple"
-          },
-          {
-            "internalType": "uint256[]",
-            "name": "validatorsID",
-            "type": "uint256[]"
-          },
-          {
-            "internalType": "uint32",
-            "name": "approvalCount",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint32",
-            "name": "required",
-            "type": "uint32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "blockNumber",
-            "type": "uint64"
-          },
-          {
-            "internalType": "uint64",
-            "name": "timeStamp",
-            "type": "uint64"
-          }
-        ],
-        "internalType": "struct IClueRegistry.ChainRegistry[]",
-        "name": "chains",
-        "type": "tuple[]"
-      },
-      {
-        "components": [
-          {
-            "internalType": "bytes32",
-            "name": "accountHash",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "bytes32",
-            "name": "leaf",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "position",
-            "type": "uint64"
-          }
-        ],
-        "internalType": "struct ClueAccounts.Account[][]",
-        "name": "accounts",
-        "type": "tuple[][]"
-      }
-    ],
-    "name": "updateBatch",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "root",
-        "type": "bytes32"
-      },
-      {
-        "components": [
-          {
-            "internalType": "bytes32",
-            "name": "accountHash",
-            "type": "bytes32"
-          },
-          {
-            "internalType": "uint64",
-            "name": "position",
-            "type": "uint64"
-          },
-          {
-            "internalType": "bytes32[]",
-            "name": "siblings",
-            "type": "bytes32[]"
-          }
-        ],
-        "internalType": "struct ClueAccounts.LeafProof",
-        "name": "proof",
-        "type": "tuple"
-      }
-    ],
-    "name": "validateLeaf",
+    "inputs": [],
+    "name": "treasury",
     "outputs": [
       {
-        "internalType": "enum ClueAccounts.LeafCheck",
+        "internalType": "address",
         "name": "",
-        "type": "uint8"
+        "type": "address"
       }
     ],
     "stateMutability": "view",
@@ -2180,47 +524,171 @@
   {
     "inputs": [
       {
-        "internalType": "bytes32",
-        "name": "root",
-        "type": "bytes32"
-      },
-      {
         "components": [
           {
+            "internalType": "uint32",
+            "name": "providerCode",
+            "type": "uint32"
+          },
+          {
+            "internalType": "string",
+            "name": "providerName",
+            "type": "string"
+          },
+          {
             "internalType": "bytes32",
-            "name": "accountHash",
+            "name": "root",
             "type": "bytes32"
           },
           {
+            "internalType": "bytes32",
+            "name": "prevRoot",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "totalAccountHash",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "organisationSigner",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "uint32",
+            "name": "version",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint32",
+            "name": "prevVersion",
+            "type": "uint32"
+          },
+          {
             "internalType": "uint64",
-            "name": "position",
+            "name": "commitSequence",
             "type": "uint64"
           },
           {
-            "internalType": "bytes32[]",
-            "name": "siblings",
-            "type": "bytes32[]"
+            "internalType": "uint64",
+            "name": "commitSequenceEnd",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint32",
+            "name": "updatedSerialCount",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint64",
+            "name": "serialCount",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "blockNumber",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "timeStamp",
+            "type": "uint64"
           }
         ],
-        "internalType": "struct ClueAccounts.LeafProof[]",
-        "name": "proofs",
-        "type": "tuple[]"
+        "internalType": "struct IClueRegistry.RouteUpdate",
+        "name": "update",
+        "type": "tuple"
       }
     ],
-    "name": "validateLeafProofs",
-    "outputs": [
+    "name": "updateRoute",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
       {
-        "internalType": "enum ClueAccounts.LeafCheck[]",
-        "name": "results",
-        "type": "uint8[]"
-      },
-      {
-        "internalType": "bool",
-        "name": "allValid",
-        "type": "bool"
+        "components": [
+          {
+            "internalType": "uint32",
+            "name": "providerCode",
+            "type": "uint32"
+          },
+          {
+            "internalType": "string",
+            "name": "providerName",
+            "type": "string"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "root",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "prevRoot",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "totalAccountHash",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "organisationSigner",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "uint32",
+            "name": "version",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint32",
+            "name": "prevVersion",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint64",
+            "name": "commitSequence",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "commitSequenceEnd",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint32",
+            "name": "updatedSerialCount",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint64",
+            "name": "serialCount",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "blockNumber",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "timeStamp",
+            "type": "uint64"
+          }
+        ],
+        "internalType": "struct IClueRegistry.StaticUpdate",
+        "name": "update",
+        "type": "tuple"
       }
     ],
-    "stateMutability": "view",
+    "name": "updateStatic",
+    "outputs": [],
+    "stateMutability": "nonpayable",
     "type": "function"
   }
 ]
