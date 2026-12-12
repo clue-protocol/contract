@@ -84,16 +84,30 @@ The constructor grants all four roles to `initialAdmin`. The last `DEFAULT_ADMIN
 cannot be revoked or renounced (`CannotRemoveLastTreasuryAdmin`), so the treasury cannot
 be locked out of role administration.
 
-## Organisation ids
+## Organisations
 
-Ids are generated on first registration and start at `1`:
+Ids are generated on first registration and start at `1`. The treasury stores the
+canonical organisation record:
+
+```solidity
+struct Organisation {
+    uint64 id;
+    string name;
+    address contractAddress;
+    uint8 verificationLevel;
+}
+```
 
 - `organisationId(address organisation)` — the id, or `0` when unregistered
 - `organisationAddress(uint64 orgId)` — the reverse lookup
 - `organisationCount()` — the number of organisations registered; ids run `1..count`
+- `organisationOf(uint64 orgId)` — the full record
+- `setOrganisationVerificationLevel(orgId, verificationLevel)` — `DEFAULT_ADMIN_ROLE`;
+  updates the verification level for a registered organisation
 
-`ClueOrganisation` stores no id of its own; this contract is the only place that maps an
-address to an id. An id survives code withdrawal, so a later code can reuse it.
+`ClueOrganisation` keeps the full profile, but this contract owns the canonical id and a
+permanent name snapshot (captured on first registration). An id survives code withdrawal,
+so a later code can reuse it.
 
 ## Vaulting and registration
 

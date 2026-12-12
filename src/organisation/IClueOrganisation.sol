@@ -164,12 +164,8 @@ interface IClueOrganisation is IERC165, IClueSigners {
 
     // Organisation mutations
 
-    /// @notice Updates the name, website and email hash. ORG_ADMIN_ROLE, active only.
-    function updateOrganisation(
-        string calldata name,
-        string calldata website,
-        bytes32 emailHash
-    ) external;
+    /// @notice Updates the website and email hash. Name is permanent. ORG_ADMIN_ROLE, active only.
+    function updateOrganisation(string calldata website, bytes32 emailHash) external;
 
     /// @notice Sets the status to Archived. ORG_ADMIN_ROLE.
     /// @dev Archiving disables every active-only entry point in this contract. It is

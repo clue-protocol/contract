@@ -136,16 +136,16 @@ contract ClueOrganisation is AccessControlEnumerable, ClueSigners, IClueOrganisa
 
     // Organisation mutations
 
-    function updateOrganisation(
-        string calldata name,
-        string calldata website,
-        bytes32 emailHash
-    ) external override whenActive onlyRole(DEFAULT_ADMIN_ROLE) {
-        _record.name = name;
+    function updateOrganisation(string calldata website, bytes32 emailHash)
+        external
+        override
+        whenActive
+        onlyRole(DEFAULT_ADMIN_ROLE)
+    {
         _record.website = website;
         _record.emailHash = emailHash;
 
-        emit OrganisationUpdated(address(this), name, website, emailHash, msg.sender);
+        emit OrganisationUpdated(address(this), _record.name, website, emailHash, msg.sender);
     }
 
     function archiveOrganisation() external override onlyRole(DEFAULT_ADMIN_ROLE) {

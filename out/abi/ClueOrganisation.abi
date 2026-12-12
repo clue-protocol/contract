@@ -1395,11 +1395,6 @@
     "inputs": [
       {
         "internalType": "string",
-        "name": "name",
-        "type": "string"
-      },
-      {
-        "internalType": "string",
         "name": "website",
         "type": "string"
       },

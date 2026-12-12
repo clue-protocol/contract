@@ -375,6 +375,17 @@
     "type": "error"
   },
   {
+    "inputs": [
+      {
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      }
+    ],
+    "name": "OrganisationNotRegistered",
+    "type": "error"
+  },
+  {
     "inputs": [],
     "name": "ReentrancyGuardReentrantCall",
     "type": "error"
@@ -689,6 +700,31 @@
       }
     ],
     "name": "OrganisationRegistered",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "verificationLevel",
+        "type": "uint8"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "sender",
+        "type": "address"
+      }
+    ],
+    "name": "OrganisationVerificationLevelSet",
     "type": "event"
   },
   {
@@ -1733,6 +1769,47 @@
         "type": "uint64"
       }
     ],
+    "name": "organisationOf",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint64",
+            "name": "id",
+            "type": "uint64"
+          },
+          {
+            "internalType": "string",
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "internalType": "address",
+            "name": "contractAddress",
+            "type": "address"
+          },
+          {
+            "internalType": "uint8",
+            "name": "verificationLevel",
+            "type": "uint8"
+          }
+        ],
+        "internalType": "struct IClueTreasury.Organisation",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      }
+    ],
     "name": "organisationVaultCodes",
     "outputs": [
       {
@@ -1926,6 +2003,24 @@
       }
     ],
     "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint64",
+        "name": "orgId",
+        "type": "uint64"
+      },
+      {
+        "internalType": "uint8",
+        "name": "verificationLevel",
+        "type": "uint8"
+      }
+    ],
+    "name": "setOrganisationVerificationLevel",
+    "outputs": [],
+    "stateMutability": "nonpayable",
     "type": "function"
   },
   {
