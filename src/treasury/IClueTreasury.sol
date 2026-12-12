@@ -57,10 +57,23 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
         bytes32 ed25519Key;
     }
 
+    /// @notice Registered organisation record owned by the treasury.
+    /// @dev The organisation contract keeps the full profile; the treasury stores the
+    ///      canonical id, address, permanent name and verification level.
+    struct Organisation {
+        uint64 id;
+        string name;
+        address contractAddress;
+        uint8 verificationLevel;
+    }
+
     // Events
 
     event OrganisationRegistered(
         uint64 indexed orgId, address indexed organisation, address indexed sender
+    );
+    event OrganisationVerificationLevelSet(
+        uint64 indexed orgId, uint8 verificationLevel, address indexed sender
     );
     event CodeVaulted(
         uint32 indexed code, uint64 indexed orgId, address indexed organisation, address sender
@@ -165,6 +178,7 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
     error DuplicateCodeInBatch(uint32 code);
     error StaticNotLinked(uint32 staticCode, uint32 routeCode);
     error RouteNotUnlinkable(uint32 routeCode, CodeStatus current);
+    error OrganisationNotRegistered(uint64 orgId);
 
     // Views
 
@@ -176,6 +190,13 @@ interface IClueTreasury is IERC165, IClueTreasuryMinter {
 
     /// @notice The number of organisations registered. Ids run from 1 to this value.
     function organisationCount() external view returns (uint64);
+
+    /// @notice The registered organisation record for `orgId`; zero fields when unknown.
+    function organisationOf(uint64 orgId) external view returns (Organisation memory);
+
+    /// @notice Sets the verification level for a registered organisation.
+    /// @dev Only DEFAULT_ADMIN_ROLE. The name is permanent and cannot be changed.
+    function setOrganisationVerificationLevel(uint64 orgId, uint8 verificationLevel) external;
 
     /// @notice The organisation that holds `code`; zero when the code is not vaulted.
     function codeOrg(uint32 code) external view returns (uint64);

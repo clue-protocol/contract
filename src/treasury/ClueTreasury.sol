@@ -77,8 +77,8 @@ contract ClueTreasury is
     /// @dev organisation address => id. Zero means the organisation is not registered.
     mapping(address organisation => uint64 orgId) private _orgIds;
 
-    /// @dev id => organisation address.
-    mapping(uint64 orgId => address organisation) private _orgAddresses;
+    /// @dev id => organisation record.
+    mapping(uint64 orgId => Organisation organisation) private _organisations;
 
     /// @dev code => organisation id that holds it. Zero means the code is not vaulted.
     mapping(uint32 code => uint64 orgId) private _codeOrg;
@@ -157,11 +157,15 @@ contract ClueTreasury is
     }
 
     function organisationAddress(uint64 orgId) external view override returns (address) {
-        return _orgAddresses[orgId];
+        return _organisations[orgId].contractAddress;
     }
 
     function organisationCount() external view override returns (uint64) {
         return _organisationCount;
+    }
+
+    function organisationOf(uint64 orgId) external view override returns (Organisation memory) {
+        return _organisations[orgId];
     }
 
     function codeOrg(uint32 code) external view override returns (uint64) {
@@ -267,8 +271,14 @@ contract ClueTreasury is
         if (orgId == 0) {
             if (_organisationCount == type(uint64).max) revert OrganisationIdOverflow();
             orgId = ++_organisationCount;
+            string memory name = IClueOrganisation(organisation).organisation().name;
             _orgIds[organisation] = orgId;
-            _orgAddresses[orgId] = organisation;
+            _organisations[orgId] = Organisation({
+                id: orgId,
+                name: name,
+                contractAddress: organisation,
+                verificationLevel: 0
+            });
             emit OrganisationRegistered(orgId, organisation, msg.sender);
         }
 
@@ -293,7 +303,7 @@ contract ClueTreasury is
         uint64 orgId = _codeOrg[code];
         if (orgId == 0) revert CodeNotVaulted(code);
 
-        address organisation = _orgAddresses[orgId];
+        address organisation = _organisations[orgId].contractAddress;
         if (!IAccessControl(organisation).hasRole(ClueOrgRoles.ORG_CONTROLLER_ROLE, msg.sender)) {
             revert NotOrganisationController(organisation, msg.sender);
         }
@@ -315,6 +325,21 @@ contract ClueTreasury is
         _setCodeStatusStorage(code, CodeStatus.Open);
 
         _clueCode.safeTransferFrom(address(this), msg.sender, code);
+    }
+
+    // Organisation admin
+
+    /// @inheritdoc IClueTreasury
+    function setOrganisationVerificationLevel(uint64 orgId, uint8 verificationLevel)
+        external
+        override
+        onlyRole(DEFAULT_ADMIN_ROLE)
+    {
+        Organisation storage org = _organisations[orgId];
+        if (org.contractAddress == address(0)) revert OrganisationNotRegistered(orgId);
+
+        org.verificationLevel = verificationLevel;
+        emit OrganisationVerificationLevelSet(orgId, verificationLevel, msg.sender);
     }
 
     // Provider registration (organisation-gated write path)
@@ -635,7 +660,9 @@ contract ClueTreasury is
     function archiveCode(uint32 code) external override {
         uint64 orgId = _codeOrg[code];
         if (orgId == 0) revert CodeNotVaulted(code);
-        if (msg.sender != _orgAddresses[orgId]) revert NotOwningOrganisation(code, msg.sender);
+        if (msg.sender != _organisations[orgId].contractAddress) {
+            revert NotOwningOrganisation(code, msg.sender);
+        }
 
         CodeStatus current = _codeStatus[code];
         if (current != CodeStatus.Stateless && current != CodeStatus.Active) {

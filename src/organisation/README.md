@@ -62,7 +62,7 @@ Reading:
 
 Writing:
 
-- `updateOrganisation(name, website, emailHash)` — `ORG_ADMIN_ROLE`, active only
+- `updateOrganisation(website, emailHash)` — `ORG_ADMIN_ROLE`, active only (name is permanent)
 - `archiveOrganisation()` — `ORG_ADMIN_ROLE`, `Active -> Archived` (idempotent)
 - `unarchiveOrganisation()` — `ORG_ARCHIVE_CONTROLLER_ROLE` only, `Archived -> Active`;
   it reverts with `OrganisationNotArchived` when the organisation is not archived
